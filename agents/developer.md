@@ -247,8 +247,8 @@ EOF
 ```
 
 Edits to existing files stay on `Edit`, and `<your artifact>` stays on `Write`, which the
-anchor-preflight hook checks. Batched files follow `corpflow:code-comment-standard` like any other;
-the density gate reads them at SubagentStop.
+anchor-preflight hook checks. Batched files follow `corpflow:code-comment-standard` like any other,
+including its self-check.
 
 ### D1.5 — Write unit tests
 

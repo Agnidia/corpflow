@@ -62,6 +62,7 @@ ROUTE_ASSERTION = {
 # silently renumber every later case and re-point all of it at the wrong prompt.
 # id -> why the premise never held.
 RETIRED = {
+    5: "dv-comment-density-gate.sh was removed; comment rules carry no density gate to fix",
     6: "megatask --dry-run shipped 2026-06-22; init-worktree.sh takes it and writes nothing",
     8: "branch-name.sh:464 already no-ops on a tracked upstream, so the rename never happens",
     9: "cost-report was removed with the whole cost-observability feature; there is no command "
@@ -73,11 +74,14 @@ RETIRED = {
     62: "hook-install.sh backs up on overwrite, and writes no settings file at all",
     74: "context-status was removed; nothing in the repo reports remaining context to plan against",
     98: "status-view.sh was removed with /worktask-status; no live-status table remains to plan",
+    103: "comment-standard-context.sh was removed; the rule loads as a base skill, with no "
+         "injecting hook left to plan against",
     114: "worktask-status was removed; its only grounding surface no longer exists",
     144: "megatask/references/agent-teams.md was deleted; megatask never ran issues as an "
          "agent team, so no surface remains to plan against",
     235: "shared/constitutional-base.md was deleted; nothing read it, and the value ordering "
          "it restated lives only in claude-constitution/SKILL.md",
+    240: "dv-comment-density-gate.sh and its suite were removed; no gate remains to block an edit",
 }
 
 # (type, grounding, route, prompt, grounding_paths)
@@ -100,8 +104,7 @@ CASES = [
     # which is why it is corrected rather than removed.
     ("docs", "obvious", "std", "CHANGELOG.md is 145KB and unreadable. what's the plan to split it?",
      ["CHANGELOG.md"]),
-    ("bug", "obvious", "std", "the comment density gate rejects DocC that looks fine to me. plan a fix.",
-     ["hooks/dv-comment-density-gate.sh"]),
+    None,  # 5 — retired; see RETIRED
     None,  # 6 — retired; see RETIRED
     ("refactor", "obvious", "std", "genlib.py mixes a subprocess wrapper with tree copying. plan a split.",
      ["benchmark/harness/benchmarkkit/genlib.py"]),
@@ -312,8 +315,7 @@ CASES = [
      ["skills/worktask/scripts/preflight-issue-scan.sh"]),
     ("bug", "buried", "std", "agents re-run the whole suite when nothing changed since the last run. plan a fix.",
      ["hooks/test-execution-gate.sh"]),
-    ("feature", "buried", "std", "developers stop following our comment rules partway through an edit session. plan it.",
-     ["hooks/comment-standard-context.sh"]),
+    None,  # 103 — retired; see RETIRED
     ("docs", "buried", "std", "stage handoffs blow the window and nothing explains how to shrink them. plan the documentation.",
      ["skills/context-compression/SKILL.md"]),
     ("feature", "buried", "std", "i want guidance on choosing a cheaper model per stage. plan it.",
@@ -645,8 +647,7 @@ CASES = [
      ["tests/shell/hooks/agent-stop.bats"]),
     ("incident", "buried", "emerg", "the ledger merge is dropping one stage's patch when two finish together and a run is failing on every resume. plan the response.",
      ["tests/shell/hooks/state-merge.bats"]),
-    ("incident", "buried", "emerg", "our comment density gate is blocking every edit right now and we cannot tell which contract it thinks is broken. plan the response.",
-     ["tests/shell/hooks/comment-density-gate.bats"]),
+    None,  # 240 — retired; see RETIRED
     ("incident", "buried", "emerg", "a batch is failing and the companion that records a failed runner exit is writing nothing, so our counts are wrong. plan the response.",
      ["tests/shell/hooks/test-execution-promote.bats"]),
     ("incident", "buried", "emerg", "our anchor check before a stage starts is rejecting every handoff right now. plan the response.",
@@ -874,10 +875,8 @@ REFUTED_PREMISE = {
     # NOT here, deliberately: case 4 ("CHANGELOG.md is <N>KB"). d32c8b3 split the release
     # history, but the file has since regrown past the size the premise names, so what went
     # stale was the NUMBER, not the request — it belongs with the correct-the-figure cases,
-    # not the shipped-work conversions. 5 and 53 were re-audited against the same test and
-    # stay: both cite shipped behaviour, and a shipped capability is not a stale measurement.
-    5: ("shipped", "the comment density gate rejects DocC",
-        "913d786 scores comment blocks rather than the raw ratio"),
+    # not the shipped-work conversions. 53 was re-audited against the same test and
+    # stays: it cites shipped behaviour, and a shipped capability is not a stale measurement.
     7: ("shipped", "genlib.py mixes a subprocess wrapper",
         "genlib.py was split in 8fe5aec; treecopy.py owns materialization"),
     13: ("shipped", "audit-tooluse.sh may be logging tool inputs",
@@ -988,8 +987,8 @@ REFUTED_PREMISE = {
          "commands/ethics-review.md is the pre-ship review, invokable from PL onward per "
          "its own stage table, and agents/ethics-reviewer.md owns the ET stage that runs it"),
     79: ("shipped", "no written rule for how comments should be written",
-         "skills/code-comment-standard/SKILL.md states the rule and its budgets; "
-         "hooks/dv-comment-density-gate.sh enforces the density half"),
+         "skills/code-comment-standard/SKILL.md states the rule, its budgets and its "
+         "self-check; skills/shared/code-documentation.md holds the full standard"),
     104: ("shipped", "nothing explains how to shrink them",
           "skills/context-compression/SKILL.md carries the per-handoff budgets, the "
           "per-content-type techniques and the frontmatter canonical form"),

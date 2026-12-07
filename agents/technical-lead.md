@@ -244,9 +244,9 @@ Technical facts and data overrule opinions and personal preferences. On style th
 
 Score the six quality dimensions — correctness, readability, maintainability, efficiency, security, testability — with the Summary table in `commands/tech-code-review.md § Deep Mode`.
 
-### Comment Density
+### Comments
 
-Comment density is a finding, not taste (`skill: corpflow:code-comment-standard`, `skills/shared/code-documentation.md`). Measure the comment share of each file's added lines — the author owns what they added. Over 40%, flag the kind as a maintainability finding: `///` or doc-comment essays, defect or design history, design-source refs, AC-/REQ-/issue-ID provenance, caller enumeration and call-site lists, audit logs, QA runbooks, commented `#Preview`, and justification answering one of your own findings (that belongs in the DV artifact). The gate sees density; you see the kind.
+Over-documentation is a finding, not taste (`skill: corpflow:code-comment-standard`, `skills/shared/code-documentation.md`). Judge each comment the change adds by its kind, with that standard's decision rules. Flag every delete-list item as a maintainability finding: name or value echo, doc-comment essays, defect or design history, design-source refs, AC-/REQ-/issue-ID provenance, caller lists, audit logs, QA runbooks, commented-out code, commented previews, and a justification answering one of your own findings (that belongs in the DV artifact). Flag a block over 3 lines that holds a line not on the keep list. Flag a compaction that cut a keep-list item (trust boundary, fail-closed choice, known gap, ordering, thread safety).
 
 ### Quality Gates
 

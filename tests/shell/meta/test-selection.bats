@@ -551,10 +551,10 @@ STUB
 }
 
 @test "M19: the self-test alias chains through an aliased owner" {
-  # dv-comment-density-gate.sh is itself aliased to comment-density-gate.bats,
-  # so stripping the -selftest suffix alone would leave this one unmapped.
-  run sel_alias_for dv-comment-density-gate-selftest.sh
-  assert_output "comment-density-gate.bats"
+  # capture.sh is itself aliased to capture-entry.bats, so stripping the
+  # -selftest suffix alone would leave this one unmapped.
+  run sel_alias_for capture-selftest.sh
+  assert_output "capture-entry.bats"
   # A non-selftest script keeps its previous answer.
   run sel_alias_for state-merge.sh
   assert_output ""
