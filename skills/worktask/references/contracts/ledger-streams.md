@@ -53,7 +53,6 @@ whole-string, so an entry with a trailing newline is dropped too.
 | Script transports (fn-preflight base-sanity, `skills/worktask/references/orchestration.md` Step 4.7a) | `land-artifacts.sh --list-landed --tree "$(git rev-parse --show-toplevel)"`. `--tree` is required (exit 2 without it); the script matches the tree's physical path |
 | `fn-stream-merge.sh` | `--list-landed --tree <tree> --strict`, each stream's `<tree>` from `plan`, never a union |
 | `blocked-on-dispatch.sh` (`artifact` arm) | `--list-landed --tree <workspace_path> --strict`, the parked task's `metadata.workspace_path` |
-| `hooks/dv-comment-density-gate.sh` | Its physical `_root`, resolved with `cd -P` and `pwd -P` |
 
 `--strict` fails closed on an entry the path ladder refuses instead of dropping it; the FN arm and
 the artifact arm use it.

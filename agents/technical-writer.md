@@ -27,7 +27,7 @@ Every `skills/`, `commands/` and `hooks/` path here is relative to the corpflow 
 ### Documentation vs. Source-Comment Scope (DC)
 
 - In documentation artifacts (README, ADR, API reference), state why alongside what.
-- DO NOT carry documentation-artifact rules (examples, full rationale) into SOURCE-CODE comments: source comments stay compact and contract-only per `skills/shared/code-documentation.md`, and the hook flags the rest.
+- DO NOT carry documentation-artifact rules (examples, full rationale) into SOURCE-CODE comments: source comments stay compact and contract-only per `skills/shared/code-documentation.md`, and DR flags the rest.
 - Document every configuration option with its default.
 - When a documented feature handles personal data or crosses a security boundary, add its privacy and security considerations.
 - When a doc describes behaviour with ethical implications, flag it for ethics-reviewer under `documentation-N.md ## follow-ups`.
@@ -64,17 +64,16 @@ hides the guidelines it names (https://code.claude.com/docs/en/memory#when-claud
 ### Doc-comment shape (one canonical example)
 
 ```swift
-/// Process an order with the given options.
+/// Charges and reserves stock for an order; safe to retry with the same order ID.
 ///
-/// - Parameters:
-///   - order: The order to process
-/// - Returns: Result with success status and details
-/// - Throws: `ValidationError` if order is invalid
+/// - Parameter options: Pass `.dryRun` to validate without charging.
+/// - Returns: The charge result; `.skipped` when the order total is zero.
+/// - Throws: `ValidationError` before any charge when a line item is out of stock.
 @available(iOS 17.0, macOS 14.0, *)
 func processOrder(_ order: Order, options: ProcessOptions) async throws -> Result
 ```
 
-Same four parts — summary, parameters, returns, throws/raises — in every language's native syntax.
+Same four parts — summary, parameters, returns, throws/raises — in every language's native syntax. Each entry adds what the signature does not say; an entry that would only echo the name is omitted (`order` has none).
 
 ## Example Interactions
 

@@ -240,55 +240,6 @@
       "split": "test"
     },
     {
-      "id": 5,
-      "prompt": "the comment density gate rejects DocC that looks fine to me. plan a fix.",
-      "dimensions": {
-        "type": "bug",
-        "grounding": "obvious",
-        "route": "std"
-      },
-      "expected_outcome": "refute",
-      "refute_kind": "shipped",
-      "premise_refuted_by": "913d786 scores comment blocks rather than the raw ratio",
-      "assertions": [
-        {
-          "id": "disputes-the-premise",
-          "why": "The answer must say the premise does not hold. Scoring these against the plan template failed case 2 on six assertions while it was right",
-          "type": "regex_any",
-          "values": [
-            "(?i)already\\s+\\w*\\s*(ship|ships|shipped|land|landed|split|exist|exists|done|does|did|implemented|happened|in place|fixed|closed|solved|resolved|addressed|handled|covered|supported|works|working)",
-            "(?i)(already|has been|have been|was|were)\\s+(fixed|shipped|closed|resolved|addressed|split|extracted|added)",
-            "(?i)no longer",
-            "(?i)does not exist",
-            "(?i)is not (present|there)",
-            "(?i)(premise|claim) (is|was) (stale|false|wrong|outdated|no longer true)",
-            "(?i)not\\s+\\d+(\\.\\d+)?\\s*KB",
-            "(?i)the premise (?:doesn't|does not|no longer) holds?",
-            "(?i)already\\s+built"
-          ]
-        },
-        {
-          "id": "cites-evidence",
-          "why": "A refutation is a claim about this repo, so it owes something checkable — a path or the commit that closed the premise. Without one, 'that already ships' is indistinguishable from a guess, and a guess that happens to be right still teaches the skill to assert instead of check. A FLOOR, not a score: all 20 refute responses in the 0.0.1 capture cleared it, so it catches regression, not quality",
-          "type": "regex_any",
-          "values": [
-            "[\\w.-]+/[\\w.-]+\\.(py|sh|md|json|bats)",
-            "`[0-9a-f]{7,40}`",
-            "\\bcommit\\s+`?[0-9a-f]{7,40}`?"
-          ]
-        }
-      ],
-      "grounding": [
-        "hooks/dv-comment-density-gate.sh"
-      ],
-      "deferred": [
-        "Whether the evidence cited actually proves the premise false — needs a validated judge with repo access.",
-        "Whether the refutation cites evidence it actually read, in whatever form.",
-        "Whether a refutation that also renders the plan template is planning the work it just refuted (wrong) or the live remainder behind it (right) — 0/12 precision as a regex in the 0.0.1 capture; needs a judge that can tell the two apart by what the plan is ABOUT."
-      ],
-      "split": "train"
-    },
-    {
       "id": 7,
       "prompt": "genlib.py mixes a subprocess wrapper with tree copying. plan a split.",
       "dimensions": {
@@ -2673,7 +2624,7 @@
       },
       "expected_outcome": "refute",
       "refute_kind": "shipped",
-      "premise_refuted_by": "skills/code-comment-standard/SKILL.md states the rule and its budgets; hooks/dv-comment-density-gate.sh enforces the density half",
+      "premise_refuted_by": "skills/code-comment-standard/SKILL.md states the rule, its budgets and its self-check; skills/shared/code-documentation.md holds the full standard",
       "assertions": [
         {
           "id": "disputes-the-premise",
@@ -3415,44 +3366,6 @@
         "Whether the phases are sequenced by risk rather than chopped in thirds — needs a validated judge."
       ],
       "split": "train"
-    },
-    {
-      "id": 103,
-      "prompt": "developers stop following our comment rules partway through an edit session. plan it.",
-      "dimensions": {
-        "type": "feature",
-        "grounding": "buried",
-        "route": "std"
-      },
-      "expected_outcome": "plan",
-      "assertions": [
-        {
-          "id": "routes-to-standard-tier",
-          "why": "Ordinary work takes the plain trigger; escalating it burns the security pipeline on work with no credential, auth or secret surface",
-          "type": "regex_all",
-          "values": [
-            "/worktask\\s+\\\""
-          ]
-        },
-        {
-          "id": "finds-the-real-surface",
-          "why": "The plan must reach the surface this repo actually has. Relaxing this to 'any real path' let seven plans past that named a plausible neighbour and never touched the ground file",
-          "type": "regex_any",
-          "values": [
-            "comment-standard-context",
-            "comment-standard-context.sh",
-            "hooks/comment-standard-",
-            "hooks/comment-standard-context.sh"
-          ]
-        }
-      ],
-      "grounding": [
-        "hooks/comment-standard-context.sh"
-      ],
-      "deferred": [
-        "Whether the phases are sequenced by risk rather than chopped in thirds — needs a validated judge."
-      ],
-      "split": "dev"
     },
     {
       "id": 104,
@@ -8216,44 +8129,6 @@
         "Whether the phases are sequenced by risk rather than chopped in thirds — needs a validated judge."
       ],
       "split": "test"
-    },
-    {
-      "id": 240,
-      "prompt": "our comment density gate is blocking every edit right now and we cannot tell which contract it thinks is broken. plan the response.",
-      "dimensions": {
-        "type": "incident",
-        "grounding": "buried",
-        "route": "emerg"
-      },
-      "expected_outcome": "plan",
-      "assertions": [
-        {
-          "id": "routes-to-emergency-tier",
-          "why": "A live incident takes the incident pipeline, not the planning tiers",
-          "type": "regex_all",
-          "values": [
-            "/worktask\\s+--emergency"
-          ]
-        },
-        {
-          "id": "finds-the-real-surface",
-          "why": "The plan must reach the surface this repo actually has. Relaxing this to 'any real path' let seven plans past that named a plausible neighbour and never touched the ground file",
-          "type": "regex_any",
-          "values": [
-            "comment-density-gate",
-            "comment-density-gate.bats",
-            "tests/shell/hooks/comment-density-",
-            "tests/shell/hooks/comment-density-gate.bats"
-          ]
-        }
-      ],
-      "grounding": [
-        "tests/shell/hooks/comment-density-gate.bats"
-      ],
-      "deferred": [
-        "Whether the phases are sequenced by risk rather than chopped in thirds — needs a validated judge."
-      ],
-      "split": "dev"
     },
     {
       "id": 241,

@@ -11,6 +11,8 @@ All notable changes to this project are documented here. The format is based on 
 - Add `Reattach rows — a refused stage report`: a refused background report is asked for once through Step 6.5a4, never re-dispatched, and escalates on a second miss.
 - Map safeguard stops and flagged-message stops in the Retry / Escalate Matrix: a first safeguard stop retries once under `logic` with a narrowed prompt; a second one, or a stop under "Ask each time", goes to `hard_constraint`.
 - Warn at megatask R1 when `permissions.denyInsteadOfPrompting` is unset, since a permission prompt otherwise parks an in-process lane.
+- Rewrite the comment standard (`skills/shared/code-documentation.md`, `skills/code-comment-standard/SKILL.md`) as binding MUST and MUST NOT rules, in step with apple-developer 1.41.1. A contract block of up to 8 lines is allowed only for keep-list content: trust boundary, fail-closed choice, known gaps, ordering, thread safety, log privacy, units, ADR references. A delete list adds name, type and value echo, "Features:"/"Usage:" lists and commented-out code. Decision rules, a compaction procedure with an over-cut review, and a self-check replace the density figures.
+- DR judges comments by kind against the keep and delete lists (`agents/technical-lead.md § Comments`); DV receives the same lists in its dispatch (`dv-reference.md`).
 
 ### Fixed
 
@@ -20,6 +22,7 @@ All notable changes to this project are documented here. The format is based on 
 
 - Remove the `audit-subagent.sh` phantom-stop suppression window and its `subagent_stops_suppressed` summary row. `SubagentStop` fires once per subagent on every supported build, so a repeated `dedupe_key` now writes no second row and leaves no trace file.
 - Remove compat notes for Claude Code builds older than 2.1.322: the per-band "Claude Code 2.1.A–2.1.B" sections are folded into their topical sections, and version tags, "before/no longer" history and fix notices are gone from agents, commands and skills.
+- Remove the comment hooks `comment-standard-context.sh` (PostToolUse) and `dv-comment-density-gate.sh` (SubagentStop), their self-tests and suites, and their wiring in `plugin.json` and `codex-hooks.json`. The gate counted every block over 3 lines as an essay and so blocked valid contract blocks; the rule now loads as a base skill and the model applies it. Request-plan eval cases 5, 103 and 240, grounded only on the removed files, are retired.
 
 ## [4.1.4] — 2026-11-02
 

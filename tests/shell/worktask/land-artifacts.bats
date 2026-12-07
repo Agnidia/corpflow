@@ -31,15 +31,13 @@
 #   - parity: the exclusion expression is byte-identical across every transport.
 #   - readers: fn-preflight-cmds.sh base-sanity drops an untracked landed file from
 #     its working-tree count and does not abort when a landed path has no untracked
-#     match; the comment-density hook does not flag an untracked landed file; DR, FN
-#     and SKILL.md name the exclusion.
+#     match; DR, FN and SKILL.md name the exclusion.
 #   - --self-test reaches ALL PASS (dv-tree-preflight.sh convention).
 #
 # Reader paths named literally for L1 selection reachability:
 #   skills/worktask/scripts/land-artifacts.sh
 #   skills/worktask/scripts/land-artifacts-selftest.sh
 #   skills/worktask/scripts/fn-preflight-cmds.sh
-#   hooks/dv-comment-density-gate.sh
 #   agents/technical-lead.md
 #   agents/project-manager.md
 #   skills/worktask/references/orchestration.md
@@ -862,7 +860,7 @@ assert_refused() {
 
 @test "contract: the exclusion expression is byte-identical in every transport" {
   local f
-  for f in skills/worktask/scripts/land-artifacts.sh hooks/dv-comment-density-gate.sh \
+  for f in skills/worktask/scripts/land-artifacts.sh \
            agents/technical-lead.md agents/project-manager.md skills/worktask/references/state-ledger.md; do
     run grep -cF -- "$D8_JQ" "$(contract_source "$PLUGIN_ROOT/$f")"
     assert_success
@@ -982,38 +980,6 @@ assert_refused() {
   local remainder
   remainder=$(comm -23 <(printf '%s\n' "$untracked") <(printf '%s\n' "$landed") | grep -v '^$' || true)
   assert_equal "$remainder" ""
-}
-
-@test "contract: the density hook does not flag an over-dense untracked landed file" {
-  local repo
-  repo="$(mk_git_fixture --branch main --file 'README.md:seed\n' --commit init)"
-  mkdir -p "$repo/.context/logs"
-  # Bloated content the hook would otherwise flag — except it is declared
-  # landed for this tree.
-  {
-    printf '/// Essay line %s narrating history the standard bans.\n' 1 2 3 4 5 6 7 8 9 10
-    printf '/// Contract prose %s restating the signature.\n' 1 2 3 4 5 6 7 8 9 10
-    printf '/// Provenance %s.\n' 1 2 3 4 5 6 7 8 9 10
-    echo 'struct Bloated {'
-    printf '    let field%s: Int\n' 1 2 3 4 5 6 7 8
-    echo '}'
-  } > "$repo/Landed.swift"
-
-  local root
-  root="$(phys "$(git -C "$repo" rev-parse --show-toplevel)")"
-  jq -n --arg r "$root" \
-    '{version: 2,
-      tasks: {DV0: {status: "completed",
-                    metadata: {landed_paths: ["Landed.swift"], landed_roots: [$r]}}}}' \
-    > "$repo/.context/state.json"
-
-  run_script_env --env "CLAUDE_PROJECT_DIR=$repo" --cwd "$repo" \
-    --stdin-string '{"agent_type":"corpflow:swift-developer","agent_id":"agt_t","session_id":"s"}' \
-    "hooks/dv-comment-density-gate.sh"
-
-  assert_success
-  assert_output ''
-  assert_audit_row comment_density_block --file "$repo/.context/logs/audit.jsonl" --absent
 }
 
 @test "contract: DR, FN and SKILL.md name the landed-set exclusion" {

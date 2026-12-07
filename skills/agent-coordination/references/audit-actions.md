@@ -60,9 +60,9 @@ actions: `subagent_stopped`, `tool_invoked`, `precompact_checkpoint`, `stage_com
 
 ## Plugin hooks — model switch, decisions, DV gates
 
-Writers: `hooks/`: model-switch-gate, model-switch-audit, user-decision-record, dv-comment-density-gate, dv-screenshot-gate.
+Writers: `hooks/`: model-switch-gate, model-switch-audit, user-decision-record, dv-screenshot-gate.
 
-actions: `model_switch_blocked`, `model_switch_confirm_requested`, `model_switch_annotated`, `model_switch_gate_disabled`, `model_switched`, `user_decision_recorded`, `user_decision_refused`, `user_decision_ledger_write_denied`, `comment_density_pass`, `comment_density_block`, `screenshot_gate_pass`, `screenshot_gate_block`
+actions: `model_switch_blocked`, `model_switch_confirm_requested`, `model_switch_annotated`, `model_switch_gate_disabled`, `model_switched`, `user_decision_recorded`, `user_decision_refused`, `user_decision_ledger_write_denied`, `screenshot_gate_pass`, `screenshot_gate_block`
 
 ## Screenshot capture
 

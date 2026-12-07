@@ -440,7 +440,7 @@ neither a human nor a network.
 | 9 | `gh-issue-dedup` | D | one of three decisions + the anchor JSON | decision table is exhaustive, but resolution reads `gh` and network state, so a case needs fixtures |
 | 10 | `agent-coordination` | D | handoff and escalation messages, audit rows | message formats are fixed templates and `audit-dedup.sh` is an oracle; agent selection and decomposition are not |
 | 11 | `incident-response` | D | a P0–P3 label, runbook, post-mortem | label set is closed and reached by checklist, but the checklist inputs ("revenue-impacting?") are judgements |
-| 12 | `code-comment-standard` | J | source comments | `hooks/dv-comment-density-gate.sh` checks density and the never-write list is greppable, but "non-obvious WHY" is the actual claim and only a human reads it |
+| 12 | `code-comment-standard` | J | source comments | the delete list is greppable, but "non-obvious WHY" and the keep list are the actual claim and only a human reads them |
 | 13 | `self-improvement` | J | JSONL label rows | `label_id` is a content hash an oracle can recompute; `category` is one of six chosen by judgement, which is the part that matters |
 | 14 | `security-review-process` | J | findings with severities | `scan-secrets.sh` is an oracle for one narrow class; everything OWASP-shaped is judged |
 | 15 | `worktask` | D | ledger patches, stage sets, gate decisions | contract is heavily code-checked, but the output is stateful pipeline execution a single dispatch cannot produce |

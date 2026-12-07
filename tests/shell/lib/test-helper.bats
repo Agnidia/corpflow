@@ -233,10 +233,10 @@ two three'
 # ---------------------------------------------------------------------------
 @test "H20: assert_audit_row matches action/result/meta and honours --count/--absent" {
   cat > "$WD/.context/logs/audit.jsonl" <<'EOF'
-{"ts":"2020-01-01T00:00:00Z","actor":"hook:x","action":"comment_density_block","subject":"a","result":"blocked","metadata":{"worst_pct":62}}
-{"ts":"2020-01-01T00:00:01Z","actor":"hook:x","action":"comment_density_pass","subject":"a","result":"ok","metadata":{"worst_pct":12}}
+{"ts":"2020-01-01T00:00:00Z","actor":"hook:x","action":"sample_gate_block","subject":"a","result":"blocked","metadata":{"worst_pct":62}}
+{"ts":"2020-01-01T00:00:01Z","actor":"hook:x","action":"sample_gate_pass","subject":"a","result":"ok","metadata":{"worst_pct":12}}
 EOF
-  assert_audit_row comment_density_block --file "$WD/.context/logs/audit.jsonl" \
+  assert_audit_row sample_gate_block --file "$WD/.context/logs/audit.jsonl" \
     --result blocked --meta worst_pct=62 --count 1
   assert_audit_row state_repair --file "$WD/.context/logs/audit.jsonl" --absent
 }

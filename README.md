@@ -467,7 +467,7 @@ passed through unchanged — it is deliberately distinct from the plugin-wide `-
 ### Skills (24 total)
 - `agent-coordination` — Multi-agent coordination, handoffs, parallel execution, error escalation
 - `claude-constitution` — Constitutional principles and ethics framework
-- `code-comment-standard` — Compact source-comment standard (WHY/contract only); loadable skill wrapping code-documentation.md
+- `code-comment-standard` — Source-comment rules (contract and non-obvious WHY only; contract blocks for security and concurrency; keep and delete lists; compaction procedure); no hook or gate, the model applies them
 - `context-compression` — Context compression between agent handoffs
 - `cost-optimization` — Token and cost tracking/optimization
 - `cross-plugin-handoff` — Handoff protocol to external plugins; includes the add/replace-a-plugin checklist. Compatible dev plugins are registered in `skills/shared/compatible-plugins.md` (apple-developer, system-developer, android-developer, frontend-developer, backend-developer, ai-engineer)
@@ -503,10 +503,8 @@ Registered in `.claude-plugin/plugin.json`. Several are **gates** — they can b
 | `model-switch-audit.sh` | PostModelSwitch | Records `model_switched` so cost is attributed to the model that ran |
 | `audit-tooluse.sh` | PostToolUse (`Bash`/`Write`/`Edit`) | Appends canonical tool rows to `.context/logs/audit.jsonl`; Bash rows only for ledger patches |
 | `anchor-preflight.sh` | PreToolUse + PostToolUse (`Write`/`Edit`) | Denies an Edit adding an off-list H2 to `.context/<stage>-N.md`; after a write, reports anchor and frontmatter findings for an Edit fix |
-| `comment-standard-context.sh` | PostToolUse (`Write`/`Edit`) | Injects the comment standard once per session on the first source edit |
 | `audit-subagent.sh` | SubagentStop | Writes `subagent_stopped` audit rows |
 | `dv-screenshot-gate.sh` | SubagentStop | **Blocks** DV completion on missing or invalid evidence in a task's `screenshots-<TASK_ID>.md`; no captures passes only on backend/systems or `requires_screenshots=false` |
-| `dv-comment-density-gate.sh` | SubagentStop | **Blocks** DV completion when a change's comment density breaches the standard |
 | `state-merge.sh` | SubagentStop | Merges artifact `handoff:` frontmatter into `.context/state.json` |
 | `megatask-monitor.sh` | SubagentStop | Drives the megatask completion loop (unblock dependents, progress) |
 | `precompact-checkpoint.sh` | PreCompact | Checkpoints `state.json` before auto-compaction |

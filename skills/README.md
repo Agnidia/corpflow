@@ -43,7 +43,7 @@ scanning the table. They are expected to diverge, and a divergence is not drift 
 
 | Skill | Description | Effort |
 |-------|-------------|--------|
-| [code-comment-standard](code-comment-standard/SKILL.md) | Compact source-comment standard — WHY + contract only; budgets + ban-list; wraps code-documentation.md | low |
+| [code-comment-standard](code-comment-standard/SKILL.md) | Source-comment rules — contract + non-obvious WHY only; budgets with a contract block, keep and delete lists, decision rules, compaction; wraps code-documentation.md | low |
 | [request-plan](request-plan/SKILL.md) | Context-aware plan (goal, scope, phases, effort, risks) from a request; worktask-trigger handoff | medium |
 | [security-review-process](security-review-process/SKILL.md) | OWASP Top 10 checklist, supply-chain triage, secure coding | medium |
 | [self-improvement](self-improvement/SKILL.md) | ST retrospective: diff-based learning from user edits → `.context/learnings.md` (approval checklist) | medium |
@@ -84,7 +84,7 @@ General guidance remains in `shared/`. The `milestone-helpers/` directory also p
 
 | File | Purpose |
 |------|---------|
-| [code-documentation.md](shared/code-documentation.md) | Comment standard (name code-comment-standard) — /// and // budgets, doc-block shapes |
+| [code-documentation.md](shared/code-documentation.md) | Comment standard (name code-comment-standard) — budgets, keep and delete lists, decision rules, compaction procedure, self-check |
 | [five-whys.md](shared/five-whys.md) | Five Whys root-cause analysis |
 | [git-conventions.md](shared/git-conventions.md) | Conventional Commits, PR template, git safety |
 | [pandoc-ingestion.md](shared/pandoc-ingestion.md) | Rich local documents and document URLs as markdown |

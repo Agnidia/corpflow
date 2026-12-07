@@ -90,16 +90,6 @@
         ]
       },
       {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/comment-standard-context.sh",
-            "continueOnBlock": true
-          }
-        ]
-      },
-      {
         "matcher": "Bash|Skill|Agent|mcp__.*test.*",
         "hooks": [
           {
@@ -164,10 +154,6 @@
           {
             "type": "command",
             "command": "${CLAUDE_PLUGIN_ROOT}/hooks/dv-screenshot-gate.sh"
-          },
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/dv-comment-density-gate.sh"
           },
           {
             "type": "command",

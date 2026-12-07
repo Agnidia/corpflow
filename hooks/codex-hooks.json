@@ -46,10 +46,6 @@
           {
             "type": "command",
             "command": "${PLUGIN_ROOT}/hooks/codex-adapter.sh --mode patch-post --target hooks/anchor-preflight.sh -- --event post"
-          },
-          {
-            "type": "command",
-            "command": "${PLUGIN_ROOT}/hooks/codex-adapter.sh --mode patch-post --target hooks/comment-standard-context.sh"
           }
         ]
       },
@@ -83,10 +79,6 @@
           {
             "type": "command",
             "command": "${PLUGIN_ROOT}/hooks/codex-adapter.sh --mode subagent --target hooks/dv-screenshot-gate.sh"
-          },
-          {
-            "type": "command",
-            "command": "${PLUGIN_ROOT}/hooks/codex-adapter.sh --mode subagent --target hooks/dv-comment-density-gate.sh"
           },
           {
             "type": "command",
