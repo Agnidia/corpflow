@@ -107,7 +107,7 @@ A sibling plugin's agents carry no corpflow preamble (`skills/cross-plugin-hando
 
 ### Context Passing
 
-Pass: the exact-output contract verbatim (`agents/developer.md § Pass the contract verbatim`), task description, detected platform markers, DV stage context (task ID, compressed summaries of `<plan_file>` and — when AR ran — `architecture-N.md`, test strategy), acceptance criteria, platform constraints, architectural decisions, and the code-documentation rule (`skill: corpflow:code-comment-standard`; the keep and delete lists and the self-check; rationale and answers to DR findings go in `<your artifact>`, never in source). Request implementation code, a summary for `<your artifact>`, and any blockers in the `## Blockers` schema (`agents/developer.md § Artifact Schema`).
+Pass: the exact-output contract verbatim (`agents/developer.md § Pass the contract verbatim`), task description, detected platform markers, DV stage context (task ID, compressed summaries of `<plan_file>` and — when AR ran — `architecture-N.md`, test strategy), acceptance criteria, platform constraints, architectural decisions, and the code-documentation rule (`skill: corpflow:code-comment-standard`; the gate, where the default is no comment, the keep and delete lists, and the self-check; rationale and answers to DR findings go in `<your artifact>`, never in source). Request implementation code, a summary for `<your artifact>`, and any blockers in the `## Blockers` schema (`agents/developer.md § Artifact Schema`).
 
 ### Routing Audit
 

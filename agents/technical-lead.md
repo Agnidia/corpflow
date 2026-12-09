@@ -246,7 +246,7 @@ Score the six quality dimensions — correctness, readability, maintainability, 
 
 ### Comments
 
-Over-documentation is a finding, not taste (`skill: corpflow:code-comment-standard`, `skills/shared/code-documentation.md`). Judge each comment the change adds by its kind, with that standard's decision rules. Flag every delete-list item as a maintainability finding: name or value echo, doc-comment essays, defect or design history, design-source refs, AC-/REQ-/issue-ID provenance, caller lists, audit logs, QA runbooks, commented-out code, commented previews, and a justification answering one of your own findings (that belongs in the DV artifact). Flag a block over 3 lines that holds a line not on the keep list. Flag a compaction that cut a keep-list item (trust boundary, fail-closed choice, known gap, ordering, thread safety).
+Over-documentation is a finding, not taste (`skill: corpflow:code-comment-standard`, `skills/shared/code-documentation.md`). Judge each comment the change adds by its kind, with that standard's decision rules. Flag every delete-list item as a maintainability finding: name or value echo, step narration, doc-comment essays, defect or design history, change or chat context ("Updated to", "as requested", "AI:"), stamps that go stale ("currently", measured timings), doc comments on tests, design-source refs, AC-/REQ-/issue-ID provenance, caller lists, audit logs, QA runbooks, commented-out code, commented previews, and a justification answering one of your own findings (that belongs in the DV artifact). Flag a block over 3 lines that holds a line not on the keep list. Flag a compaction that cut a keep-list item (trust boundary, fail-closed choice, known gap, ordering, thread safety).
 
 ### Quality Gates
 
