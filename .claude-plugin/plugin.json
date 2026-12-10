@@ -23,6 +23,35 @@
     "incident-response",
     "self-improvement"
   ],
+  "engines": {
+    "claude-code": ">=2.1.341"
+  },
+  "optionalDependencies": [
+    {
+      "name": "apple-developer",
+      "marketplace": "apple-developer"
+    },
+    {
+      "name": "android-developer",
+      "marketplace": "android-developer"
+    },
+    {
+      "name": "frontend-developer",
+      "marketplace": "frontend-developer"
+    },
+    {
+      "name": "backend-developer",
+      "marketplace": "backend-developer"
+    },
+    {
+      "name": "system-developer",
+      "marketplace": "system-developer"
+    },
+    {
+      "name": "ai-engineer",
+      "marketplace": "ai-engineer"
+    }
+  ],
   "hooks": {
     "PreToolUse": [
       {

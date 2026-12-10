@@ -274,7 +274,9 @@ issue done and unblock dependents — `skills/megatask/references/schemas.md § 
 #### PR creation
 
 Use the resolved `git.base_branch` from `workspace.json`; reference the issue number in title and
-body. In worktree mode, `ExitWorktree` before `git worktree remove`; `EnterWorktree` with `path`
+body. In worktree mode, `ExitWorktree` before `git worktree remove`. A refused exit (a live
+agent in the tree, or unsaved work with nobody to answer) keeps the tree: record `cleanup deferred`
+and never pass `discard_changes` on your own (`skills/worktask/references/workspace-modes.md`); `EnterWorktree` with `path`
 targets a specific worktree when several exist, switching between Claude-managed worktrees
 mid-session without an intervening `ExitWorktree`. Only a new tree follows `worktree.baseRef`
 (default `fresh`; the plugin needs the user to set `head` — `skills/worktask/references/workspace-modes.md § Base-ref resolution`). Stale worktrees are auto-cleaned. A `path` outside

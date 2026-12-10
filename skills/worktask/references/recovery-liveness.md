@@ -78,6 +78,7 @@ the stage; every other result leaves it exactly where it was.
 | `burst_limited` — refused up front for send rate | Stage stays parked. Back off briefly, retry once |
 | `queued` — offline Remote Control on another machine | Stage stays parked. Do not re-send (the queued copy lands on reconnect; a second send duplicates). Do not re-delegate or increment `retry_count`. Await reconnection; escalate if stale |
 | `held` — the recipient's permission-mode policy holds it for a person's approval; the notice names the session | Stage stays parked. Do not re-send (approval releases the held copy; a second send duplicates). Do not re-delegate or increment `retry_count`. Escalate to the operator to approve at the named session |
+| `held`, then an expiry notice — nobody approved the held copy before it expired | The copy is gone, so one fresh send is not a duplicate. Re-send once. A second hold or expiry escalates. "Always deliver" at the recipient is the operator's choice, never the orchestrator's |
 
 
 #### Reattach rows — an unconfirmed absence
@@ -86,6 +87,13 @@ the stage; every other result leaves it exactly where it was.
 | Send result | Action |
 | --- | --- |
 | `session_list_truncated` — the account's session list was too long to enumerate fully | Any "agent gone" verdict reached under this condition is unconfirmed. Do not re-delegate off it: retry discovery once, then escalate |
+| `ListAgents` returned a `next_cursor` | The list is paged, not complete. Fetch every page with `cursor` before any "agent gone" verdict. Absent from every page is a confirmed absence |
+
+#### Reattach rows — a lost message
+
+| Send result | Action |
+| --- | --- |
+| Notice: the message was lost because the target session ended before reading it | The agent is gone (confirmed). Do not re-send. Check the stage artifact first: a complete artifact with its handoff settles the stage through Step 6.5. Otherwise re-delegate per [Live-agent rows — parked or gone](recovery-state.md#live-agent-rows--parked-or-gone), under the retry ceiling |
 
 
 #### Reattach rows — a refused stage report

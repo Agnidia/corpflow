@@ -137,7 +137,20 @@ Stop/SubagentStop hook stdin includes `background_tasks` and `session_crons` arr
 - `session_crons_count: ((.session_crons // []) | length)`
 - `session_cron_ids: ((.session_crons // []) | map(.id // .cron_id // "unknown"))`
 
-Metadata only: the `dedupe_key` shape is unchanged.
+Metadata only: the `dedupe_key` shape is unchanged. A Monitor's script is listed with kind `monitor`, not `shell`. The capture reads only the ID, so the kind change does not affect it.
+
+### Compaction attribution
+
+When a subagent compacts, `PreCompact`, `PostCompact` and the post-compaction `SessionStart` payloads carry `agent_id` and `agent_type`. A main-session compaction carries neither. `hooks/precompact-checkpoint.sh` adds both to its `precompact_checkpoint` row. `post-compact-recovery.sh` reports them as `recovery.compacted_agent`, next to the audit-tail `interrupted_stage` inference, which it does not replace.
+
+### Newer events and hook semantics
+
+- `Interrupt` fires when a turn is interrupted and says who stopped it: a person, another session or the system. corpflow registers no handler for it.
+- `PreSkillShellCommand` can refuse a skill's or command's inline shell commands as they load. corpflow skills keep inline shell out of load time, so it needs no handler.
+- A hook's `"decision": "block"` holds in more cases. corpflow gates print `block` only on a real refusal (`model-switch-gate.sh`, `dv-screenshot-gate.sh`).
+- `"onFailure": "block"` also applies to `mcp_tool` hooks. In Code Mode, a PreToolUse hook that errors no longer refuses the call unless it sets `onFailure: block`, which corpflow's gate hooks do.
+- A host can set `CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME` to stop `-p --resume` from running a tool call that a hook deferred.
+- Long hooks in `-p` and SDK sessions send a progress heartbeat every 30 s, so the host does not end the turn as hung.
 
 ### OTEL attributes & log-event correlation
 
@@ -152,7 +165,7 @@ Metadata only: the `dedupe_key` shape is unchanged.
 - Log events carry `message.uuid`, `client_request_id` and `tool_source` for message-level correlation and tool provenance across spans and audit rows.
 - `CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH` sets the 60 KB truncation limit on OTEL content attributes — set it with `OTEL_RESOURCE_ATTRIBUTES` when a collector enforces a payload ceiling.
 - Log events emitted outside the turn's async context (background/notification-triggered) carry the interaction span's trace context, so a background-agent completion nests under the originating trace.
-- Session transcripts record the reasoning effort per assistant message and `subagentStatusLine` includes it; the `subagentStatusLine` payload also carries `agentType`, so a status script can tell custom subagent types apart (pairs with § Hook Effort Visibility).
+- Session transcripts record the reasoning effort per assistant message (pairs with § Hook Effort Visibility). The `subagentStatusLine` setting is removed; subagent rows use the default look.
 
 #### BG-Task ID Schema Watch
 

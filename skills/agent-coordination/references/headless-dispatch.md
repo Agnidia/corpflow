@@ -128,7 +128,7 @@ Background sessions do not inherit another session's `ANTHROPIC_*` env; they pre
 
 #### Fork subagents & auto-mode hand-back
 
-With `CLAUDE_CODE_FORK_SUBAGENT=1`, a fork runs under its parent's permission mode (it cannot leave plan mode), and its own Agent call runs in the foreground, so the fork gets the child's result. Fork mode is on by default in print, SDK and IDE sessions; `CLAUDE_CODE_FORK_SUBAGENT=0` turns it off. Main-conversation subagents run in the background, and their own Agent calls default to the foreground, so keep waiting for completion evidence. An auto-mode subagent ends as soon as it hands its report back. `CLAUDE_CODE_AUTO_MODE_MODEL` selects the client-side classifier model only, not the stage or server-side classifier model. A login-expiry warning fires before interruption, so a runner can re-auth ahead of the cut-off; gateway-auth jobs (`ANTHROPIC_AUTH_TOKEN` + `ANTHROPIC_BASE_URL`) survive daemon respawns.
+With `CLAUDE_CODE_FORK_SUBAGENT=1`, a fork runs under its parent's permission mode (it cannot leave plan mode), and its own Agent call runs in the foreground, so the fork gets the child's result. Fork mode is on by default in print, SDK and IDE sessions; `CLAUDE_CODE_FORK_SUBAGENT=0` turns it off. Main-conversation subagents run in the background, and their own Agent calls default to the foreground, so keep waiting for completion evidence. Under `CLAUDE_CODE_FORK_SUBAGENT=0`, subagents in `-p` and SDK runs wait for their own subagents, and a background subagent plus those it waits for share one 10-minute wait. A runner raises `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` for longer chains. SDK sessions end background commands, monitors and wakeups once the host is gone and no subagent runs, and stream-json adds `keep_alive` lines. The `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` setting opts out. An auto-mode subagent ends as soon as it hands its report back. `CLAUDE_CODE_AUTO_MODE_MODEL` selects the client-side classifier model only, not the stage or server-side classifier model. A login-expiry warning fires before interruption, so a runner can re-auth ahead of the cut-off; gateway-auth jobs (`ANTHROPIC_AUTH_TOKEN` + `ANTHROPIC_BASE_URL`) survive daemon respawns.
 
 #### Unattended-runner resilience
 
@@ -153,7 +153,9 @@ A one-shot `claude -p` or Agent SDK run waits for a background command and a sch
 #### Print-mode runners — exit codes
 
 - A `claude -p` that fails at startup exits 1 and prints the error. A non-zero exit whose log has no stream-json `init` event is `startup_failed`: the CLI refused a flag, settings file or MCP config before a session existed, so no tool ran. A missing agent prints `--agent '<id>' not found` and stays `agent_unresolved`.
-- `claude -p` also exits 1 after `init` when a full disk or quota loses its transcript, when auto mode refuses actions because no safety check is available, and when `--resume` meets a deferred tool call whose MCP server is missing. The existing exit route classifies each; none is `startup_failed`.
+- `claude -p` also exits 1 after `init` when a full disk or quota loses its transcript, when auto mode refuses actions because no safety check is available, and when `--resume` meets a deferred tool call whose MCP server is missing. A run where auto mode could not check an action ends with `is_error: true` and exit 1; `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` is the operator's opt-out. The existing exit route classifies each; none is `startup_failed`.
+- `claude -p` stops before it continues a session of another account or API key (rolling out). `--allow-account-switch` or `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` lets it continue. Both are operator-only. A resume under the runner's own credentials never meets this stop.
+- Text output says on stderr when a message from another session is held or dropped, and how to allow it.
 - `headless-dispatch.sh` refuses a CLI below `MIN_CC_VERSION`, which equals the plugin minimum.
 - `claude -p` JSON results carry `credential_expires_at`, and text output warns on stderr from 10 days before a stored claude.ai sign-in ends. `claude auth status` shows `loginExpiresAt`. These are operator signals, not ledger fields.
 - `CLAUDE_CODE_DISABLE_NESTED_SESSION_ID=1` restores a shared session ID for a `claude -p` started inside a cloud or self-hosted runner session. It is runner-only.
@@ -204,7 +206,7 @@ In any cc-update whose CC version delta touches the `claude agents` CLI surface,
 
 #### Observed drift — interactive rows
 
-Interactive rows diverge from the baseline. As last probed (CC 2.1.318) they carry exactly `{pid, cwd, kind: "interactive", startedAt, sessionId, name, status}`: camelCase `sessionId`, `startedAt` as an epoch-millis number, a `kind` discriminator, `name` (the readable session name — also the `SendMessage`/`/rename` address, and the key a session's own name reuses), `status` (e.g. `"busy"`), and no `agent_id`, `id`, `state` or `waitingFor`. The resume identity chain `agent_id // id // sessionId` tolerates the missing ids.
+Interactive rows diverge from the baseline. As last probed (CC 2.1.341; unchanged since 2.1.318) they carry exactly `{pid, cwd, kind: "interactive", startedAt, sessionId, name, status}`: camelCase `sessionId`, `startedAt` as an epoch-millis number, a `kind` discriminator, `name` (the readable session name — also the `SendMessage`/`/rename` address, and the key a session's own name reuses), `status` (e.g. `"busy"`), and no `agent_id`, `id`, `state` or `waitingFor`. The resume identity chain `agent_id // id // sessionId` tolerates the missing ids.
 
 #### Open: dispatched-agent and teammate rows
 

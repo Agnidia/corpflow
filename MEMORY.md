@@ -5,8 +5,8 @@ Repository-tracked memory (lean rolling format). Narratives live in git history,
 ## Version Tracking
 
 - Plugin version: **4.1.5** (2026-11-10; CC 2.1.322 update, refused-report row, backgrounded-test gate fix.)
-- Claude Code min required: **2.1.322** (refused bg-report notice, 3-min subagent shell backgrounding, Fable 5.2)
-- Claude Code latest integrated band: **2.1.317→2.1.322**
+- Claude Code min required: **2.1.341** (lost-message notice, held-copy expiry, ListAgents paging; `engines` enforces it)
+- Claude Code latest integrated band: **2.1.323→2.1.341**
 
 ## CC Feature Band Index
 
@@ -14,6 +14,7 @@ Canonical band files live in the authoritative memory directory (`~/.claude/proj
 
 | Band | Canonical file | Plugin release |
 |------|----------------|----------------|
+| 2.1.323→2.1.341 | cc-features-2.1.323-341.md | v4.1.5 held (lost/expired/paged reattach rows, engines + optionalDependencies, compaction attribution; min CC → 2.1.341) |
 | 2.1.317→2.1.322 | cc-features-2.1.317-322.md | v4.1.5 (refused-report row, backgrounded-test gate; min CC → 2.1.322) |
 | 2.1.304→2.1.316 | cc-features-2.1.304-316.md | v4.1.4 held (startup_failed, effort_cap; min CC → 2.1.316) |
 | 2.1.295→2.1.303 | cc-features-2.1.295-303.md (draft in .context/; sync pending) | v4.1.3 (dispatch controls, hook failure blocking; min CC → 2.1.303; 297/298 unpublished) |
@@ -37,12 +38,12 @@ Canonical band files live in the authoritative memory directory (`~/.claude/proj
 | 2.1.141→2.1.142 | cc-features-2.1.141-142.md | v3.9.3 |
 | 2.1.129→2.1.140 | cc-features-2.1.129-140.md | v3.9.2 |
 | 2.1.122→2.1.128 | cc-features-2.1.122-128.md | v3.8.1 |
-| 2.1.115→2.1.121 | cc-features-2.1.115-121.md | v3.6.1 |
 
-> Rows before 2.1.115 are trimmed (see git history). Band files before 2.1.221 are missing from disk (likely the CC 2.1.228 memory-folder cleanup bug); rows kept as the record.
+> Rows before 2.1.122 are trimmed (see git history). Band files before 2.1.221 are missing from disk (likely the CC 2.1.228 memory-folder cleanup bug); rows kept as the record.
 
 ## Release History (last 12, newest first)
 
+- 2026-12-10: v4.1.5 — Claude Code 2.1.341 update (22 files, lost/expired/paged reattach rows, engines + optionalDependencies; min CC 2.1.341; version held).
 - 2026-11-10: v4.1.5 — Claude Code 2.1.322 update (27 files, refused-report row, backgrounded-test gate fix; min CC 2.1.322).
 - 2026-11-02: v4.1.4 — Claude Code 2.1.316 update (startup_failed, effort_cap, unique-name resume; min CC 2.1.316; version held).
 - 2026-11-01: v4.1.4 — hide Codex adapter skills from the Claude Code `/` menu (`user-invocable: false`).
@@ -54,4 +55,3 @@ Canonical band files live in the authoritative memory directory (`~/.claude/proj
 - 2026-10-06: v4.1.1 (develop) — Claude Code 2.1.291 update (22 files, min CC → 2.1.291, held reattach mode, 2 h background timeout).
 - 2026-10-05: v4.1.1 — user-scope CORPFLOW.md fallback (`corpflow_md_locate`); CHANGELOG backfill for consultant-return.v1, screenshot manifests, `## Models`.
 - 2026-09-29: v4.1.0 (develop) — Claude Code 2.1.284 update (33 files, min CC → 2.1.284, Opus/Sonnet 5.5-only guidance, preflight mid-pattern :* parity).
-- 2026-09-23: v4.0.32 (develop) — Claude Code 2.1.280 update (6 files, min CC → 2.1.280, Opus 5.5 default, workflow-size 15→10, TaskOutput removal, held-message delivery notice).

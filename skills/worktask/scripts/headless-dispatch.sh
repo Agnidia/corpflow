@@ -50,7 +50,7 @@ _HD_PLUGIN_ROOT="$(cd "${_HD_DIR}/../../.." && pwd)"
 
 # The plugin minimum: recovery-liveness branches on the refused-report notice, and a failed
 # start must exit 1 with its error printed rather than read as a successful run.
-MIN_CC_VERSION="2.1.322"
+MIN_CC_VERSION="2.1.341"
 . "${_HD_DIR}/dispatch-controls.sh"
 
 usage() {

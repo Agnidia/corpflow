@@ -127,3 +127,6 @@ the ordered touchpoint checklist.
 - A `--plugin-dir` folder of plugins with an empty top-level `.mcp.json` loads as separate plugins.
 - Plugin MCP `headersHelper` scripts get an intact `CLAUDE_PLUGIN_ROOT` and server URL.
 - A sibling plugin cannot keep a headless run going past `--max-turns` by spawning subagents.
+- corpflow lists the six dev plugins as `optionalDependencies` in `.claude-plugin/plugin.json`, each as `{name, marketplace}` with the marketplace of the same name. They install with corpflow, and the user can disable or uninstall each one separately. Because each sibling lives in its own marketplace, the `agnidia` marketplace allows them in `allowCrossMarketplaceDependenciesOn`. The user still has to add a sibling's marketplace before Claude Code can fetch it. A missing or disabled sibling stays a routing fallback (§ Handoff defaults), never an error.
+- `engines["claude-code"]` in `.claude-plugin/plugin.json` holds the plugin minimum (`>=2.1.341`). Claude Code builds outside the range do not install, update or load corpflow. `headless-dispatch.sh` `MIN_CC_VERSION` stays as the runtime check for a child CLI.
+- An open session loads a plugin installed in another terminal or by a SessionStart hook without `/reload-plugins`. `/plugin install <git address>` installs from a `git@`, `https://` or `owner/repo` address.

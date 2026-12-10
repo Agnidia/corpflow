@@ -343,6 +343,17 @@ fi
 # ---------------------------------------------------------------------------
 RECOVERY_JSON=$(derive_recovery "$AUDIT_FILE" "$TAIL_LINES")
 
+# A subagent's compaction names itself in the payload. That is direct evidence of which
+# stage lost its context, so it rides beside the audit-tail inference, never replacing it.
+PAYLOAD=""
+[[ -t 0 ]] || PAYLOAD=$(cat 2> /dev/null || true)
+if [[ -n "$PAYLOAD" ]]; then
+  COMPACTED=$(printf '%s' "$PAYLOAD" | jq -c 'if (type == "object") and ((.agent_type // "") != "") then {agent_id: ((.agent_id // "") | tostring), agent_type: (.agent_type | tostring)} else empty end' 2> /dev/null || true)
+  if [[ -n "$COMPACTED" ]]; then
+    RECOVERY_JSON=$(printf '%s' "$RECOVERY_JSON" | jq -c --argjson c "$COMPACTED" '.recovery.compacted_agent = $c')
+  fi
+fi
+
 if [[ "$DRY_RUN" -eq 1 ]]; then
   printf '%s\n' "$RECOVERY_JSON"
   exit 0

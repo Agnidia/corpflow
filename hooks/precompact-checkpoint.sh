@@ -46,6 +46,17 @@ fi
 [ -n "$CONTEXT_DIR" ] || exit 0
 
 PROJECT_DIR="${CONTEXT_DIR%/.context}"
+
+# A subagent's own compaction carries agent_id/agent_type; the main session's does not.
+# Recorded so a resume can tell which stage lost its context, not just that one did.
+PAYLOAD=""
+[ -t 0 ] || PAYLOAD=$(cat 2> /dev/null || true)
+AGENT_ID=""
+AGENT_TYPE=""
+if [ -n "$PAYLOAD" ] && command -v jq > /dev/null 2>&1; then
+  AGENT_ID=$(printf '%s' "$PAYLOAD" | jq -r '(.agent_id // "") | tostring' 2> /dev/null || true)
+  AGENT_TYPE=$(printf '%s' "$PAYLOAD" | jq -r '(.agent_type // "") | tostring' 2> /dev/null || true)
+fi
 LOG_DIR="$CONTEXT_DIR/logs"
 STATE_FILE="$CONTEXT_DIR/state.json"
 
@@ -109,6 +120,8 @@ if command -v jq >/dev/null 2>&1 && [ ! -L "$LOG_DIR/audit.jsonl" ]; then
     --arg run_index "$RUN_INDEX" \
     --arg result "$CHECKPOINT_RESULT" \
     --arg error "$CHECKPOINT_ERROR" \
+    --arg agent_id "$AGENT_ID" \
+    --arg agent_type "$AGENT_TYPE" \
     --argjson artifacts "$ARTIFACTS" '{
       ts: $ts,
       actor: "hook:precompact",
@@ -118,7 +131,8 @@ if command -v jq >/dev/null 2>&1 && [ ! -L "$LOG_DIR/audit.jsonl" ]; then
         state_file: $state_file,
         run_index: $run_index,
         artifacts: $artifacts
-      } + (if $result == "ok" then {} else { error: $error } end))
+      } + (if $result == "ok" then {} else { error: $error } end)
+        + (if $agent_type == "" then {} else { agent_id: $agent_id, agent_type: $agent_type } end))
     }' >> "$LOG_DIR/audit.jsonl" || true
 fi
 

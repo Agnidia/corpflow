@@ -115,3 +115,21 @@ FIX_AUDIT="${FIXTURES}/skills/post-compact-audit.jsonl"
   # Nothing was written beside the caller.
   [ ! -d "$elsewhere/.context" ]
 }
+
+# --- subagent compaction ----------------------------------------------------
+@test "subagent: a payload's agent_type is reported as compacted_agent beside the audit inference" {
+  local json
+  json="$(printf '%s' '{"agent_id":"agt_qa","agent_type":"corpflow:qa-engineer"}' \
+    | bash "$PLUGIN_ROOT/$SCRIPT" --audit-file "$FIX_AUDIT" --dry-run)"
+  run jq -r '.recovery.compacted_agent.agent_type + "|" + .recovery.compacted_agent.agent_id' <<< "$json"
+  assert_output "corpflow:qa-engineer|agt_qa"
+  run jq -r '.recovery.interrupted_stage.agent' <<< "$json"
+  assert_output "ios-developer"
+}
+
+@test "subagent: a payload without agent_type adds no compacted_agent" {
+  local json
+  json="$(printf '%s' '{"trigger":"auto"}' | bash "$PLUGIN_ROOT/$SCRIPT" --audit-file "$FIX_AUDIT" --dry-run)"
+  run jq -e '.recovery | has("compacted_agent") | not' <<< "$json"
+  assert_success
+}

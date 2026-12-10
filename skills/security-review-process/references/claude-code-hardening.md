@@ -88,6 +88,11 @@ Sandbox rules that need no setting:
 - Sandbox protections apply to a worktree entered by `claude -p --resume` or `--continue`.
 - Worktree-isolated sessions refuse locale-prefixed and zsh arithmetic commands, and ignore git replace refs.
 - A read-only Bash command does not run outside the sandbox without a prompt.
+- `git worktree add`, `move` and `remove` fail read-only inside the sandbox, as do commits in a worktree the session was not started in or given. Run megatask `init-worktree.sh` and worktree cleanup unsandboxed (`skills/megatask/references/git-integration.md § Cleanup`).
+- An isolated worktree session or agent is refused `git bisect run`, `git maintenance register|start`, `scalar` set-up and, for subagents, some git commands that can rewrite branches shared with the main checkout. DV streams never need them.
+- Worktree creation refuses a checkout whose `.git` folder is a link or holds hard links (git-new-workdir, `cp -al`). Use a plain clone. Claude asks before it uses a worktree of an untrusted other repository, such as a submodule.
+- Sandboxed commands no longer write to some sensitive home folders, or read saved SSH, cloud and similar logins, by default. Allow one with `sandbox.filesystem.allowWrite` or `allowRead`, never globally for a worktask.
+- A command that a permission hook rewrites while approving stays in the sandbox if the original was checked as sandboxed.
 
 ## Plugin and marketplace paths
 

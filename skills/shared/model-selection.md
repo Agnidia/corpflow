@@ -157,7 +157,8 @@ hook-reported `effort.level` — never a stage's own frontmatter or request — 
 tier it actually ran at. Hook and OpenTelemetry `effort` values show the level in force, not a
 level picked mid-task. An admin effort cap makes Claude Code lower the tier and retry; Step
 6.5b-cap caches the lower tier in `facts.capabilities.effort_cap`, and later routes pass it as
-`effort-route.sh --cap`.
+`effort-route.sh --cap`. A managed `lockedEffortLevel` pins every tier to one level for the
+organization. Treat it like the cap: `effort.level` in the hook rows is what ran.
 
 ## Managed Allowlists and Org Restrictions
 
@@ -241,7 +242,8 @@ Agent({ subagent_type: "corpflow:qa-engineer", model: "sonnet", prompt: "..." })
 
 - Team agents inherit the leader's model and, for tmux/pane-backed teammates, the leader's
   `--effort`. There is no default-teammate-model setting, so a lane's tier is pinned at
-  `Agent(name: …, model: …)` or not at all.
+  `Agent(name: …, model: …)` or not at all. The Agent `effort` parameter applies to named
+  teammates too, and an in-process teammate with its own level compacts at that level.
 - The built-in `Explore` agent inherits the session model capped at opus, not haiku: budget
   fan-outs at sonnet/opus rates or pass an explicit `model`. A session model id Claude Code does
   not recognize, such as a custom model behind a proxy, is inherited as is rather than switched to
@@ -255,6 +257,13 @@ Agent({ subagent_type: "corpflow:qa-engineer", model: "sonnet", prompt: "..." })
 - Command and skill frontmatter `model:` is honoured in interactive sessions (no corpflow command
   or skill sets one). In auto mode, a command or skill naming a model auto mode does not support
   keeps the session model for that turn.
+- A subagent launched with no model stays on its start model when it is resumed, also after
+  `/model`. A skill's `model` (other than a `context: fork` skill) moves only that skill: its
+  subagents, forks and compaction stay on the session model.
+- A subagent's model fallback carries down: agents with no model that it starts run on the
+  fallback too. `model_resolved` stays the source of truth for cost.
+- With no explicit `model`, Claude is less likely to pick a costlier model than the session's.
+  Ledger dispatches always pass `model`, so this reaches only unpinned nested spawns.
 
 ## Default Subagent Model (`CLAUDE_CODE_SUBAGENT_MODEL`)
 

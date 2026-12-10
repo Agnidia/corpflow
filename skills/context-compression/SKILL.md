@@ -169,7 +169,7 @@ Over budget, cut in this order:
 | Context > 50% window | Summarize completed stages |
 | Error retry | Trim non-essential context |
 | User request | Manual compression |
-| Post-compaction | Deferred tool schemas preserved — no re-fetch needed; a folder's CLAUDE.md is not attached a second time after a compaction or resume |
+| Post-compaction | Deferred tool schemas preserved — no re-fetch needed; a folder's CLAUDE.md is not attached a second time after a compaction or resume. Uploaded files, downloads and saved tool results are no longer re-attached: re-read a stage artifact or saved output by its path when the next step needs it |
 | Write/Edit or a Bash view in a rule's scope | Path-scoped `.claude/rules` and nested CLAUDE.md load on Write and Edit too, and on a single-file Bash `cat`/`head`/`tail`/`sed -n`/`grep` view, not only on Read — count them in the stage budget of every agent with those Bash grants |
 | Context too long for the auto-mode classifier | The conversation is compacted instead of every tool call prompting or failing |
 | Last few turns are noise | `/rewind`, not `/compact` (`skills/cost-optimization/references/token-baselines.md § Session commands`) |

@@ -158,6 +158,9 @@ their own `SKILL.md` are listed in `skills[]`.
   scraping the text output. It checks the plugin when its folder also holds a marketplace
   manifest, so validate the plugin manifest path, not only the marketplace.
 - A plugin may declare `"."` as a `skills` path, meaning the plugin root itself.
+- A sibling may declare `engines["claude-code"]` (a semver range) in its `plugin.json`. Keep it at or below corpflow's minimum, or the sibling drops out on builds that still load corpflow. `optionalDependencies` entries use the `dependencies` shape: `"name"`, `"name@marketplace"` or `{name, marketplace, version}`.
+- A skill, command or agent whose frontmatter is over 64 KB does not load, and `/status` names the file. A plugin's `agent` setting is deprecated and warns at startup and in `claude plugin validate`.
+- `claude plugin validate` warns on files in `bin/`, which claude.ai refuses, and `--strict` fails on them. `claude plugin list --json` rows carry `requiredByOrganization`, and `claude plugin install --json` results carry `unsetOptionCount`, `commandPrinted` and `commandFailed`.
 - The `archive` source installs from a zip over HTTPS and accepts an optional SHA-256 pin. Pin the
   hash for any non-first-party marketplace entry.
 

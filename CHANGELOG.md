@@ -6,7 +6,11 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Changed
 
-- Require Claude Code 2.1.322+ (was 2.1.316+), and raise the `headless-dispatch.sh` floor to match: the new recovery row for a refused stage report depends on the 2.1.319 notice.
+- Require Claude Code 2.1.341+ (was 2.1.316+), and raise the `headless-dispatch.sh` floor to match. The new recovery rows depend on the 2.1.319 refused-report notice, the 2.1.327 `ListAgents` paging, the 2.1.333 held-message expiry notice and the 2.1.339 lost-message notice.
+- Declare `engines["claude-code"]: ">=2.1.341"` in `.claude-plugin/plugin.json`, so Claude Code builds below the minimum do not load corpflow.
+- Declare the six dev plugins (apple-, android-, frontend-, backend-, system-developer, ai-engineer) as `optionalDependencies`, and allow their marketplaces in the `agnidia` marketplace's `allowCrossMarketplaceDependenciesOn`.
+- Integrate Claude Code 2.1.323→2.1.341: new reattach rows for a lost message (the target ended before reading it), a held copy that expired, and a paged `ListAgents` result. FN and megatask cleanup keeps a worktree whose `ExitWorktree` is refused and never passes `discard_changes` on its own. The band also brings model, effort, headless exit, sandbox and plugin-manifest notes.
+- Record `agent_id`/`agent_type` of a subagent's compaction: `precompact-checkpoint.sh` adds them to its row, and `post-compact-recovery.sh` reports them as `recovery.compacted_agent`.
 - Integrate Claude Code 2.1.317→2.1.322: Fable 5.2 as the `fable` default ($8/$40), the per-model effort fallback for subagents, the 3-minute shell backgrounding in background subagents, MCP tasks, `permissions.denyInsteadOfPrompting`, `credential_expires_at`, and the 2.1.319/2.1.321 sandbox and permission fixes.
 - Add `Reattach rows — a refused stage report`: a refused background report is asked for once through Step 6.5a4, never re-dispatched, and escalates on a second miss.
 - Map safeguard stops and flagged-message stops in the Retry / Escalate Matrix: a first safeguard stop retries once under `logic` with a narrowed prompt; a second one, or a stop under "Ask each time", goes to `hard_constraint`.
