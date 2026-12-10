@@ -101,7 +101,7 @@ Carve-out the marker tables don't express: a `Package.swift` with no UI imports 
 ### Delegation Flow
 
 0. Pass § Consult Gate (AR); a closed gate skips steps 2–5
-1. Settle system-level decisions first
+1. Settle system-level decisions first, each recorded as a `key_decisions` entry in the `architecture-N.md` frontmatter
 2. Delegate to the platform's architect (§ Architect routing) with `model: "sonnet"`, planning context and system constraints
 3. It writes its routing-row artifact (≤80 lines, decisions only) and returns ≤300 tokens (inside the sibling contract's 500-token ceiling)
 4. Read that artifact; merge into `architecture-N.md` under `## <Platform> App Architecture` (apple: `## Swift App Architecture`)

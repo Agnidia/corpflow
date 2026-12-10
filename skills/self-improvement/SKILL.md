@@ -196,7 +196,7 @@ A target that carries frontmatter (an agent, skill or command file) takes one `v
 ## Constraints (DO NOT)
 
 - DO NOT auto-apply any proposal. Human approval is mandatory.
-- DO NOT propose changes to files outside the used-in-context set. A `mechanical` proposal's check file is the one exception (§ Hand-off to the applying agent).
+- DO NOT propose changes to files outside the used-in-context set. A `mechanical` proposal's check file is the one exception (§ Handoff to the applying agent).
 - DO NOT react to low-confidence items — park them in Deferred.
 - DO NOT edit the target file directly; this skill only proposes.
 - DO NOT commit `.context/learnings.md` (lives under the already-gitignored `.context/`).

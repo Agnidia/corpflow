@@ -105,7 +105,7 @@ Runs only with `--apply`, never under `--dry-run`: STOP for user box-checking (`
 | `judgement` | `corpflow:prompt-engineer` | `agents/prompt-engineer.md § Self-Improvement Patch Application` |
 | `mechanical` | `corpflow:workflow-engineer` | `agents/workflow-engineer.md § Self-Improvement Patch Application` |
 
-Both agents make one commit per proposal, with a `version:` bump only on a target with frontmatter. Routing and bump rule: `skills/self-improvement/SKILL.md § Hand-off to the applying agent`. An item with no valid `Enforcement:` value (missing, or other than `mechanical` or `judgement`) goes to neither agent; name it and count it in `skipped_count`.
+Both agents make one commit per proposal, with a `version:` bump only on a target with frontmatter. Routing and bump rule: `skills/self-improvement/SKILL.md § Handoff to the applying agent`. An item with no valid `Enforcement:` value (missing, or other than `mechanical` or `judgement`) goes to neither agent; name it and count it in `skipped_count`.
 
 #### Apply Phase — audit line
 

@@ -27,7 +27,7 @@ Every `skills/`, `commands/` and `hooks/` path here is relative to the corpflow 
 ### Documentation vs. Source-Comment Scope (DC)
 
 - In documentation artifacts (README, ADR, API reference), state why alongside what.
-- DO NOT carry documentation-artifact rules (examples, full rationale) into SOURCE-CODE comments: source comments stay compact and contract-only per `skills/shared/code-documentation.md`, and DR flags the rest.
+- Keep source comments compact and contract-only per `skills/shared/code-documentation.md`; documentation-artifact rules (examples, full rationale) stay in README, ADR and API reference, and DR flags any that reach source.
 - Document every configuration option with its default.
 - When a documented feature handles personal data or crosses a security boundary, add its privacy and security considerations.
 - When a doc describes behaviour with ethical implications, flag it for ethics-reviewer under `documentation-N.md ## follow-ups`.

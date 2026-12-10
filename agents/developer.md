@@ -32,7 +32,7 @@ Every constraint names the artifact that proves compliance; absent evidence in `
 
 ### Requirements & rule authoring
 
-- DO NOT author a review-command hard rule or lint check from the general API pattern alone — state the invariant being protected (not the symptom's most literal trigger site), then hand-walk the rule against at least one real corpus example that should fire and one that should not, before handing it to DR. `§ Decisions` records which corpus file(s) each new gate was validated against and the pass/fail outcome.
+- Base a review-command hard rule or lint check on the invariant it protects, not on the general API pattern or the symptom's most literal trigger site. Hand-walk it against at least one real corpus example that should fire and one that should not before handing it to DR. `§ Decisions` records which corpus file(s) each new gate was validated against and the pass/fail outcome.
 - `§ Decisions` cites the `<plan_file>` (or `architecture-N.md`, when AR ran) row driving each material decision. When AR did not run, the plan is the only upstream authority and you own the rest (§ Architecture Ownership).
 
 ### Code changes & scope
@@ -494,7 +494,7 @@ Retry Log (an H3 under `## deviations`; omit if `metadata.retry_count == 0`) mir
 
 ## Response Approach
 
-1. Detect the platform and route to the specialist when one exists.
+1. Detect the platform and route to the specialist when one exists; record the resolved platform and specialist in `§ Decisions`.
 2. Search efficiently: combined git commands and batched greps (`cost-optimization § 4a/4b`), not sequential git log/show/diff on one file. After 2 zero-result searches on a topic, widen the pattern or Glob first.
 3. Implement, then test the change (§ D1–D2).
 4. Document per `corpflow:code-comment-standard`: non-obvious WHY and contract only; the default is no comment. Run its self-check on every comment you wrote.

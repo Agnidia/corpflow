@@ -22,6 +22,7 @@ All notable changes to this project are documented here. The format is based on 
 ### Fixed
 
 - Stop recording a backgrounded test call as a run: `test-execution-promote.sh` discards the dedupe marker when the Bash result carries `backgroundTaskId` and writes a `test_run_backgrounded` row. Before this, a suite that a background subagent moved to the background after 3 minutes was recorded from its partial output, and the gate then denied the re-run.
+- Fix the `§ Handoff to the applying agent` references and the six prompt-audit agent warnings (step criteria, Constraints wording, QA security-test scope).
 
 ### Removed
 

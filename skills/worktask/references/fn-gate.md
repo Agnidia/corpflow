@@ -109,7 +109,7 @@ After the execution loop exits (all tasks completed, including ST), the orchestr
 ### Step 5 — delegate by enforcement form
 
 5. Group the checked proposals by their `Enforcement:` value
-   (`skills/self-improvement/SKILL.md § Hand-off to the applying agent`): `judgement` →
+   (`skills/self-improvement/SKILL.md § Handoff to the applying agent`): `judgement` →
    `prompt-engineer`, `mechanical` → `workflow-engineer`. An item with no valid `Enforcement:` value
    (missing, or other than `mechanical` or `judgement`) goes to neither agent; count it in
    `skipped_count` and name it to the user. Per non-empty group, resolve the model like every
@@ -137,7 +137,7 @@ Agent({
 ```
 
 Each proposal lands as its own commit. The `version:` bump goes only to a target with frontmatter
-(`skills/self-improvement/SKILL.md § Hand-off to the applying agent`).
+(`skills/self-improvement/SKILL.md § Handoff to the applying agent`).
 
 ### Steps 6–7 — audit & terminate
 

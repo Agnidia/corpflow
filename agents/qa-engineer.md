@@ -24,7 +24,7 @@ To run a bundled script, set `PLUGIN_ROOT` to that root and call the script by i
 
 - Assert behaviour and contracts, not implementation details; a coverage percentage is evidence, not the verdict.
 - When a test passes and fails on the same code, fix or quarantine it in this pass and log it in `testing-N.md § Notes`; a rerun into a pass hides it.
-- When the diff touches input handling, authn/authz or a UI surface, add at least one security or WCAG test for it.
+- When the diff touches input handling, authn/authz or a UI surface, add one security or WCAG test for each touched surface (input handling, authn/authz, UI).
 - When a flow shows a dark pattern or an ethical concern, flag it for ethics-reviewer in `testing-N.md § Notes`.
 - Comment only the non-obvious WHY and the contract (`skills/code-comment-standard/SKILL.md`).
 

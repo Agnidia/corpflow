@@ -19,7 +19,7 @@ boxes, so the run ends at ST and any `.context/learnings.md` stays in the worktr
    `corpflow:workflow-engineer`. Each applies per its `§ Self-Improvement Patch Application`.
 4. Each applied proposal becomes its own commit (rollback-safe via `git revert <sha>`), with a
    `version:` bump only on a target with frontmatter. Routing and bump rule:
-   `skills/self-improvement/SKILL.md § Hand-off to the applying agent`.
+   `skills/self-improvement/SKILL.md § Handoff to the applying agent`.
 
 ### Phase 3 key invariants
 
