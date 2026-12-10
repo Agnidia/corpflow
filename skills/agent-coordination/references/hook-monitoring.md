@@ -82,7 +82,7 @@ Its `plugin.json` entry carries `"timeout": 5`, which bounds the run. Without a 
 
 - PreToolUse/PostToolUse hooks receive `file_path` as an absolute path for Write/Edit/Read; `UserPromptSubmit` hooks receive `hookSpecificOutput.sessionTitle`.
 - Plugins declare long-running background monitors via the `monitors` manifest key — they stream events into the session without occupying a foreground tool call.
-- Stalled subagents fail with a clear error after 10 minutes; surface it and retry or escalate rather than waiting (`skills/agent-coordination/SKILL.md § Stall Timeout`).
+- Stalled subagents fail with a clear error after 10 minutes; surface it and retry or escalate rather than waiting (§ Stall Timeout).
 
 ### Gate-feedback contract & Stop/SubagentStop additionalContext
 
@@ -349,6 +349,33 @@ MCP servers can request structured input mid-task via interactive forms or brows
 | `ElicitationResult` | User responds to elicitation | Audit responses, transform data, route to agents |
 
 Use them to log elicitation requests for the audit trail, pre-fill known values from task metadata, and route complex elicitations to the right stage agent.
+
+## Monitor Tool for Background Events
+
+`Monitor` streams stdout from this session's own background scripts (Bash `run_in_background`) — event-driven, no polling loops. Waiting on a peer session to go idle is `notify_when_idle` instead (`references/cross-session-messaging.md § notify_when_idle, availability & preview collapse`); neither substitutes for the other. Launch with `run_in_background: true`, tee into `.context/logs/` so the capture outlives the watch (`logging-conventions`), note the returned shell ID, and attach `Monitor` to it. After Monitor detaches, the `.log` is still readable. In an unattended session (`-p`, SDK, CI, cloud) the background command itself stops at its Bash `timeout` (default 30 min, max 2 h), so a command that can run longer sets `timeout` explicitly (`references/headless-dispatch.md` § Print-mode runners — background time limit).
+
+```bash
+<command> 2>&1 | tee .context/logs/<kind>-<slug>-<ts>.log
+```
+
+### Per-Stage Monitor Usage
+
+| Stage | Background command → what Monitor watches |
+|-------|-------------------------------------------|
+| DV | `xcodebuild …` / `swift build` → compile + dependency-resolution errors; abort on first failure |
+| QA | `xcodebuild test …` → pass/fail per test, stop on first red; `xcrun simctl spawn … log stream` → runtime behavior |
+| IR | `ssh prod tail -f /var/log/app.log` → recurring error pattern |
+| DR/SR | `swiftlint --reporter json` → warnings streamed for severity triage |
+| RE | `xcodebuild archive …` → signing / archive steps; abort on signing failure |
+| FN | `gh run watch <run-id>` → PR check progress; skipped when `metadata.ci` is `"disabled"` (`skills/worktask/references/contracts/ledger-status.md § CI field`) |
+
+### Stall Timeout
+
+A subagent stalled >10 minutes fails with a clear error rather than hanging, and Monitor watches inherit the guard: no output for >10 min is a failure — escalate per § Retry / Escalate Matrix. Idle background shells may be reaped under memory pressure; set `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1` where a long-lived monitor or `tee` pipe must survive. The tee'd `.context/logs/*.log` is the durable record either way.
+
+### Watch Deadline
+
+Every Monitor watch carries a bounded deadline — at most 30 minutes, 10 inside a single-prompt (`-p`) run. On expiry Claude is notified to re-arm the watch: a step that outlives the deadline (QA `xcodebuild test`, RE `xcodebuild archive`, IR log tail) re-attaches Monitor on that notification instead of assuming one attach spans the whole operation. This adds to the stall-timeout guard above; it does not replace it. A re-armed watch cannot outlive the command: in an unattended session the command's own `timeout` (§ Monitor Tool for Background Events) is the outer bound.
 
 ## Hook failure and payload rules
 

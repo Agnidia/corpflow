@@ -497,30 +497,7 @@ Subagents resolve project, user and plugin skills natively at every depth, so ne
 
 ### Monitor Tool for Background Events
 
-`Monitor` streams stdout from this session's own background scripts (Bash `run_in_background`) — event-driven, no polling loops. Waiting on a peer session to go idle is `notify_when_idle` instead (`references/cross-session-messaging.md § notify_when_idle, availability & preview collapse`); neither substitutes for the other. Launch with `run_in_background: true`, tee into `.context/logs/` so the capture outlives the watch (`logging-conventions`), note the returned shell ID, and attach `Monitor` to it. After Monitor detaches, the `.log` is still readable. In an unattended session (`-p`, SDK, CI, cloud) the background command itself stops at its Bash `timeout` (default 30 min, max 2 h), so a command that can run longer sets `timeout` explicitly (`references/headless-dispatch.md` § Print-mode runners — background time limit).
-
-```bash
-<command> 2>&1 | tee .context/logs/<kind>-<slug>-<ts>.log
-```
-
-#### Per-Stage Monitor Usage
-
-| Stage | Background command → what Monitor watches |
-|-------|-------------------------------------------|
-| DV | `xcodebuild …` / `swift build` → compile + dependency-resolution errors; abort on first failure |
-| QA | `xcodebuild test …` → pass/fail per test, stop on first red; `xcrun simctl spawn … log stream` → runtime behavior |
-| IR | `ssh prod tail -f /var/log/app.log` → recurring error pattern |
-| DR/SR | `swiftlint --reporter json` → warnings streamed for severity triage |
-| RE | `xcodebuild archive …` → signing / archive steps; abort on signing failure |
-| FN | `gh run watch <run-id>` → PR check progress; skipped when `metadata.ci` is `"disabled"` (`skills/worktask/references/contracts/ledger-status.md § CI field`) |
-
-#### Stall Timeout
-
-A subagent stalled >10 minutes fails with a clear error rather than hanging, and Monitor watches inherit the guard: no output for >10 min is a failure — escalate per § Retry / Escalate Matrix. Idle background shells may be reaped under memory pressure; set `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1` where a long-lived monitor or `tee` pipe must survive. The tee'd `.context/logs/*.log` is the durable record either way.
-
-#### Watch Deadline
-
-Every Monitor watch carries a bounded deadline — at most 30 minutes, 10 inside a single-prompt (`-p`) run. On expiry Claude is notified to re-arm the watch: a step that outlives the deadline (QA `xcodebuild test`, RE `xcodebuild archive`, IR log tail) re-attaches Monitor on that notification instead of assuming one attach spans the whole operation. This adds to the stall-timeout guard above; it does not replace it. A re-armed watch cannot outlive the command: in an unattended session the command's own `timeout` (§ Monitor Tool for Background Events) is the outer bound.
+Mechanics, per-stage use, the stall timeout and the watch deadline: `references/hook-monitoring.md § Monitor Tool for Background Events`.
 
 ### MCP Auto-Background
 
@@ -641,7 +618,7 @@ Combinations: API endpoint, data model → Security + Performance + Architecture
 1. **Deduplicate**: merge findings at the same file:line.
 2. **Resolve conflicts**: take the higher severity when reviewers disagree.
 3. **Organize by severity**: Critical > High > Medium > Low.
-4. **Cross-reference**: note findings appearing in multiple dimensions.
+4. **Cross-reference**: tag each merged finding with every dimension that raised it.
 
 ### Severity Calibration
 

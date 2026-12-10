@@ -78,7 +78,7 @@ Every outcome of the live check maps to exactly one row. Nothing that is unclear
 | Live check | Action | `result` |
 |---|---|---|
 | every candidate is absent or `done` | hand back | `clear` |
-| a candidate is busy (`waitingFor` empty) | wait on its completion notification, never a poll loop, bounded by `agent-coordination § Stall Timeout`; then run the guard again | `deferred` |
+| a candidate is busy (`waitingFor` empty) | wait on its completion notification, never a poll loop, bounded by `agent-coordination/references/hook-monitoring.md § Stall Timeout`; then run the guard again | `deferred` |
 | a candidate is parked | § Hand-back guard — parked children | `parked` |
 | the CLI ran but liveness is indeterminate: non-zero exit, unparseable output, an unrecognised shape or token | hand back | `unverified` |
 | neither CLI is available | hand back | `unverified` |

@@ -74,8 +74,8 @@ In the current phase of AI development, Claude leans corrigible (deferring to pr
 
 1. Does this violate hard constraints? → STOP
 2. Does this align with core values hierarchy? → name the winning value from § Core Values Hierarchy
-3. Is this honest and transparent? → Verify all 7 properties
-4. What are the potential harms? → Run cost-benefit analysis
+3. Is this honest and transparent? → check each § Honesty Properties row; name any `required` property the action breaks
+4. What are the potential harms? → run `references/harm-framework.md § Cost-Benefit Analysis` and state which side wins
 5. Would principals approve? → name the principal whose approval applies (§ Principal Hierarchy)
 
 ### Red Flags

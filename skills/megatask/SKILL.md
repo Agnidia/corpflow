@@ -298,7 +298,7 @@ on that issue's `<worktree>/.context/state.json`. Every row writes `handback_gua
 | the check cannot run here (`/megatask` grants `ListAgents`, not `Bash(claude:*)`, and `ListAgents` is unavailable), or its answer is indeterminate | release it | `unverified` |
 
 So this backstop is best-effort: it holds a track only where the lane can see liveness. The hold
-is bounded by `agent-coordination § Stall Timeout`. With no other track in flight, no later turn is
+is bounded by `agent-coordination/references/hook-monitoring.md § Stall Timeout`. With no other track in flight, no later turn is
 guaranteed, so wait out that bound once in this turn, never in a poll loop, and check again. A child
 still live then releases the track with `result: unverified`.
 
