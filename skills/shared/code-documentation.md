@@ -12,6 +12,21 @@ NOT: none is a preference, and none is left to taste. No hook or script checks i
 Scope: comments inside source files only. Documentation artifacts (README, ADRs, API reference,
 DocC pages) must teach with examples and full rationale, and follow `agents/technical-writer.md`.
 
+## The gate
+
+The default is no comment. Before you write or keep a comment, answer one question:
+
+> What does this comment tell a future reader that the code does not?
+
+If the answer is "what the code does", do not write it. Try these first, in this order:
+
+1. A better name for the variable, function or type.
+2. A smaller function whose name states the step.
+3. A type that carries the unit, range or invariant (`Duration`, a non-empty collection).
+
+Write a comment only when none of these can carry the meaning. It then holds a keep-list item or a
+role the name does not say, within the budgets below.
+
 ## Principle
 
 A comment states the **contract** and the **non-obvious why**. It never states the **what**, which
@@ -63,20 +78,49 @@ Each of these MUST be deleted. Each one is a review finding:
 3. "Features:", "Usage:" and "Demonstrates:" lists, and layout descriptions, on views, components
    and helpers.
 4. Commented-out code.
+5. Step narration that restates the next line or block: `// Fetch the items`, `// Configure the
+   view`, `// Loop over users`, `// Return the result`. A block that needs narration needs a smaller
+   function with a clear name.
+
 ### Delete list: provenance and history
 
 These MUST be deleted too:
 
-5. History: "previously", "was", "now", "the fix is", before/after narration.
-6. Caller or call-site lists. The compiler and "find usages" answer that.
-7. Issue, ticket, `AC-n` and `REQ-n` IDs as provenance. Tag a function with an issue only where
+6. History, change context and chat or agent context: "previously", "was", "now", "the fix is",
+   "Updated to use …", "Changed to", "New:", "as requested", "as discussed", "per review",
+   "per PR #n", "AI:", "Claude:", "agent:", and before/after narration. That record goes in the
+   commit message and the PR.
+7. Perishable measurements and current-state stamps: a measured timing, count or rate
+   (`~20 min build`, `takes 3 s on CI`), and "currently", "for now", "today", "at the moment".
+   State the durable fact instead: "the build is expensive", not "the build takes ~20 min". These
+   words are a finding when they date the code or the project, not when they name a runtime state.
+8. Caller or call-site lists. The compiler and "find usages" answer that.
+9. Issue, ticket, `AC-n` and `REQ-n` IDs as provenance. Tag a function with an issue only where
    that issue changed its business logic.
-8. Design provenance: Figma board names, design-tool URLs, raw rgba or hex from a mockup.
-9. Verification or audit logs, QA runbooks, and answers to review findings.
-10. Any comment on a preview or story block: SwiftUI `#Preview`, Compose `@Preview`, a Storybook
+### Delete list: design, audit and test noise
+
+10. Design provenance: Figma board names, design-tool URLs, raw rgba or hex from a mockup.
+11. Verification or audit logs, QA runbooks, and answers to review findings.
+12. Any comment on a preview or story block: SwiftUI `#Preview`, Compose `@Preview`, a Storybook
     story, a snapshot fixture, a sample-data provider.
+13. A doc comment on a test function. The test name, or a display name such as Swift
+    `@Test("…")` or JUnit `@DisplayName`, says what the test checks. A one-line why on a
+    non-obvious fixture value stays.
+
+### Numbers that stay
+
+A number stays when it cannot go stale without notice. These sit with keep item 7:
+
+- A dated snapshot: `as of 2026-08, the store caps uploads at 4 GB`. The date shows its age.
+- A restated adjacent literal: `runs over 5 min (300 s)` beside `300`. It changes with the code.
+- A platform or protocol constant: `the comment size limit of the host (about 64 KB)`.
+- A target or budget: `Target: 15 min per shard`. It is policy, not a measurement.
+- Cited evidence with a link to the measurement. The link dates it.
 
 ### Never touch, and how to write
+
+**Move** code with its comments. When you move, rename or refactor code, keep its comments unless
+the change makes them wrong. Never drop an inherited why because its code moved.
 
 **Never touch** a section marker (`// MARK:`, `#region`) except an exact duplicate line, a lint or
 format directive (`// swiftlint:`, `# noqa`, `// eslint-disable`, `#pragma`), a file header, a
@@ -84,6 +128,10 @@ conditional-compilation line, a shebang, or a `TODO`/`FIXME` with an owner or a 
 
 **Write** short sentences (at most 25 words) and keep the articles. Wrap at the file's existing
 width. Use section markers only in files with three or more logical sections.
+
+Write the reason as a clause with a connective: "because", "so that", "to avoid", "which means". Do
+not join a clipped phrase to its reason with a dash or a colon: `// batch here — avoids N+1`
+becomes `// Batch here to avoid one query per row.`
 
 </rules>
 
@@ -95,7 +143,7 @@ Decide each comment by its content, in this order. The first row that matches wi
 
 | The comment holds | Action |
 |---|---|
-| Only what the name, type, value or body already says | Delete it |
+| Nothing the code does not already say (it fails the gate) | Delete it |
 | An item from the delete list | Delete it, or keep only its role fact |
 | A keep-list item | Keep it, in the fewest lines that keep its meaning |
 | A derivation, a rejected alternative or measurement data | Move it to the ADR, `§ Decisions` or the PR; keep one line and the reference |
@@ -111,7 +159,7 @@ Python docstring `Args:` and Doxygen `\param` all take one short sentence per en
 when the signature already says it. DocC spells the shape:
 
 ```swift
-/// The announcement is only posted if VoiceOver is currently running.
+/// Posts the announcement only while VoiceOver is running.
 ///
 /// - Parameters:
 ///   - message: The message to announce.
@@ -126,12 +174,12 @@ Shell has no doc syntax. A script header holds one purpose line and the invocati
 
 ```bash
 #!/usr/bin/env bash
-# prune-artifacts — drop build artifacts past the retention window.
+# prune-artifacts deletes build artifacts older than the retention window.
 #
 # Requires: find, date. Exits non-zero when the artifact root is absent.
 # Safe to re-run; deletion is idempotent.
 
-# Two retries: the artifact store 502s on a cold cache.
+# Retry twice because the artifact store returns 502 on a cold cache.
 fetch_manifest() { curl --retry 2 -fsSL "$1"; }
 ```
 
@@ -159,6 +207,7 @@ Use this procedure when asked to shorten, clean up or compact comments in existi
    length.
 4. **Parallel work.** Split the files by area. Give each agent this standard, its file list and
    one reviewed before/after diff as the reference. Agents edit comments only and do not commit.
+
 ### Verify and review
 
 5. **Verify.** Every check MUST pass before the commit:
@@ -174,17 +223,22 @@ Use this procedure when asked to shorten, clean up or compact comments in existi
 Run this over every comment you wrote, kept or changed. Do not finish until each answer is "no":
 
 1. Does it repeat the name, the type, the value or the body?
-2. Is it over 3 lines with a line, other than the opening role line, that is not on the keep list?
-3. Is it a contract block over 8 summary lines?
-4. Did a cut remove a trust boundary, fail-closed rule, known gap, ordering reason or thread-safety
+2. Does it narrate a step, or record change, chat or agent context?
+3. Does it hold a measurement or a word ("currently", "for now") that will go stale?
+4. Is it over 3 lines with a line, other than the opening role line, that is not on the keep list?
+5. Is it a contract block over 8 summary lines?
+6. Did a cut remove a trust boundary, fail-closed rule, known gap, ordering reason or thread-safety
    justification?
-5. Does the diff change a line that is not a comment, when the task was to change comments only?
+7. Does the diff change a line that is not a comment, when the task was to change comments only?
 
 ## Density
 
-The rules above decide every comment by its content; there is no percentage target and no gate. A
-file that is about half prose almost always breaks the delete list or the default budget, so the
-self-check finds it.
+The rules above decide every comment by its content; there is no percentage target and no automated
+check. A file that is about half prose almost always breaks the delete list or the default budget,
+so the self-check finds it.
+
+Match the file. Do not add a comment to a declaration only because its neighbours have one, and do
+not cut a keep-list comment because its neighbours are bare.
 
 ## Examples
 
@@ -214,6 +268,34 @@ the default and the fail-closed rule. Before:
 /// absent document starts ``baseline`` (audit, allows all), so enabling a provider before any policy
 /// never cuts the network. A refused document publishes nothing: the empty store denies every flow.
 ```
+
+### Agent boilerplate, removed
+
+A generated function body carries change context, step narration and a stamp. Before:
+
+```swift
+func loadFeed() async throws -> [Post] {
+    // Updated to use async/await instead of completion handlers
+    // Fetch the posts from the API
+    let posts = try await client.fetchPosts()
+    // Filter out hidden posts (currently only drafts are hidden)
+    let visible = posts.filter { !$0.isHidden }
+    // Return the visible posts
+    return visible
+}
+```
+
+After:
+
+```swift
+func loadFeed() async throws -> [Post] {
+    let posts = try await client.fetchPosts()
+    return posts.filter { !$0.isHidden }
+}
+```
+
+The change context goes to the commit message. The step lines repeat the code. "Currently only
+drafts" goes stale; if callers rely on what `isHidden` covers, that contract belongs on `isHidden`.
 
 ### Echo, deleted, and over-cut, repaired
 
@@ -247,5 +329,5 @@ The same shape, the same fix:
   `@param items The cart items.` becomes `/** Total in minor units; excludes shipping, quoted
   per-address at checkout. */`.
 - **Shell**: 4 lines citing `DR-3 / AC-6`, the reviewer exchange and the staging measurement
-  above `MAX_RETRIES=3` become `# Past 3 the retries never recovered — they only widened the
-  partial-upload window.`
+  above `MAX_RETRIES=3` become `# Stop at 3 because later retries never recovered and only widened
+  the partial-upload window.`

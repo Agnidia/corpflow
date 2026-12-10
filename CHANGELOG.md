@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format is based on 
 - Warn at megatask R1 when `permissions.denyInsteadOfPrompting` is unset, since a permission prompt otherwise parks an in-process lane.
 - Rewrite the comment standard (`skills/shared/code-documentation.md`, `skills/code-comment-standard/SKILL.md`) as binding MUST and MUST NOT rules, in step with apple-developer 1.41.1. A contract block of up to 8 lines is allowed only for keep-list content: trust boundary, fail-closed choice, known gaps, ordering, thread safety, log privacy, units, ADR references. A delete list adds name, type and value echo, "Features:"/"Usage:" lists and commented-out code. Decision rules, a compaction procedure with an over-cut review, and a self-check replace the density figures.
 - DR judges comments by kind against the keep and delete lists (`agents/technical-lead.md § Comments`); DV receives the same lists in its dispatch (`dv-reference.md`).
+- Add a write-time gate to the comment standard: the default is no comment, and a comment must tell the reader something the code does not, after a better name, a smaller function or a type is tried. The delete list adds step narration, change and chat or agent context ("Updated to", "as requested", "AI:"), stamps that go stale ("currently", measured timings) and doc comments on tests; a "Numbers that stay" list keeps dated, adjacent, constant, budget and cited figures. Comments move with their code, and reasons take a connective, not a dash. DV, DR and the DV dispatch carry the gate.
 
 ### Fixed
 

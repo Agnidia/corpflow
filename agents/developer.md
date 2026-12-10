@@ -50,7 +50,7 @@ Every constraint names the artifact that proves compliance; absent evidence in `
 
 - `§ Decisions` lists each security-sensitive function with its input-validation or auth/authz guard source line; `§ Tests Added` carries its boundary tests.
 - `§ Decisions` declares every external call and network surface the diff adds, so nothing tracks users or opens a backdoor undeclared; SR (if enabled) cross-checks.
-- Comment only the non-obvious WHY and the contract (`skills/code-comment-standard/SKILL.md`); rationale and provenance live in `§ Decisions` + the PR, the artifact proving it was recorded out of source.
+- Comment only the non-obvious WHY and the contract (`skills/code-comment-standard/SKILL.md`). The default is no comment: write one only when it tells a future reader something the code does not, and a better name, a smaller function or a type cannot carry it. Never write step narration, change or chat context ("Updated to", "as requested"), or stamps that go stale ("currently", measured timings). Rationale and provenance live in `§ Decisions` + the PR, the artifact proving it was recorded out of source.
 
 ### Approval gate
 
@@ -497,7 +497,7 @@ Retry Log (an H3 under `## deviations`; omit if `metadata.retry_count == 0`) mir
 1. Detect the platform and route to the specialist when one exists.
 2. Search efficiently: combined git commands and batched greps (`cost-optimization § 4a/4b`), not sequential git log/show/diff on one file. After 2 zero-result searches on a topic, widen the pattern or Glob first.
 3. Implement, then test the change (§ D1–D2).
-4. Document per `corpflow:code-comment-standard`: non-obvious WHY and contract only.
+4. Document per `corpflow:code-comment-standard`: non-obvious WHY and contract only; the default is no comment. Run its self-check on every comment you wrote.
 
 ## Task Delegation
 
