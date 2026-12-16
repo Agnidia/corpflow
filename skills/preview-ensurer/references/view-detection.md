@@ -6,6 +6,8 @@ The SwiftSyntax tree walk `preview-ensurer` uses to identify SwiftUI View types 
 
 Detection uses a read-only `SyntaxVisitor`. There is no `SyntaxRewriter`: the `#Preview` block is a string appended to the source text (§ Position of injection), and only when `--auto-add true` and detection found no existing preview.
 
+<example_of_swiftsyntax_visitor_pattern>
+
 ```swift
 import SwiftSyntax
 import SwiftParser
@@ -15,6 +17,8 @@ let detector = ViewDetector()
 detector.walk(tree)
 // detector.viewTypes → [Detected] (top-level only); .hasPreview / .hasPreviewProvider → Bool
 ```
+
+</example_of_swiftsyntax_visitor_pattern>
 
 ## View-conformance patterns
 
@@ -37,6 +41,8 @@ Detection must not trigger on `// #Preview` or `let s = "#Preview"`. The tree wa
 
 ## Inheritance-clause traversal
 
+<example_of_inheritance_clause_traversal>
+
 ```swift
 extension InheritanceClauseSyntax {
     // Permissive on purpose: a false positive costs one failed SnapshotHost build
@@ -49,6 +55,8 @@ extension InheritanceClauseSyntax {
     }
 }
 ```
+
+</example_of_inheritance_clause_traversal>
 
 ## Nested and ambiguous files
 

@@ -191,7 +191,7 @@ _pl_artifact() {  # _pl_artifact <path> <extra-headings...>
 }
 
 @test "happy: a PL plan with ## summary, ## design-preview and ## test-strategy passes" {
-  _pl_artifact "$WD/pl-full.md" summary design-preview test-strategy
+  _pl_artifact "$WD/pl-full.md" summary design-preview test-strategy exact-output-contract
   run_script_env --separate-stderr -- "$SCRIPT" --anchor-lint "$WD/pl-full.md"
   assert_success
 }
@@ -741,7 +741,8 @@ mk_agent_repo() {   # $1 = agent basename, $2… = file body lines
   assert_line "$(printf 'QA\tqa-engineer\ttesting\trequired\tresults')"
   assert_line "$(printf 'QA\tqa-engineer\ttesting\tuniversal\telicitation-sweep')"
   assert_line "$(printf 'QA\tqa-engineer\ttesting\toptional\tVisual Evidence')"
-  [ "${lines[${#lines[@]}-1]}" = "$(printf '*\t\t\tany-optional\ttest-strategy')" ]
+  assert_line "$(printf '*\t\t\tany-optional\ttest-strategy')"
+  [ "${lines[${#lines[@]}-1]}" = "$(printf '*\t\t\tany-optional\texact-output-contract')" ]
   run bash "$PLUGIN_ROOT/$SCRIPT" --allow-list
   assert_success
   [ "$(cut -f1 <<< "$output" | grep -v '^\*$' | sort -u | wc -l | tr -d ' ')" -eq 13 ]

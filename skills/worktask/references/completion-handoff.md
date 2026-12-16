@@ -100,6 +100,8 @@ guard again after it: the run never hands back while a reattached child runs.
 Write one `handback_guard` row per evaluation through a standalone `state-patch.sh --audit-row`,
 **before** any wait: a session that dies while it waits still leaves the trace.
 
+<example_of_handback_guard_audit_row>
+
 ```json
 {"actor":"orchestrator","action":"handback_guard","subject":"<worktask_id>",
  "result":"clear|deferred|parked|unverified",
@@ -107,3 +109,5 @@ Write one `handback_guard` row per evaluation through a standalone `state-patch.
              "live":["<TASK_ID>:<agent_id|subagent_type>"],
              "source":"claude agents --json|ListAgents|none"}}
 ```
+
+</example_of_handback_guard_audit_row>

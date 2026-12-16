@@ -14,6 +14,8 @@ section of `skills/worktask/references/orchestration.md`.
 
 ## Step 6.5a1 — the escalation target
 
+<example_of_escalation_target_choice>
+
 ```typescript
 // The Escalate-to column of agent-coordination § Retry / Escalate Matrix, as data. That
 // table stays the SSOT — status-enum-parity.bats diffs this map against it, so the two
@@ -26,7 +28,11 @@ const ESCALATE_TO = {
 };
 ```
 
+</example_of_escalation_target_choice>
+
 ## Step 6.5a1 — the per-edge escalation cap
+
+<example_of_per_edge_escalation_cap>
 
 ```typescript
 function escalationBookkeeping(state, task, cls) {
@@ -40,7 +46,11 @@ function escalationBookkeeping(state, task, cls) {
   if (!target) return { terminal: false, metadata: meta };
 ```
 
+</example_of_per_edge_escalation_cap>
+
 ## Step 6.5a1 — the cap, and the reset that must not reach it
+
+<example_of_escalation_cap_and_reset>
 
 ```typescript
 // …continued: escalationBookkeeping body
@@ -53,3 +63,5 @@ function escalationBookkeeping(state, task, cls) {
   return { terminal: false, metadata: meta };
 }
 ```
+
+</example_of_escalation_cap_and_reset>

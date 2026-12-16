@@ -35,7 +35,7 @@ Given no path, a sibling searched the disk for its contract and loaded another c
 
 ### Model discipline block
 
-The same prompt carries section `[4b]`, the model discipline block for `task.metadata.model`, copied verbatim from `skills/shared/model-prompting.md` (`skills/worktask/references/contracts/prompt-layout.md#cache-prefix`). The sibling cannot tell which model it was dispatched on, so the delegating stage supplies the block.
+The same prompt carries section `[4b]`, the model discipline block for the target's frontmatter `model:` (the model it runs on), not the delegating stage's `task.metadata.model`. It is copied verbatim from `skills/shared/model-prompting.md` (`skills/worktask/references/contracts/prompt-layout.md#cache-prefix`). The sibling cannot tell which model it was dispatched on, so the delegating stage supplies the block. The call passes no `model` (`skills/agent-coordination/SKILL.md § Effort on nested delegation`).
 
 ## Frontmatter Schema
 
@@ -111,7 +111,7 @@ System constraints override app-level preferences: where the architect's pattern
 
 DV is the one stage whose ownership transfers. The DV row's `metadata.agent` names the owner: a `<plugin>:` id means the sibling owns the row, its `metadata.artifact` and its ledger patches (`templates/CORPFLOW.md § Who owns the artifact`). `workspace_path` and `isolation` are already stamped on the row; the external agent operates only inside `workspace_path`, runs git as `git -C {workspace_path}`, and writes artifacts to `{workspace_path}/.context/`.
 
-Pass compressed summaries, not documents: from `.context/<plan_file>` the feature, user-story count, key acceptance criteria and constraints; from `architecture-N.md` the approach, patterns, key decisions and data model.
+Brief contents and how each is read: `skills/worktask/references/dv-reference.md § Brief inputs and return` (sections by anchor-read, never whole documents).
 
 ### Delegation Prompt Template
 

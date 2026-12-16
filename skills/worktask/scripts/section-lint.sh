@@ -7,8 +7,11 @@
 # heading of ANY level (leaf semantics — an H2's own text stops at its first
 # H3). count = len(heading) + 1 + Σ(len(body_line) + 1). Fenced blocks
 # (``` and ~~~, marker- and length-aware, ≤3 leading spaces) COUNT toward
-# the cap; heading-lookalikes inside fences are ignored. YAML frontmatter
-# and any pre-heading preamble are exempt (no heading owns them).
+# the cap; heading-lookalikes inside fences are ignored. A line outside a
+# fence that holds only an XML tag (`<example_of_x>`, `</output_format>`)
+# is exempt: it marks a boundary and buries no rule. Convention:
+# skills/shared/example-tags.md. YAML frontmatter and any pre-heading
+# preamble are exempt (no heading owns them).
 #
 # Usage:
 #   section-lint.sh                 # lint agents/*.md commands/*.md skills/**/*.md
@@ -30,6 +33,7 @@ import re, sys
 CAP = 1000
 FENCE_RE = re.compile(r'^ {0,3}(`{3,}|~{3,})')
 HEAD_RE = re.compile(r'^#{1,6} ')
+TAG_LINE_RE = re.compile(r'^ *</?[a-z][a-z0-9_]*>\s*$')
 
 def sections(text):
     """Yield (lineno, heading, char_count) leaf sections of a markdown text."""
@@ -57,6 +61,8 @@ def sections(text):
             if cur:
                 yield tuple(cur)
             cur = [n + 1, ln, len(ln) + 1]
+            continue
+        elif fence_char is None and TAG_LINE_RE.match(ln):
             continue
         if cur:
             cur[2] += len(ln) + 1

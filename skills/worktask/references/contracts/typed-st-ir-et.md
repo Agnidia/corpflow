@@ -5,6 +5,8 @@ Read when executing or checking typed st ir et. Read linked modules only when th
 <!-- canonical-body:start -->
 ### STHandoff
 
+<example_of_st_handoff_schema>
+
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -21,7 +23,11 @@ Read when executing or checking typed st ir et. Read linked modules only when th
 }
 ```
 
+</example_of_st_handoff_schema>
+
 ### IRHandoff
+
+<example_of_ir_handoff_schema>
 
 ```json
 {
@@ -39,7 +45,11 @@ Read when executing or checking typed st ir et. Read linked modules only when th
 }
 ```
 
+</example_of_ir_handoff_schema>
+
 ### ETHandoff
+
+<example_of_et_handoff_schema>
 
 ```json
 {
@@ -55,3 +65,5 @@ Read when executing or checking typed st ir et. Read linked modules only when th
   }
 }
 ```
+
+</example_of_et_handoff_schema>

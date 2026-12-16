@@ -278,6 +278,8 @@ A hook row's actor is `hook:<name>` or `<plugin>:hook:<name>` — every installe
 
 ### Schema
 
+<example_of_audit_row_schema>
+
 ```jsonc
 {
   "ts": "ISO-8601 UTC",
@@ -285,9 +287,13 @@ A hook row's actor is `hook:<name>` or `<plugin>:hook:<name>` — every installe
   "action": "<one registered action — references/audit-actions.md>",
 ```
 
+</example_of_audit_row_schema>
+
 `references/audit-actions.md` lists every action a shipped writer emits, grouped by writer; the § Writers tables above name the main owners, not every writer.
 
 #### Schema — remaining fields
+
+<example_of_audit_row_schema_remaining_fields>
 
 ```jsonc
 // …continued: the same object
@@ -298,6 +304,8 @@ A hook row's actor is `hook:<name>` or `<plugin>:hook:<name>` — every installe
   "metadata": { "...": "action-specific extras" }
 }
 ```
+
+</example_of_audit_row_schema_remaining_fields>
 
 Both shared appenders, `corpflow_audit_row` (skills) and `corpflow_hook_audit_row` (hooks), refuse a row without a non-empty `subject` and `task_id`: nothing is written and one stderr line names the missing key.
 
@@ -470,6 +478,8 @@ A nested `Agent` call without `effort` runs at the target's own `effort:` frontm
 | Consults: TL → technical-lead, AR → platform architect, PM → designer or ethics | none: the target's own tier |
 
 Pass no `effort` to a haiku target, or when the brief has no `effort:` line.
+
+Effort follows the caller; the model does not. Pass no `model` on any of these calls: the target runs on its frontmatter `model:`. `hooks/sibling-model-gate.sh` denies a sibling call whose `model` outranks it.
 
 A target with no `effort:` frontmatter, on a model other than the main conversation's, runs at that model's saved effort level or its default, not at the session's effort. Consults to a sibling plugin agent with no frontmatter tier can therefore change tier with the operator's `/effort` history. Pass the brief's `effort` when the tier of the consult matters.
 

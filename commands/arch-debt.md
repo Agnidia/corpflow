@@ -26,6 +26,8 @@ Analyze, document, and prioritize technical debt in the codebase. Analysis is th
 
 ## Examples
 
+<examples>
+
 ```
 /arch-debt [--path <dir>] [--add "<description>"] [--report] [--prioritize] [--category code|architecture|testing|docs|security]
 /arch-debt
@@ -34,7 +36,11 @@ Analyze, document, and prioritize technical debt in the codebase. Analysis is th
 /arch-debt --report --category security
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 Analysis mode (the default) emits every section below, in this order.
 
@@ -76,6 +82,8 @@ Numbered `TD-NNN: <action> (Nd)`, highest impact-per-day first.
 | Quarter | Added | Resolved | Net Change |
 Last 3-4 quarters, newest first.
 ```
+
+</output_format>
 
 ## Debt Categories
 

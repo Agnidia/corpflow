@@ -81,12 +81,16 @@ on work that did not fail.
 
 #### A permission denial — the blocked_on shape
 
+<example_of_permission_denial>
+
 ```yaml
   blocked_on:
     kind: permission
     detail: { tool: Bash, command: "gh pr merge 412 --squash", classifier_reason: "Blocked by classifier", allow_rule: "Bash(gh pr merge 412 --squash)" }
     resume_with: decision_ref
 ```
+
+</example_of_permission_denial>
 
 #### A permission denial — never worked around
 

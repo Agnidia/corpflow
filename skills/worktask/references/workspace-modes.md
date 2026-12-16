@@ -4,6 +4,8 @@ Read when running in megatask/worktree mode, inside a Conductor workspace clone,
 
 ## Workspace Detection
 
+<example_of_workspace_detection>
+
 ```typescript
 const task = state.tasks[currentTaskId];
 const workspacePath = task.metadata?.workspace_path;
@@ -14,6 +16,8 @@ const isolation = task.metadata?.isolation;  // always 'worktree' for file-writi
 // non-isolated stages), .context/ at the repo root.
 const contextPath = isolation === 'worktree' ? `${workspacePath}/.context` : '.context';
 ```
+
+</example_of_workspace_detection>
 
 ## Path Resolution
 

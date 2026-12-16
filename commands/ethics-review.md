@@ -43,6 +43,8 @@ task), required under `--lens harm`.
 
 ## Examples
 
+<examples>
+
 ```
 /ethics-review [<target>] [--lens full] [--focus safety|honesty|harm|autonomy|all] [--output summary|detailed|checklist]
 /ethics-review <target> --lens harm [--stakeholders users|operators|society|all] [--include-benefits true|false] [--mitigation true|false] [--output summary|matrix]
@@ -54,6 +56,8 @@ task), required under `--lens harm`.
 /ethics-review "data collection expansion" --lens harm --output matrix --stakeholders all
 /ethics-review "auto-save feature" --lens harm --stakeholders users --mitigation false --include-benefits false
 ```
+
+</examples>
 
 ## Output (`--lens full`)
 

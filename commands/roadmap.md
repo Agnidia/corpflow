@@ -26,6 +26,8 @@ Create or update product roadmap with timeline, milestones, and dependencies. Th
 
 ## Examples
 
+<examples>
+
 ```
 /roadmap [--quarter Q1|Q2|Q3|Q4] [--view timeline|kanban] [--add "<feature>"] [--move "<feature>" --to <quarter>]
 /roadmap
@@ -35,7 +37,11 @@ Create or update product roadmap with timeline, milestones, and dependencies. Th
 /roadmap --quarter Q3 --view kanban
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 ### Timeline View (default)
 
@@ -106,6 +112,8 @@ Table Risk | Impact | Probability | Mitigation — roadmap-level risks only
 | Feature X | SSO | Mobile | AI | i18n | Auth v1 |
 | Feature Y | Dark Mode | Search | Dashboard | Marketplace | Onboarding |
 ```
+
+</output_format>
 
 ## Roadmap Item States
 

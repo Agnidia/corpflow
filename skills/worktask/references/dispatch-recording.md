@@ -14,6 +14,8 @@ The orchestrator upserts one `facts.dispatched_agents[]` row per task id.
 The child alone runs `--claim`; resume adopts id-less Claude rows by `subagent_type`.
 Codex instead requires the real returned identifier ([codex-runtime](../../shared/codex-runtime.md)).
 
+<example_of_codex_instead_requires_the_real_returned_identifier>
+
 ```typescript
 if (fs.existsSync(".context/state.json")) {
   if (launchAck?.agent_id) {
@@ -27,11 +29,15 @@ if (fs.existsSync(".context/state.json")) {
   }
 ```
 
+</example_of_codex_instead_requires_the_real_returned_identifier>
+
 ##### Step 6a — keys --dispatch does not write
 
 Merge optional names and resolved models onto the fresh whole array: arrays replace under the atomic merge.
 `--dispatch` already writes stage, task id, subagent type, agent id, status, and requested model.
 Use [atomic-write](contracts/ledger-writes.md#atomic-write); a failed write follows the existing ledger error path.
+
+<example_of_dispatch_record_extra_keys>
 
 ```typescript
   const extra = {
@@ -45,3 +51,5 @@ Use [atomic-write](contracts/ledger-writes.md#atomic-write); a failed write foll
   }
 }
 ```
+
+</example_of_dispatch_record_extra_keys>

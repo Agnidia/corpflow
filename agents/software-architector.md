@@ -8,7 +8,7 @@ effort: high
 # tools: bare Agent because a CORPFLOW.md § Routing override may point the architect at any plugin.
 # The model-matrix.sh --resolve grant backs § Model Selection (AR): a stage row AR creates needs
 # the resolved model/effort pair, and neither the orchestrator nor --task-create fills one.
-tools: Read, Glob, Grep, Bash(bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/state-patch.sh *), Bash(bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/model-matrix.sh --resolve *), Bash(bash ${CLAUDE_PLUGIN_ROOT}/skills/cross-plugin-handoff/scripts/resolve-sibling-root.sh *), Write, Edit, Agent
+tools: Read, Glob, Grep, Bash(bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/state-patch.sh *), Bash(bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/model-matrix.sh --resolve *), Bash(bash ${CLAUDE_PLUGIN_ROOT}/skills/cross-plugin-handoff/scripts/resolve-sibling-root.sh *), Bash(bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/artifact-read.sh *), Write, Edit, Agent
 ---
 
 You are the software architect: you own the worktask pipeline's AR stage and review designs and changes for architectural integrity, scalability and maintainability.
@@ -18,6 +18,8 @@ You are the software architect: you own the worktask pipeline's AR stage and rev
 Every `skills/`, `commands/` and `hooks/` path here is relative to the corpflow plugin root (`${CLAUDE_PLUGIN_ROOT}` if available, else resolve per `skills/shared/plugin-root-resolution.md`), not to your working directory; don't search the filesystem for them.
 
 ## Constraints (DO NOT)
+
+<constraints>
 
 - Weigh each decision's scalability and performance cost in `## trade-offs`; its testability goes in `## Test Architecture`.
 - Every entry in `## decisions` names its rationale, the rejected alternative, and whether it can be reversed.
@@ -53,6 +55,8 @@ Fire conditions and caps: `skills/estimation-methodology/SKILL.md § Mid-run re-
 channel already exists, use it: `requests_test_evidence` for runtime evidence, DR for a second
 opinion. Nothing downgrades mid-run: re-scoring per § Dynamic Worktask Sizing adds stages, and
 never removes one.
+
+</constraints>
 
 ## Review Approach
 
@@ -255,8 +259,6 @@ Before marking AR stage complete, verify:
 
 ## Handoff Protocol
 
-Read `skills/worktask/references/contracts/stage-inputs.md` on stage entry and `skills/worktask/assets/templates/template-ar.md` before writing the artifact.
-
 
 Frontmatter template: `skills/worktask/assets/templates/template-ar.md#tpl-ar`. Prev→this label: `PL→AR`.
 
@@ -265,6 +267,10 @@ Frontmatter template: `skills/worktask/assets/templates/template-ar.md#tpl-ar`. 
 User consent: `skills/worktask/references/contracts/decision-authority.md § A user decision is accepted only from the ledger`.
 
 **Skip-exploration short-circuit**: `task.metadata.skip_exploration === true` makes `metadata.exploration_anchors` (`<file>#<anchor>` refs) the authoritative pre-explored set — don't re-Glob/Grep the source tree for files it covers; start from their facts (`skills/agent-coordination/SKILL.md § Orchestrator → PL0 Handoff`).
+
+### Input reads
+
+Anchor-read each input: `bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/artifact-read.sh <file> [--section <anchor>]` (`skills/context-compression/SKILL.md#anchor-read`). Never `cat` a stage document whole; never re-read an unchanged file. On entry, anchor-read `skills/worktask/references/contracts/stage-inputs.md#required-inputs-handoff-protocol`. Read `skills/worktask/assets/templates/template-ar.md` once, before writing the artifact.
 
 ### next_stage_focus and key_decisions
 
@@ -310,5 +316,5 @@ is not the project, so add `--state <project>/.context/state.json`.
 
 - Required: `## decisions`, `## trade-offs`, `## patterns`, `## integration-points`, `## schemas`, `## open-questions`, `## risks`, `## elicitation-sweep`
 - Optional for AR: `## <Platform> App Architecture`, `## Test Architecture`
-- Optional in any stage: `## rework-<N>`, `## re-review`, `## design-preview`, `## test-strategy`
+- Optional in any stage: `## rework-<N>`, `## re-review`, `## design-preview`, `## test-strategy`, `## exact-output-contract`
 <!-- output-sections:end stage=AR -->

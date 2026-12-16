@@ -255,6 +255,8 @@ These are operator tools for human debugging. The orchestrator's reattach path s
 
 When the orchestrator reads `task.metadata.permission_mode === "default"` for a stage, it does not propagate `--dangerously-skip-permissions` or any equivalent shorthand into descendant `Agent()` calls or nested `Bash` invocations for that stage, and it appends one `audit.jsonl` line:
 
+<example_of_permission_mode_pinning>
+
 ```json
 {
   "ts": "<ISO-8601 UTC>",
@@ -266,6 +268,8 @@ When the orchestrator reads `task.metadata.permission_mode === "default"` for a 
 }
 ```
 
+</example_of_permission_mode_pinning>
+
 Subagents inherit the parent session's permission mode, so pinning is about not widening the inherited mode — the audit line records that the boundary held. Apart from `model` and `effort`, every other flag above is advisory in-process and takes effect only on a CLI dispatch.
 
 ### Subagent `permissionMode: auto`
@@ -275,6 +279,8 @@ A subagent definition with `permissionMode: auto` does not enter auto mode when 
 ## External-Dispatch Audit Hook
 
 A headless runner invoking a stage from the CLI appends one line to the same worktask's `.context/logs/audit.jsonl`:
+
+<example_of_external_dispatch_audit_hook>
 
 ```json
 {
@@ -291,6 +297,8 @@ A headless runner invoking a stage from the CLI appends one line to the same wor
   }
 }
 ```
+
+</example_of_external_dispatch_audit_hook>
 
 Without it the post-worktask audit cannot tell in-process delegation from CLI dispatch, which matters for cost attribution, security review and reproducibility.
 

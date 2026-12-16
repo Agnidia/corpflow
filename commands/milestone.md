@@ -29,6 +29,8 @@ Generate GitHub milestone tickets with agent assignments for implementation, tes
 
 ## Examples
 
+<examples>
+
 ```bash
 /milestone "<description>" | --from-prd <path> [--milestone N] [--platform apple|android|web|systems|backend|ai|all] [--dry-run] [--secure] [--labels <extra>]
 /milestone "Add dark mode support" --milestone 3 --platform apple
@@ -38,7 +40,11 @@ Generate GitHub milestone tickets with agent assignments for implementation, tes
 /milestone "API rate limiting" --milestone 4 --labels "backend,performance"
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 ### Dry-run
 
@@ -66,6 +72,8 @@ Ready to create? Run without --dry-run.
 ### Live
 
 Same summary table keyed by issue number (`#42`) instead of ticket index and without the Dependencies column, headed by `Milestone: #{N} "{title}"`, with dependencies listed below as `#43 → #42` and closing on `Next: /megatask {N}` to execute all tickets.
+
+</output_format>
 
 ## Step 1 — Parse input
 

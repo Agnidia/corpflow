@@ -12,7 +12,7 @@
 #
 # Usage:
 #   bash "$PLUGIN_ROOT/skills/worktask/scripts/seed-state.sh" --worktask-id <id> --goal <text> \
-#     [--platform <p>] [--context-dir <dir>] [--workspace-path <abs>]
+#     [--platform <p>] [--context-dir <dir>] [--workspace-path <abs>] [--task-file <path>]
 #   bash "$PLUGIN_ROOT/skills/worktask/scripts/seed-state.sh" --self-test | -h | --help
 #
 # @arg --worktask-id <id>      ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$
@@ -20,8 +20,14 @@
 # @arg --platform <p>          Comma list of ^[a-z][a-z0-9_-]*$ (default: all).
 # @arg --context-dir <dir>     Trusted as given; must be an existing directory (else 4).
 # @arg --workspace-path <abs>  Default: physical git toplevel of cwd, else pwd -P.
+# @arg --task-file <path>      The raw task description. Copied byte-for-byte to
+#                              <ctx>/task-<N>.md (mode 0444) and named in metadata.task_file:
+#                              the goal is one capped line, and exact-output contracts are
+#                              checked against this copy (task-quote.sh --check). A regular,
+#                              non-symlink file of at most 262144 bytes, else 2. `-` reads
+#                              stdin (a quoted heredoc), with the same size rule.
 #
-# stdout (key=value only): 0 -> result=seeded, state, run_index, plan_file;
+# stdout (key=value only): 0 -> result=seeded, state, run_index, plan_file[, task_file];
 #   3 -> result=exists, state. Every other exit prints one stderr line and no stdout.
 #
 # @exitcode 0 Seeded.
@@ -53,7 +59,9 @@ _GOAL_FILTER='$g | gsub("[[:cntrl:]]+"; " ") | sub("^ +"; "") | sub(" +$"; "")
     end'
 
 _TMP=""
+_TASK_COPY=""
 _LOCK_HELD=""
+_TASK_MAX=262144
 
 usage() {
   sed -n '2,/^[^#]/s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
@@ -78,6 +86,10 @@ phys() {
 }
 
 cleanup() {
+  if [ -n "$_TASK_COPY" ]; then
+    rm -f -- "$_TASK_COPY" 2> /dev/null || true
+    _TASK_COPY=""
+  fi
   if [ -n "$_TMP" ]; then
     rm -f -- "$_TMP" 2> /dev/null || true
     _TMP=""
@@ -96,7 +108,7 @@ parse_args() {
         usage
         exit 0
         ;;
-      --worktask-id | --goal | --platform | --context-dir | --workspace-path)
+      --worktask-id | --goal | --platform | --context-dir | --workspace-path | --task-file)
         [ $# -ge 2 ] || die 2 "missing value for $1"
         set_opt "$1" "$2"
         shift 2
@@ -130,6 +142,10 @@ set_opt() {
       [ -z "${_OPT_WORKSPACE_PATH+x}" ] || die 2 "repeated flag: $1"
       _OPT_WORKSPACE_PATH=$2
       ;;
+    --task-file)
+      [ -z "${_OPT_TASK_FILE+x}" ] || die 2 "repeated flag: $1"
+      _OPT_TASK_FILE=$2
+      ;;
   esac
 }
 
@@ -145,6 +161,16 @@ validate() {
       /*) ;;
       *) die 2 "--workspace-path must be absolute: $_OPT_WORKSPACE_PATH" ;;
     esac
+  fi
+  if [ -n "${_OPT_TASK_FILE+x}" ] && [ "$_OPT_TASK_FILE" != "-" ]; then
+    local size
+    # A symlink could point the copy at any readable file; the task must be a plain file.
+    [ ! -L "$_OPT_TASK_FILE" ] || die 2 "--task-file is a symlink: $_OPT_TASK_FILE"
+    [ -f "$_OPT_TASK_FILE" ] && [ -r "$_OPT_TASK_FILE" ] \
+      || die 2 "--task-file is not a readable regular file: $_OPT_TASK_FILE"
+    size=$(wc -c < "$_OPT_TASK_FILE" | tr -d ' ') || die 2 "--task-file is unreadable: $_OPT_TASK_FILE"
+    [ "$size" -gt 0 ] || die 2 "--task-file is empty: $_OPT_TASK_FILE"
+    [ "$size" -le "$_TASK_MAX" ] || die 2 "--task-file exceeds $_TASK_MAX bytes: $_OPT_TASK_FILE"
   fi
 }
 
@@ -294,6 +320,26 @@ main() {
   acquire_lock "$state.lock.d"
   refuse_if_exists "$state"
 
+  local task_rel=""
+  if [ -n "${_OPT_TASK_FILE+x}" ]; then
+    local task_abs="$ctx/task-$n.md"
+    task_rel=".context/task-$n.md"
+    # noclobber: an existing copy is never overwritten, and only a copy we created is cleaned up.
+    (set -C && : > "$task_abs") 2> /dev/null \
+      || die 1 "cannot create $task_abs (exists or unwritable)"
+    _TASK_COPY=$task_abs
+    if [ "$_OPT_TASK_FILE" = "-" ]; then
+      local size
+      head -c "$((_TASK_MAX + 1))" > "$task_abs" || die 1 "cannot write $task_abs"
+      size=$(wc -c < "$task_abs" | tr -d ' ')
+      [ "$size" -gt 0 ] || die 2 "--task-file - read nothing from stdin"
+      [ "$size" -le "$_TASK_MAX" ] || die 2 "--task-file - exceeds $_TASK_MAX bytes"
+    else
+      cat -- "$_OPT_TASK_FILE" > "$task_abs" || die 1 "cannot write $task_abs"
+    fi
+    chmod 0444 "$task_abs" 2> /dev/null || die 1 "cannot make $task_abs read-only"
+  fi
+
   local tmp="$ctx/.state.json.$$.${RANDOM}.tmp"
   # noclobber success is the proof the temp is ours; only then may cleanup delete it.
   (set -C && : > "$tmp") 2> /dev/null || die 1 "cannot create temp file $tmp"
@@ -305,8 +351,9 @@ main() {
     --argjson n "$n" \
     --arg ws "$ws" \
     --arg goal "$norm" \
+    --arg task "$task_rel" \
     '{version: 2, worktask_id: $id, plan_file: $plan, platform: $platform, run_index: $n,
-      metadata: {workspace_path: $ws},
+      metadata: ({workspace_path: $ws} + (if $task == "" then {} else {task_file: $task} end)),
       tasks: {PL0: {status: "in_progress"}},
       facts: {goal: $goal, files_modified: [], tests_added: [], decisions: [],
               open_questions: [], verdicts: {}, dispatched_agents: []},
@@ -314,9 +361,11 @@ main() {
   sync "$tmp" 2> /dev/null || sync 2> /dev/null || true
   mv -f -- "$tmp" "$state" 2> /dev/null || die 1 "cannot rename $tmp to $state"
   _TMP=""
+  _TASK_COPY=""
   cleanup
 
   printf 'result=seeded\nstate=%s\nrun_index=%s\nplan_file=%s\n' "$state" "$n" "$plan"
+  [ -z "$task_rel" ] || printf 'task_file=%s\n' "$task_rel"
 }
 
 if [ "${1:-}" = "--self-test" ]; then

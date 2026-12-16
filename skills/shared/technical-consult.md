@@ -56,6 +56,8 @@ Only `team-lead` holds the `Agent(corpflow:technical-lead)` grant today. The AR/
 
 A TC consult returns advice, not a stage handoff, so it carries its own machine-readable verdict, emitted as the last fenced block of your final message so the caller can branch without reading your prose:
 
+<example_of_tc_return_contract>
+
 ```yaml
 tc_review:
   tc_verdict: approve          # approve / reject / conditional
@@ -64,6 +66,8 @@ tc_review:
   conditions: []               # required and non-empty when tc_verdict: conditional
   confidence: high             # high / medium / low
 ```
+
+</example_of_tc_return_contract>
 
 Each `conditions[]` entry: `{ id: tc-1, must: "<the single action that flips this to approve>", anchor: "<path:line>" }`.
 

@@ -22,12 +22,16 @@ script checks that the paths exist.
 Emit the first ten repo-relative paths, then, when the full set
 is larger, exactly one final entry of the literal form `+ <count> more`:
 
+<example_of_cap_files_touched_max_10>
+
 ```yaml
   files_touched:
     - skills/worktask/scripts/state-patch.sh
     - skills/worktask/scripts/handoff-harness.sh
     - "+ 7 more"
 ```
+
+</example_of_cap_files_touched_max_10>
 
 Ten paths plus the marker cost 33 proxy tokens of the 200-token discretionary budget, and the list
 counts inside that budget. The constant lives here and in `handoff-harness.sh`.

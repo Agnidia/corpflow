@@ -5,6 +5,8 @@ Read when executing or checking metadata artifacts. Read linked modules only whe
 <!-- canonical-body:start -->
 #### Schema — DV fan-out properties
 
+<example_of_schema_dv_fan_out_properties>
+
 ```json
     "stream": {
       "type": "string",
@@ -17,7 +19,11 @@ Read when executing or checking metadata artifacts. Read linked modules only whe
     },
 ```
 
+</example_of_schema_dv_fan_out_properties>
+
 #### Schema — landing declarations
+
+<example_of_schema_landing_declarations>
 
 ```json
     "produces": {
@@ -39,7 +45,11 @@ Read when executing or checking metadata artifacts. Read linked modules only whe
     },
 ```
 
+</example_of_schema_landing_declarations>
+
 #### Schema — landing results
+
+<example_of_schema_landing_results>
 
 ```json
     "landed_paths": {
@@ -62,7 +72,11 @@ Read when executing or checking metadata artifacts. Read linked modules only whe
     },
 ```
 
+</example_of_schema_landing_results>
+
 #### Schema — requires_screenshots + required-fields rule
+
+<example_of_schema_requires_screenshots_required_fields_rule>
 
 ```json
     "requires_screenshots": {
@@ -83,6 +97,8 @@ Read when executing or checking metadata artifacts. Read linked modules only whe
   ]
 }
 ```
+
+</example_of_schema_requires_screenshots_required_fields_rule>
 
 #### error_file derivation
 

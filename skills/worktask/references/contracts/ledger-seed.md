@@ -15,6 +15,8 @@ write). This section keeps only the resulting shape.
 `plan_file` here is the path shape; task metadata carries the basename (§ plan_file shape
 boundary).
 
+<example_of_seed_shape>
+
 ```json
 {
   "version": 2,
@@ -22,7 +24,7 @@ boundary).
   "plan_file": ".context/planning-${N}.md",
   "platform": "all",
   "run_index": ${N},
-  "metadata": { "workspace_path": "<absolute worktree root>" },
+  "metadata": { "workspace_path": "<absolute worktree root>", "task_file": ".context/task-${N}.md" },
   "tasks": {
     "PL0": { "status": "in_progress" }
   },
@@ -38,6 +40,12 @@ boundary).
   "handoffs": {}
 }
 ```
+
+</example_of_seed_shape>
+
+`metadata.task_file` is present only when the seed got `--task-file`. It names a read-only,
+byte-exact copy of the task description. PL quotes exact-output contracts from it
+(`task-quote.sh`), and DV treats it as the source of truth over the plan.
 
 #### Additive-field seeding
 

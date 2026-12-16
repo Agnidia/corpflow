@@ -52,6 +52,8 @@ them on; `--worktask-impact-only` only narrows the output.
 
 ## Examples
 
+<examples>
+
 ```
 /cc-update <version> [--notes <url|text>] [--scope agents|commands|skills|all] [--agent <name>] [--command <name>] [--dry-run] [--memory-only] [--bump-min] [--force] [--worktask-impact-only]
 /cc-update 2.1.77 --notes https://github.com/anthropics/claude-code/releases/tag/v2.1.77
@@ -63,7 +65,11 @@ them on; `--worktask-impact-only` only narrows the output.
 /cc-update 2.1.260 --dry-run --notes "claude -p gains --idle-timeout <s>"   # ledger preview
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 One markdown report, `# Claude Code Update Report — v<VERSION>`, sections in this order: Release
 Summary, Feature Extraction, Worktask Efficiency Impact, Communication Surfaces, Ledger Field
@@ -117,6 +123,8 @@ explicitly rather than truncating silently. Update only:
    Never self-commit inside a worktask; FN (or the user, in compressed worktasks) owns the commit.
 5. Sibling follow-ups (only when the CORPFLOW.md template changed): one line per sibling plugin
    `CORPFLOW.md`, naming the template anchor to mirror.
+
+</output_format>
 
 ## Version Source
 

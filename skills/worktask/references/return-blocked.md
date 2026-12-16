@@ -37,6 +37,8 @@ landed flag in `scripts/blocked-on-lib.sh` together.
 
 ### Step 6.5a3 — deliverAsk, one transport per ask
 
+<example_of_deliver_ask_one_transport_per_ask>
+
 ```typescript
 // MB = scripts/mailbox.sh. `route` wrote the request and parked the task; this sends the pointer.
 function deliverAsk(out) {
@@ -51,6 +53,8 @@ function deliverAsk(out) {
   leg("--leg", "delivered", "--result", r.result);
 }
 ```
+
+</example_of_deliver_ask_one_transport_per_ask>
 
 ### Step 6.5a3 — why the transport is chosen once
 

@@ -15,6 +15,8 @@ Read these sections only when this procedure cites them.
 <!-- canonical-body:start -->
 #### Schema — blocked_on, the artifact arm
 
+<example_of_schema_blocked_on_the_artifact_arm>
+
 ```yaml
 # …continued: handoff.properties.blocked_on, when kind is artifact
         detail:
@@ -25,6 +27,8 @@ Read these sections only when this procedure cites them.
             path: { type: string, maxLength: 600 }
         resume_with: { const: artifact_path }
 ```
+
+</example_of_schema_blocked_on_the_artifact_arm>
 
 A file another task produces, which this stage must read before it can continue. Its
 `artifact_path` is `detail.path`.
@@ -43,6 +47,8 @@ once the path has landed. The landing that puts it there is the `contract_landed
 
 #### Schema — blocked_on, the correction arm — structure
 
+<example_of_schema_blocked_on_the_correction_arm_structure>
+
 ```yaml
 # …continued: handoff.properties.blocked_on, when kind is correction
         detail:
@@ -55,6 +61,8 @@ once the path has landed. The landing that puts it there is the `contract_landed
             severity: { type: string, maxLength: 32 }
         resume_with: { const: artifact_path }
 ```
+
+</example_of_schema_blocked_on_the_correction_arm_structure>
 
 #### Schema — blocked_on, the correction arm — semantics
 
@@ -75,6 +83,8 @@ second rendering path exists to review.
 
 #### Schema — blocked_on, the host_environment arm
 
+<example_of_schema_blocked_on_the_host_environment_arm>
+
 ```yaml
 # …continued: handoff.properties.blocked_on, when kind is host_environment
         detail:
@@ -85,6 +95,8 @@ second rendering path exists to review.
             observed: { type: string, maxLength: 512 }
         resume_with: { const: decision_ref }
 ```
+
+</example_of_schema_blocked_on_the_host_environment_arm>
 
 ##### Host capability recovery
 

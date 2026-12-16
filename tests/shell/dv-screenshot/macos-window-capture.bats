@@ -49,6 +49,7 @@ stub_swift() { # [build-exit]
           > "$3/.build/debug/WindowCaptureHost"
         cat >> "$3/.build/debug/WindowCaptureHost" <<"HOST"
 while read -r verb name; do
+  [ -z "${CAPTURE_STDIN_LOG:-}" ] || printf "%s %s\n" "$verb" "$name" >> "$CAPTURE_STDIN_LOG"
   [ "$verb" = shot ] && printf "\211PNG\r\n\032\nhost%s" "$ROOT" > "$1/$name.png"
 done
 exit 0
@@ -184,6 +185,19 @@ capture() { # [extra args...]
   [ "$status" -eq 1 ]
   assert_output --partial "screenshot_count_exceeded"
   [ ! -e "$CTX/images" ]
+}
+
+@test "tap: a multi-word label reaches the host as one step; an empty tap exits 1 before any build" {
+  stub_swift
+  printf 'shot main-menu Menu\ntap Play vs  Computer\nwait 0.5\nshot game Game\n' > "$WD/steps.txt"
+  run_script_env --cwd "$WD/app" --stub-path --env "CONTEXT_DIR=$CTX" --env "CAPTURE_STDIN_LOG=$WD/host-stdin" "$SCRIPT" \
+    --worktask-id wt-test --task-id DV0 --product AppKitLib --root-file "$WD/root.swift" --steps "$WD/steps.txt"
+  assert_success
+  grep -qx 'tap Play vs Computer' "$WD/host-stdin"
+  printf 'tap\n' > "$WD/steps.txt"
+  capture
+  [ "$status" -eq 1 ]
+  assert_output --partial "bad step at line 1"
 }
 
 @test "ledger: another worktask or a task the ledger lacks exits 1 without writing" {

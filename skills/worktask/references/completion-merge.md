@@ -9,6 +9,8 @@ Procedure routing: [orchestration](orchestration.md).
 <a id="step-65a--last_error-patch"></a>
 #### Step 6.5
 
+<example_of_merge_stage_artifact_into_ledger>
+
 ```typescript
     // 6.5-pre. Read handoff.requests_stage_escalation from the artifact frontmatter BEFORE any
     //          status stamp lands (Layer 2/3 below stamp the verdict-mapped status) — validate, then
@@ -23,10 +25,14 @@ Procedure routing: [orchestration](orchestration.md).
 
 ```
 
+</example_of_merge_stage_artifact_into_ledger>
+
 ##### Step 6.5a — errored return
 
 On error, preserve partial work, classify and patch the failure, then continue to retry routing.
 Never run the completion patch; retain escalation counts.
+
+<example_of_run_the_completion_patch>
 
 ```typescript
 if (launchAck?.result === "error" || launchAck?.errored) {
@@ -48,6 +54,8 @@ if (launchAck?.result === "error" || launchAck?.errored) {
 }
 ```
 
+</example_of_run_the_completion_patch>
+
 ##### Step 6.5a1–a4 — the return arms, before Layer 2
 
 Every return runs the detection code below, in order. Each arm's body, helpers and rationale
@@ -64,8 +72,10 @@ live in `references/return-arms.md`; read its section when the predicate holds.
 
 ##### Step 6.5a2 — incomplete return (mid-stage yield)
 
+<example_of_incomplete_return>
+
 ```typescript
-      // 6.5a2. The stage yielded without finishing its handoff. Precondition — the agent is NOT
+      // 6.5a2. The stage yielded before finishing its handoff. Precondition — the agent is NOT
       //        live (Step 6.5's liveness rule bars this block while agent_id lives).
       const incArtifact = stageArtifactPath(code, full.metadata.run_index ?? 0, post.tasks?.[task.id]);
       const incHandoff = fs.existsSync(incArtifact) ? parseFrontmatter(incArtifact) : null;
@@ -78,7 +88,11 @@ live in `references/return-arms.md`; read its section when the predicate holds.
       // incomplete → return-arms.md § Step 6.5a2: auto-resume ≤2 per row, then escalate
 ```
 
+</example_of_incomplete_return>
+
 ##### Step 6.5a3 — route every typed blocked return
+
+<example_of_route_every_typed_blocked_return>
 
 ```typescript
       // …continued: after the 6.5a2 block; ROUTER = scripts/blocked-on-dispatch.sh. No branch
@@ -89,7 +103,11 @@ live in `references/return-arms.md`; read its section when the predicate holds.
         "--payload", JSON.stringify(incHandoff)], { encoding: "utf8" });
 ```
 
+</example_of_route_every_typed_blocked_return>
+
 ##### Step 6.5a3 — what the route result decides
+
+<example_of_what_the_route_result_decides>
 
 ```typescript
       // …continued. Exit 1 is a malformed need: re-dispatch with its fail: line, as § Step 6.5c.
@@ -102,3 +120,5 @@ live in `references/return-arms.md`; read its section when the predicate holds.
       if (out && out.arm !== "permission") continue;   // parked; § Step 7a asks
       // A permission need, or a blocked return with no typed need, goes on to § Step 6.5a4.
 ```
+
+</example_of_what_the_route_result_decides>

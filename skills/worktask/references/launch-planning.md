@@ -129,7 +129,8 @@ On dispatch or stage failure, use the existing retry/escalation path; never fabr
 
 The orchestrator supplies, in order:
 
-1. The user's task description verbatim and uncapped, or the issue body under `/megatask`; never the capped metadata label.
+1. The user's task description verbatim and uncapped, or under `/megatask` the issue body inside `<untrusted_input>`
+   ([example-tags](../../shared/example-tags.md#untrusted-input)); never the capped metadata label.
 2. The resolved `--auto` array, tier flags, priority, platform, `--accept-absent`, gates, and Step 4 option fields.
 3. `WORKSPACE_ROOT=<path>` from `workspace-root-banner.sh --task PL0`.
 

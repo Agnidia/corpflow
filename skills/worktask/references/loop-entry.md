@@ -70,6 +70,8 @@ After PL0 completes and creates stage tasks, the orchestrator:
 
 #### Steps 1–3
 
+<example_of_read_ledger_and_validate_version>
+
 ```typescript
 // 1. Read the ledger — tasks{} keyed by stage id (PL0, DV0, DV1…).
 let state = JSON.parse(fs.readFileSync(".context/state.json", "utf8"));
@@ -77,7 +79,11 @@ if (state.version !== 2) throw new Error(`state.json version ${state.version}; e
 let tasks = Object.entries(state.tasks).map(([id, t]) => ({ id, ...t }));
 ```
 
+</example_of_read_ledger_and_validate_version>
+
 ##### HANDOFF_SCHEMA
+
+<example_of_handoff_schema>
 
 ```typescript
 // Typed-return schemas — SSOT: skills/worktask/references/contracts/typed-conventions.md#handoff-schemas.
@@ -87,7 +93,11 @@ let tasks = Object.entries(state.tasks).map(([id, t]) => ({ id, ...t }));
 // A missing key leaves stageSchema undefined → schema param omitted → today's frontmatter path.
 ```
 
+</example_of_handoff_schema>
+
 ##### Steps 2–3 — completion loop & ready filter
+
+<example_of_completion_loop_and_ready_filter>
 
 ```typescript
 // 2. Loop until every task has settled. "skipped" and "failed" are terminal like "completed":
@@ -105,3 +115,5 @@ while (tasks.some(t => !SETTLED.has(t.status))) {
 
   for (const task of ready) {
 ```
+
+</example_of_completion_loop_and_ready_filter>

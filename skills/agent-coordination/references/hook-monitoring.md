@@ -92,6 +92,8 @@ Stop and SubagentStop hooks may return `hookSpecificOutput.additionalContext` to
 
 `dv-screenshot-gate.sh` reads the stopping task's `screenshots-<TASK_ID>.md` and blocks missing or invalid evidence; no captures passes only on `backend`/`systems`:
 
+<example_of_screenshot_gate_block_payload>
+
 ```json
 {
   "decision": "block",
@@ -102,6 +104,8 @@ Stop and SubagentStop hooks may return `hookSpecificOutput.additionalContext` to
   }
 }
 ```
+
+</example_of_screenshot_gate_block_payload>
 
 #### Gate-side flag escalation
 
@@ -181,6 +185,8 @@ Plugin-managed hooks ship in `.claude-plugin/plugin.json` (the current set is th
 
 One `settings.json` block covering every hook shape — `matcher`, the conditional `if`, exec-form `command` + `args`, `http`, and `mcp_tool`:
 
+<example_of_project_level_configuration>
+
 ```json
 {
   "hooks": {
@@ -204,6 +210,8 @@ One `settings.json` block covering every hook shape — `matcher`, the condition
   }
 }
 ```
+
+</example_of_project_level_configuration>
 
 #### Hook entry shapes
 

@@ -104,6 +104,8 @@ The handoff protocol's preamble layout, expected cache-read ratios and `cache-li
 
 ### Recommended `settings.json` stanza
 
+<example_of_recommended_settings_json_stanza>
+
 ```json
 {
   "env": {
@@ -111,6 +113,8 @@ The handoff protocol's preamble layout, expected cache-read ratios and `cache-li
   }
 }
 ```
+
+</example_of_recommended_settings_json_stanza>
 
 The 5-min default TTL is shorter than many stages (DV/QA on complex features), so the preamble cache goes cold mid-pipeline: retries inside a stage still save, cross-stage hits are lost.
 

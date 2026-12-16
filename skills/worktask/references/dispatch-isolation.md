@@ -7,6 +7,8 @@ Procedure routing: [orchestration](orchestration.md).
 <!-- canonical-body:start -->
 #### Step 4.8a
 
+<example_of_dv_test_scope_enforcement>
+
 ```typescript
     // 4.8a. DV test-scope enforcement — DV-only, never QA (QA's full-suite run IS the sanctioned
     //       regression gate, agents/qa-engineer.md § Q1 Three-Mode Dispatcher).
@@ -19,7 +21,11 @@ Procedure routing: [orchestration](orchestration.md).
       }
 ```
 
+</example_of_dv_test_scope_enforcement>
+
 ##### Step 4.8a — scope banner
+
+<example_of_scope_banner>
 
 ```typescript
       // …continued: step 4.8a body
@@ -32,7 +38,11 @@ Procedure routing: [orchestration](orchestration.md).
         `mode in your artifact's \`§ Decisions\` (your row's \`metadata.artifact\`).`;
 ```
 
+</example_of_scope_banner>
+
 ##### Step 4.8a — inject & audit
+
+<example_of_inject_audit>
 
 ```typescript
       // …continued: step 4.8a body
@@ -42,7 +52,11 @@ Procedure routing: [orchestration](orchestration.md).
     }
 ```
 
+</example_of_inject_audit>
+
 #### Step 4.8b
+
+<example_of_stage_test_execution_ban>
 
 ```typescript
     // 4.8b. Stage test-execution ban — every stage NOT in {DV, QA}, which are exempt because
@@ -53,7 +67,11 @@ Procedure routing: [orchestration](orchestration.md).
     //       Bash call and the orchestrator's own shell.
 ```
 
+</example_of_stage_test_execution_ban>
+
 ##### Step 4.8b — ban banner & audit
+
+<example_of_test_ban_banner_and_audit>
 
 ```typescript
     if (full.metadata.stage !== "DV" && full.metadata.stage !== "QA") {
@@ -70,3 +88,5 @@ Procedure routing: [orchestration](orchestration.md).
                     metadata: { stage: full.metadata.stage } });
     }
 ```
+
+</example_of_test_ban_banner_and_audit>

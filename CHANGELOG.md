@@ -2,9 +2,36 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [4.1.5] — 2026-11-10
+## [4.2.0] — 2026-12-16
+
+Code samples, handoff blocks and five section types sit in XML tags, so a model reads where each block starts and ends and whether to copy it, avoid it, produce its shape or read it as data. The version is a MINOR: a new repo-wide tag convention, three new tools and a fatal lint. It folds the held 4.1.5.
+
+### Added
+
+- `task-quote.sh` (R103): PL splices the task's exact-output contract, rules and examples together, into `## exact-output-contract` by line range, never retyped. `--check` fails on any byte of drift or a retyped block, and the PL handoff gate runs it against the seeded task copy.
+- `seed-state.sh --task-file <path|->`: a read-only, byte-exact copy of the task at `.context/task-<N>.md` (`metadata.task_file`). `/worktask` Step 3a passes the task through a quoted heredoc.
+- `bench-analyze`: an "artifact share of out %" column per stage.
+- `hooks/sibling-model-gate.sh` (PreToolUse `Agent|Task`, R104): denies a sibling-plugin call whose `model` outranks the target's frontmatter `model:`. Audit row `sibling_model_denied`. Fails open when the root or the frontmatter cannot be resolved.
+- `bench-analyze`: per-stage "models ($)" (cost split from `result.modelUsage`), "persisted reads" (Reads of a CLI-saved tool output) and "hook denials" columns.
+- 242 code samples in `agents/`, `commands/` and `skills/` sit inside `<example_of_X>`, `<good_example_of_X>` or `<bad_example_of_X>`, and 5 `handoff:` blocks inside `<handoff_template>`. Convention: `skills/shared/example-tags.md`, ported from apple-developer 1.41.0.
+- 74 sections sit inside `<output_format>` (27), `<examples>` (29) and `<constraints>` (18). The heading match ignores a `(…)` or ` — …` qualifier; `## Example Interactions` stays untagged.
+- `<untrusted_input>` wraps an issue body in the `/megatask` planning prompt, a peer reply resumed into a stage, and each issue body, PR comment and peer reply under megatask's standing directives.
+- `skills/shared/scripts/wrap-examples.py` and `wrap-sections.py` wrap new fences and sections (idempotent); `example-tags-lint.sh` fails on an unwrapped sample or section, an unbalanced tag, or a poor or contradicting name. Tested by `tests/shell/skills/example-tags-lint.bats`, selected by matrix row R100.
+- `/prompt-audit` body rule 8 runs the tag lint.
+- `skills/worktask/scripts/artifact-read.sh` reads a stage document by anchor: the `handoff:` block, named H2–H4 sections (GitHub slugs and `<a id>` anchors), or the heading list with line counts. "Anchor-read" in `skills/context-compression/SKILL.md` names this helper, and all 13 stage agents, `stage-inputs.md` and the contract reminder use it, never a whole `cat`. Tested by `tests/shell/worktask/artifact-read.bats` (matrix row R101).
+- `hooks/read-dedupe.sh` (PreToolUse `Read|Bash`) denies a repeat read of an unchanged `.md` file under `.context/` or the plugin root, per agent (`session_id` + `agent_id`), for the same range. A changed file, another range, grep and `artifact-read.sh --section` pass; compound Bash commands and a missing jq fail open. Each deny writes a `read_repeat_denied` audit row; `precompact-checkpoint.sh` clears the compacting agent's ledger. Tested by `tests/shell/hooks/read-dedupe.bats` (matrix row R102). Codex has no Read mapping in `codex-adapter.sh`, so the hook is not wired in `codex-hooks.json` (known gap).
+- `macos-window-capture.sh` takes a `tap <label>` step: the host clicks the centre of the one element whose accessibility label or title matches, and on a miss the run log lists the labels on screen. The recipe drives navigation by label in one capture run; a probe is only for a control with no label.
+- `bench-analyze` reports interrupted attempts (`## interrupted-attempts`, a `## totals` row without the re-run, a caveat) and the sub-agent cache-read and output columns in `## per-stage`; stage diagnostics count `read_repeat_denied_count`.
 
 ### Changed
+
+- DV pastes `#exact-output-contract` unchanged into the delegation, and treats `.context/task-<N>.md` as the source of truth over the plan.
+- `handoff-harness.sh`: a failed 200-token frontmatter budget lists each `handoff:` key's cost, largest first.
+- Benchmark: the WITH arm seeds the PL prompt as the task file. This changes the source digest, so runs before this change cannot be paired with runs after it.
+- `section-lint.sh` does not count a tag-only line outside a fence toward the 1000-character cap.
+- DV parent after the specialist returns: only the byte-exact `cmp` checks, a tree-hash compare (rebuild and retest only when the tree changed), screenshots and the artifact, in at most 15 tool calls; the brief carries the plan and architecture sections inline and asks for the log paths and the tree hash (`agents/developer.md`, `dv-reference.md § Tree hash`).
+- PL reads each reference by section and caps the plan at ≤150 lines for complexity score 0–10 (else ≤350), in `agents/product-manager.md`, the context-compression budget table and `planning-design.md § Output Budget (PL)`.
+- Never tagged, because a script copies them byte for byte: `skills/*/assets/`, `templates/`, `tests/`, `fixtures/`, `scripts/` and every `### #tpl-<stage>` block.
 
 - Require Claude Code 2.1.341+ (was 2.1.316+), and raise the `headless-dispatch.sh` floor to match. The new recovery rows depend on the 2.1.319 refused-report notice, the 2.1.327 `ListAgents` paging, the 2.1.333 held-message expiry notice and the 2.1.339 lost-message notice.
 - Declare `engines["claude-code"]: ">=2.1.341"` in `.claude-plugin/plugin.json`, so Claude Code builds below the minimum do not load corpflow.
@@ -21,6 +48,14 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Fixed
 
+- A nested sibling call no longer inherits the caller's model. Effort follows the caller; the model is the target's frontmatter tier, and `[4b]` is that tier's block (`skills/agent-coordination/SKILL.md § Effort on nested delegation`, `skills/cross-plugin-handoff/SKILL.md § Model discipline block`, `skills/shared/model-selection.md`). DV once pinned a Sonnet apple-developer implementer to Opus for about $1.2 more.
+- `hooks/read-dedupe.sh` denies a whole `cat` of a stage document or `state.json` in any segment of a compound command, and a Read of a CLI-saved output that holds one (`whole_read_denied`). It also denies screenshot reads in TL, SR, DC, FN and ST. Before, a compound `cat` passed the hook, and the 40–52 KB saved copy was then read whole.
+- One read rule: `prompt-dispatch.md` and `stage-inputs.md` both say query `state.json` only for facts the digest lacks. One brief rule for DV siblings (`dv-reference.md § Brief inputs and return`).
+- PL: the `SP` shorthand is typed out in its examples, never kept in a variable (zsh does not split it). `open_questions` are shown as full sweep stubs, and `requires_screenshots` points at its real anchor.
+- `artifact-read.sh`: a unique prefix of a slug or an `<a id>` resolves, and a miss lists at most 10 near anchors instead of every slug.
+- `task-quote.sh --check` fails a plan whose criteria re-type contract rows in a multi-line `printf` (rows matched by shape). A re-typed example keeps the example's bytes and drops the rule that overrides them: in the 12-16 run, the plan's `Verify:` lines dropped the trailing space the rule requires, and DV spent about 20 Opus turns on the conflict. PL criteria cite `#exact-output-contract` and the rule (`agents/product-manager.md`, `planning-artifacts.md`).
+- Screenshot capture: re-capturing a slug replaces its earlier rows and images, so a retry no longer hits the 5-capture cap. A failed `macos_window` run prints the host's reason (the bad step and the labels it saw) instead of only text-diff fallback rows. `tap <label> @<n>` picks one of several buttons with the same label, so DV no longer changes the app to make a label unique. DV's specialist brief asks for a `public` root view when screenshots are required.
+- PL and DV: a stated output rule outranks a conflicting example, and the stage prompt's contract outranks the plan. PL quotes the prose rules beside the examples; DV builds to the prompt and records any clash under `## deviations`. A live run lost 29 of 42 oracle cases when PL kept an example without its trailing-space rule.
 - Stop recording a backgrounded test call as a run: `test-execution-promote.sh` discards the dedupe marker when the Bash result carries `backgroundTaskId` and writes a `test_run_backgrounded` row. Before this, a suite that a background subagent moved to the background after 3 minutes was recorded from its partial output, and the gate then denied the re-run.
 - Fix the `§ Handoff to the applying agent` references and the six prompt-audit agent warnings (step criteria, Constraints wording, QA security-test scope).
 - Fix the four prompt-audit skill warnings: Monitor mechanics move to `hook-monitoring.md`, and the constitution and finding-consolidation steps name their results.

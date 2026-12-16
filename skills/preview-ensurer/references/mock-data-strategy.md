@@ -35,6 +35,8 @@ A protocol with no mock file therefore becomes `P()`; the parse smoke passes it 
 
 Detected by filename only — contents are never parsed — at `Source/Mocks/Mock<ProtocolName>.swift`, `Sources/Mocks/Mock<ProtocolName>.swift`, or `<ProjectDir>/Mocks/Mock<ProtocolName>.swift`. The file must declare a type named exactly `Mock<ProtocolName>` with a no-arg init:
 
+<example_of_protocol_mocks>
+
 ```swift
 // Source/Mocks/MockUserRepository.swift
 struct MockUserRepository: UserRepository {
@@ -42,6 +44,8 @@ struct MockUserRepository: UserRepository {
     func currentUser() -> User { .preview }
 }
 ```
+
+</example_of_protocol_mocks>
 
 If the type is absent or its init takes args, `swift build` fails at SnapshotHost link time and the apple-canvas failure cascade catches it.
 
@@ -65,6 +69,8 @@ Closures are the most common reason a real-world view is skipped. Empty `{ }` cl
 
 4-space indentation (SwiftFormat default), preceded by a blank line; multi-line when the call carries ≥2 arguments, single-line otherwise.
 
+<example_of_generated_preview_block>
+
 ```swift
 #Preview {
     ContentView(
@@ -77,6 +83,8 @@ Closures are the most common reason a real-world view is skipped. Empty `{ }` cl
     SimpleView()
 }
 ```
+
+</example_of_generated_preview_block>
 
 `preview_added.metadata.lines_added` counts the newlines added between the previous EOF and the new EOF — typically 4 for the `SimpleView` form (`\n#Preview {\n    SimpleView()\n}\n`).
 

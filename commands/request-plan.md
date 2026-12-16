@@ -28,6 +28,8 @@ Thin entry point to the `request-plan` skill, which holds the full workflow and 
 
 ## Examples
 
+<examples>
+
 ```
 /request-plan "<request>" [--save]
 /request-plan "we keep getting duplicate push notifications, help me plan a fix"
@@ -40,11 +42,17 @@ Thin entry point to the `request-plan` skill, which holds the full workflow and 
 - Line 3 — a refactor: no new behaviour, so Scope carries the seams and Risks the regression surface.
 - Line 4 — XL work: the plan splits it into sub-tasks and triggers the first.
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 `skills/request-plan/references/plan-template.md` — `# Plan: <one-line goal>` then
 Context · Goal · Scope · Phases · Effort (rough) · Risks & Dependencies ·
 Recommended next step (the single `/worktask` command line).
+
+</output_format>
 
 ## Workflow
 

@@ -24,8 +24,8 @@ Single source of truth for what each stage consumes, produces, and how the orche
 
 Every stage agent reads inputs in this order, anchor-first:
 
-1. Read the ledger digest and stage brief. Read `.context/state.json` only for required facts absent from that digest.
-2. Resolve N from the task metadata; read upstream handoff frontmatter before the referenced sections required by this stage.
+1. Read the digest and the brief. Query `state.json` (`jq`) only for facts the digest lacks; never print it whole.
+2. Resolve N from the task metadata; via `artifact-read.sh`, read the upstream handoff, then only the sections this stage needs.
 3. Resolve the required references and acceptance criteria. A missing reference keeps its dependent check blocked until repaired.
 4. Inspect the relevant implementation, tests, and dependencies. Expand exploration when unresolved requirements or findings justify it.
 
@@ -51,7 +51,7 @@ Cheapest-first read order for review and finalization stages (DR/SR/QA/DC/FN) wh
 
 1. Frontmatter-first: read the upstream artifact's `handoff:` block (≤200 tok) instead of the whole artifact.
 2. Diff-only: if `state.json → facts.files_read` lists a source path (read by DV or a prior stage), use `git diff <base>..HEAD -- <path>` for changed-file context instead of `Read <path>`.
-3. Anchor-scoped: when a single `## <anchor>` section suffices, `Read` that range, not the whole file.
+3. Anchor-scoped: when a single `## <anchor>` section suffices, print it with `artifact-read.sh <file> --section <anchor>`, not the whole file.
 
 #### Diff-only — full-read escape hatch
 

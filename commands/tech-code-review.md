@@ -46,6 +46,8 @@ A recall-first, read-only developer code review. This command is the DR (Develop
 
 ## Examples
 
+<examples>
+
 ```
 /tech-code-review [--pr <number> | --path <dir>] [--platform <p>] [--depth surface|deep] [--focus <areas>] [--output summary|detailed] [--severity P2|P1|P0] [--ethics]
 /tech-code-review
@@ -56,7 +58,11 @@ A recall-first, read-only developer code review. This command is the DR (Develop
 /tech-code-review --pr 42 --ethics
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 Findings go to the DR findings artifact `.context/developer-review-N.md § Findings` (N = `task.metadata.run_index`; resolver: metadata → newest glob `developer-review-*.md`), not as inline diff comments — the command has no diff-comment tool.
 
@@ -102,6 +108,8 @@ End every review with:
 - One `Source: task=<ID|-> stream=<s|-> source=<label> reason=<token>` line per stream-diff block, copied from that block's header (under `--pr`, the single `source=pr:<N>` line).
 
 These map onto the DR handoff `verdict: pass|fail` in `agents/technical-lead.md`.
+
+</output_format>
 
 ## Your Job
 

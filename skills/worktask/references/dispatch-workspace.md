@@ -15,6 +15,8 @@ clone is isolated, satisfies D0.0, and is still the wrong tree — the case `dv-
 catches. Neither banner is the `WORKSPACE_ROOT=` line:
 Step 6's composer emits that as [7]'s first line from the same script, after the re-stamp below.
 
+<example_of_dv_worktree_isolation_enforcement>
+
 ```typescript
     // 4.8. DV worktree-isolation enforcement — isolation is expected unless
     //      `task.metadata.worktree_waived` is set (or a `worktree_isolation_waived` audit row
@@ -24,7 +26,11 @@ Step 6's composer emits that as [7]'s first line from the same script, after the
     //      DR rejects a DV handoff carrying `worktree:false` absent that waiver.
 ```
 
+</example_of_dv_worktree_isolation_enforcement>
+
 ##### Step 4.8 — isolation banner
+
+<example_of_isolation_banner>
 
 ```typescript
     if (full.metadata.stage === "DV") {
@@ -40,10 +46,14 @@ Step 6's composer emits that as [7]'s first line from the same script, after the
       full.description = full.description + "\n\n" + enforce;
 ```
 
+</example_of_isolation_banner>
+
 ##### Step 4.8 — pin the tree
 
 An explicit `WORKSPACE_ROOT` matching the orchestrator root pins the host session; a linked worktree alone does not.
 Pin before `Agent()` so the banner and dispatch read one path. Contract: `skills/worktask/references/contracts/artifact-map.md § Pinning a row's tree`.
+
+<example_of_pin_the_tree>
 
 ```typescript
 // …continued: step 4.8 body. Concurrent = no transitive blocked_by path either way.
@@ -58,7 +68,11 @@ const reaches = (from, to) => {
 };
 ```
 
+</example_of_pin_the_tree>
+
 ###### Step 4.8 — detect shared trees and the session pin
+
+<example_of_detect_shared_trees_and_the_session_pin>
 
 ```typescript
 const sharedWithConcurrent = Object.entries(state.tasks ?? {}).some(([id, t]) =>
@@ -69,9 +83,13 @@ const sessionPinned = !!process.env.WORKSPACE_ROOT &&
   fs.realpathSync(process.env.WORKSPACE_ROOT) === fs.realpathSync(_orch_root);
 ```
 
+</example_of_detect_shared_trees_and_the_session_pin>
+
 ###### Step 4.8 — serialize a pinned stream
 
 Block later independent streams on the nearest earlier row; re-read readiness before dispatch.
+
+<example_of_serialize_a_pinned_stream>
 
 ```typescript
 if (sessionPinned && full.metadata.stream) {
@@ -92,7 +110,11 @@ if (sessionPinned && full.metadata.stream) {
 }
 ```
 
+</example_of_serialize_a_pinned_stream>
+
 ##### Step 4.8 — re-stamp, then read the banner path
+
+<example_of_re_stamp_then_read_the_banner_path>
 
 ```typescript
       // …continued: step 4.8 body. Argv form, never a shell string: a path may contain `'`.
@@ -108,11 +130,15 @@ if (sessionPinned && full.metadata.stream) {
                          .trim().replace(/^WORKSPACE_ROOT=/, "");
 ```
 
+</example_of_re_stamp_then_read_the_banner_path>
+
 ##### Step 4.8 — land consumed artifacts
 
 After any re-pin and before Step 5 stamps `in_progress`, a row that declares `consumes` has every
 consumed pair landed again into the tree it will run in. A re-pinned stream holds a fresh tree the
 boundary pass (§ Step 6.5d) never reached; an unchanged tree is a no-op that writes nothing.
+
+<example_of_land_consumed_artifacts>
 
 ```typescript
       // …continued: step 4.8 body
@@ -127,6 +153,8 @@ boundary pass (§ Step 6.5d) never reached; an unchanged tree is a no-op that wr
       }
 ```
 
+</example_of_land_consumed_artifacts>
+
 ##### Step 4.8 — a refused landing, and its release
 
 `blockOnToolError` exists because every status other than 0 or 1 records nothing — exit 2, or a
@@ -139,6 +167,8 @@ Release, once the cause is fixed: `state-patch.sh --task-meta <ID> --set '{"land
 then `--task-status <ID> pending`. The next ready pass reaches this gate, which re-lands every pair.
 
 ##### Step 4.8 — assigned-tree banner & audit
+
+<example_of_assigned_tree_banner_audit>
 
 ```typescript
       // …continued: step 4.8 body
@@ -154,3 +184,5 @@ then `--task-status <ID> pending`. The next ready pass reaches this gate, which 
                     result: "ok", metadata: { isolation: "worktree", workspace_path: assigned } });
     }
 ```
+
+</example_of_assigned_tree_banner_audit>

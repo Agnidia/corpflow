@@ -255,3 +255,56 @@ _repo() {
   assert_output --partial "ALL PASS"
   assert_output --regexp 'ALL PASS \([1-9][0-9]* passed, 0 failed\)'
 }
+
+@test "task-file: copied byte-for-byte to task-N.md, read-only, named in metadata and stdout" {
+  _repo "$WD/r" --context
+  printf ' 0 | 1 | 2 \n---+---+---\ntab\there\n' > "$WD/task.txt"
+  run_script_env --separate-stderr --cwd "$WD/r" "$SCRIPT" \
+    --worktask-id wt-1 --goal g --task-file "$WD/task.txt"
+  assert_success
+  assert_line "task_file=.context/task-0.md"
+  run cmp "$WD/task.txt" "$WD/r/.context/task-0.md"
+  assert_success
+  [ ! -w "$WD/r/.context/task-0.md" ]
+  run jq -r '.metadata.task_file' "$WD/r/.context/state.json"
+  assert_output ".context/task-0.md"
+}
+
+@test "task-file: a symlink, an empty file and a missing file exit 2 with nothing written" {
+  _repo "$WD/r" --context
+  : > "$WD/empty.txt"
+  printf 'x\n' > "$WD/real.txt"
+  ln -s "$WD/real.txt" "$WD/link.txt"
+  for f in "$WD/link.txt" "$WD/empty.txt" "$WD/missing.txt"; do
+    run_script_env --separate-stderr --cwd "$WD/r" "$SCRIPT" \
+      --worktask-id wt-1 --goal g --task-file "$f"
+    assert_failure 2
+  done
+  run ls -A "$WD/r/.context"
+  assert_output ""
+}
+
+@test "task-file: an existing task-N.md is never overwritten; the seed exits 1 and leaves no ledger" {
+  _repo "$WD/r" --context
+  printf 'old\n' > "$WD/r/.context/task-0.md"
+  printf 'new\n' > "$WD/task.txt"
+  run_script_env --separate-stderr --cwd "$WD/r" "$SCRIPT" \
+    --worktask-id wt-1 --goal g --task-file "$WD/task.txt"
+  assert_failure 1
+  run cat "$WD/r/.context/task-0.md"
+  assert_output "old"
+  [ ! -e "$WD/r/.context/state.json" ]
+}
+
+@test "task-file: '-' copies stdin verbatim; empty stdin exits 2 and leaves nothing" {
+  _repo "$WD/r" --context
+  run bash -c "cd '$WD/r' && printf ' a | b \n' | bash '$PLUGIN_ROOT/$SCRIPT' --worktask-id wt-1 --goal g --task-file -"
+  assert_success
+  run od -c "$WD/r/.context/task-0.md"
+  assert_output --partial 'a       |       b      \n'
+  _repo "$WD/s" --context
+  run bash -c "cd '$WD/s' && bash '$PLUGIN_ROOT/$SCRIPT' --worktask-id wt-1 --goal g --task-file - < /dev/null"
+  assert_failure 2
+  run ls -A "$WD/s/.context"
+  assert_output ""
+}

@@ -54,6 +54,8 @@ tests. Blank lines, or `// Arrange` / `// Act` / `// Assert` comments in longer 
 phases legible. Canonical shape (Swift Testing; per-platform variants come from
 `/<plugin>:gen-tests`):
 
+<example_of_plugin_gen_tests>
+
 ```swift
 @Suite("Auth Tests")                       // add @MainActor for MainActor-isolated types
 struct AuthTests {
@@ -65,6 +67,8 @@ struct AuthTests {
     }
 }
 ```
+
+</example_of_plugin_gen_tests>
 
 On Apple, unit tests use Swift Testing; XCTest/XCUITest is reserved for UI tests and is the one place
 `test`-prefixed method names are mandatory.

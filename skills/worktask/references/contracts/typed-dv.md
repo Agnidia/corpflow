@@ -5,6 +5,8 @@ Read when executing or checking typed dv. Read linked modules only when their co
 <!-- canonical-body:start -->
 ### DVHandoff
 
+<example_of_dv_handoff_schema>
+
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -22,7 +24,11 @@ Read when executing or checking typed dv. Read linked modules only when their co
 }
 ```
 
+</example_of_dv_handoff_schema>
+
 ### DVHandoff — build, test-evidence and architecture properties
+
+<example_of_dv_handoff_evidence_and_architecture_properties>
 
 ```json
 {
@@ -40,6 +46,8 @@ Read when executing or checking typed dv. Read linked modules only when their co
   }
 }
 ```
+
+</example_of_dv_handoff_evidence_and_architecture_properties>
 
 #### DVHandoff — test-evidence field notes
 

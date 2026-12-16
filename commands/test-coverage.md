@@ -24,6 +24,8 @@ Analyze test coverage gaps and generate recommendations for improving test quali
 
 ## Examples
 
+<examples>
+
 ```
 /test-coverage [--path <dir>] [--threshold <n>] [--report] [--critical-only] [--platform <p>]
 /test-coverage
@@ -31,7 +33,11 @@ Analyze test coverage gaps and generate recommendations for improving test quali
 /test-coverage --critical-only --platform apple
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 ```markdown
 # Test Coverage Analysis
@@ -151,6 +157,8 @@ environment, evals with no recorded threshold.
 | Integration | <e.g. Testcontainers / Robolectric / MSW> | <actual> | ✅ |
 | UI / E2E | <e.g. Playwright / XCUITest / Compose UI test> | <actual> | ✅ |
 ```
+
+</output_format>
 
 ## Running the suite
 

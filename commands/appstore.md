@@ -47,6 +47,8 @@ other.
 
 ## Examples
 
+<examples>
+
 ```
 /appstore --task <listing|screenshots|iap> [--platform apple|android] [--lang en|ua] [--path <dir>] [--dry-run] [--bundle <id>] [--apple-platform ios|macos|tvos|watchos] [--android-form-factor <factor>]
 /appstore --task listing --platform apple --lang ua
@@ -55,7 +57,11 @@ other.
 /appstore --task listing --platform android
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 The delegate's report, prefixed by the route it resolved:
 
@@ -71,6 +77,8 @@ The delegate's report, prefixed by the route it resolved:
 A refusal (§ Refusals) replaces `## Result` with `## Refusal — <reason>` naming the plugin, the
 alias, and the direct command to run instead. Either way the run ends in a report, never in a
 partial store write.
+
+</output_format>
 
 ## Where the work happens
 

@@ -44,6 +44,8 @@ re-dispatched stage gets the instruction as prompt suffix [7], which is not a me
 
 ## Step 6.5a4 — one resend, then escalate
 
+<example_of_one_resend_then_escalate>
+
 ```typescript
 // Exit 1 resends only `send=ok` misses. Any other send result had its turn at send time in
 // skills/worktask/references/recovery-liveness.md § Reattach rows — the result table — delivered and refusals, so the boundary escalates it; `queued` included.
@@ -56,7 +58,11 @@ function resendOnceOrEscalate(state, task, subagentType, ack) {
   if (ack.status === 1 && ids.length === 0) return escalate(task.id);
 ```
 
+</example_of_one_resend_then_escalate>
+
 ## Step 6.5a4 — every id judged before any resend
+
+<example_of_every_id_judged_before_any_resend>
 
 ```typescript
   // …continued. Nothing is sent until every id is judged, so no resend precedes an escalation.
@@ -72,11 +78,15 @@ function resendOnceOrEscalate(state, task, subagentType, ack) {
 }
 ```
 
+</example_of_every_id_judged_before_any_resend>
+
 ## Step 6.5a4 — every stage message carries a msg_id
 
 One path for every orchestrator → stage SendMessage: 6.5a2 nudge, 7a permission, typed-need resumes, reattaches, amendments, resends. Resend/retry omitting `supersedes` leaves replaced message reading not-delivered.
 
 ### Message ID assignment code
+
+<example_of_message_id_assignment_code>
 
 ```typescript
 // k counts this task's msg_id-bearing send rows over the whole log, so a replay never reuses one.
@@ -88,7 +98,11 @@ function sendStageMessage(state, task, subagentType, body, supersedes = null) {
       "Set handoff.acted_on_msg_id to the newest msg_id you acted on.", "", body].join("\n") });
 ```
 
+</example_of_message_id_assignment_code>
+
 ## Step 6.5a4 — the send row
+
+<example_of_permission_resend_row>
 
 ```typescript
   // …continued: sendStageMessage body. One row per attempt, result never omitted
@@ -106,3 +120,5 @@ function sendStageMessage(state, task, subagentType, body, supersedes = null) {
 // Matched on task_id, falling back to subject: the same join ack-check.sh uses.
 const sendRows = id => auditRows(id, "reattach_send_result").filter(r => r.metadata?.msg_id);
 ```
+
+</example_of_permission_resend_row>
