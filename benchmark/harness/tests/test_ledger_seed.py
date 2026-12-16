@@ -284,6 +284,8 @@ class DispatchSeedsWithArmOnly(unittest.TestCase):
         self.assertEqual(os.path.realpath(seed.cwd), os.path.realpath(self.sb.arm_dir("with")))
         self.assertEqual(seed.argv[seed.argv.index("--worktask-id") + 1], self.sb.run_id)
         self.assertEqual(seed.argv[seed.argv.index("--goal") + 1], "[5] task body for pl")
+        task = seed.argv[seed.argv.index("--task-file") + 1]
+        self.assertEqual(os.path.basename(task), "pl.txt")
 
     def test_a_stage_outside_the_seeded_set_seeds_the_run_only(self):
         _, runner = self._run(["PL"])
@@ -331,6 +333,16 @@ class RealSeed(unittest.TestCase):
     def read(self):
         with open(os.path.join(self.arm, ".context", "state.json"), encoding="utf-8") as f:
             return json.load(f)
+
+    def test_seed_run_copies_the_task_file_verbatim_beside_the_ledger(self):
+        src = os.path.join(self.tmp, "pl.txt")
+        with open(src, "wb") as f:
+            f.write(b" 0 | 1 | 2 \n---+---+---\n")
+        self.assertEqual(ledger_seed.seed_run(
+            self.arm, _PLUGIN_ROOT, "live-x", "g", task_file=src), "seeded")
+        self.assertEqual(self.read()["metadata"]["task_file"], ".context/task-0.md")
+        with open(os.path.join(self.arm, ".context", "task-0.md"), "rb") as f:
+            self.assertEqual(f.read(), b" 0 | 1 | 2 \n---+---+---\n")
 
     def test_seed_run_writes_the_production_ledger_and_is_idempotent(self):
         self.assertEqual(ledger_seed.seed_run(

@@ -273,6 +273,19 @@ the full **10-stage prompt sequence** (PL→AR→TL→DV→DR→SR→QA→DC→F
 - **Per-call token accounting**: input and output token counts are persisted for every prompt
   execution in both arms, stored in each arm's run record and captured log, enabling per-prompt
   WITH-vs-WITHOUT token comparison in the analysis output
+- **Interrupted attempts**: a stage that failed and ran again (for example after a usage-limit
+  wait) keeps both costs. `bench-analyze` lists them under `## interrupted-attempts`, with the
+  cost before the failure and the re-run cost, adds a `## totals` row for the cost without
+  the re-run, and names the stage in `## validity-caveats`
+- **Sub-agent share**: `## per-stage` shows the cache-read and output tokens of a stage's
+  sub-agents (stage total minus the parent session), so the cost of delegation is visible
+- **Re-reads denied**: each stage's diagnostics count the `hooks/read-dedupe.sh` denials in
+  its stream (`read_repeat_denied_count`); a WITHOUT arm loads no hook and reports 0
+- **Model split, saved outputs, denials**: `## per-stage` shows the stage cost per model family
+  (`model_cost_usd`, from `result.modelUsage`), Reads of a CLI-saved tool output
+  (`persisted_output_reads`), and the read-dedupe plus sibling-model-gate denials
+  (`whole_read_denied_count`, `sibling_model_denied_count`). A DV stage whose sibling should run
+  on Sonnet but shows only Opus was pinned to the caller's model
 - **`without_arm="skip"` (mechanism default)**: reproduces the deterministic WITHOUT placeholder
   byte-for-byte — WITHOUT tokens/cost `null`, `wall_clock_s: 0.0`, `stage_count: 1`,
   `pass_fail: "pass"`, `app_path: null`. Its WITH block is now measured **and**

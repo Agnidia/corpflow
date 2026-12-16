@@ -75,8 +75,91 @@ def _stage_rows(stages: list) -> list:
             "cache_creation": cache_creation,
             "tool_calls": _num(cov.get("tool_calls")),
             "nested_background": _num(cov.get("nested_background")) or 0,
+            "subagent_cache_read": _subagent(s, "cache_read"),
+            "subagent_out": _subagent(s, "out"),
+            "artifact_share_pct": _artifact_share(s, out_tok),
+            "model_cost_usd": _diag(s).get("model_cost_usd"),
+            "persisted_output_reads": _num(_diag(s).get("persisted_output_reads")),
+            "hook_denials": _denials(s),
         })
     return rows
+
+
+def _diag(s: dict) -> dict:
+    return s.get("diagnostics") if isinstance(s.get("diagnostics"), dict) else {}
+
+
+def _denials(s: dict):
+    """Read-dedupe and sibling-model-gate denials together; None when none was measured."""
+    values = [_num(_diag(s).get(k)) for k in
+              ("read_repeat_denied_count", "whole_read_denied_count", "sibling_model_denied_count")]
+    return None if all(v is None for v in values) else sum(v or 0 for v in values)
+
+
+def _models(costs) -> str:
+    if not isinstance(costs, dict) or not costs:
+        return "—"
+    return " ".join(f"{family} {usd:.2f}" for family, usd in costs.items())
+
+
+def _artifact_share(s: dict, out_tok):
+    """Artifact characters / 4 as a share of out tokens: how much output became the artifact."""
+    diag = s.get("diagnostics") if isinstance(s.get("diagnostics"), dict) else {}
+    chars = _num(diag.get("artifact_characters"))
+    return None if chars is None or not out_tok else chars / 4.0 / out_tok * 100.0
+
+
+def _subagent(s: dict, field: str):
+    """Sub-agent share of one usage field: the model-inclusive total minus the parent's.
+
+    None when either side is absent, so a pre-python-3 record shows "—", not a fake 0.
+    """
+    total, parent = _num(s.get(field)), _num(s.get(f"parent_{field}"))
+    return None if total is None or parent is None else total - parent
+
+
+def _interrupted(record: dict, stages: list) -> dict:
+    """Failed attempts per arm, and ``rerun_usd``: stage total minus those attempts.
+
+    A re-dispatch starts on a cold cache and re-reads the tree, so that second session
+    is overhead of whichever arm hit the usage limit, not of the arm's workflow.
+    """
+    accounting = ((record.get("era") or {}).get("accounting") or {})
+    rows, overhead = [], {}
+    for arm in ("with", "without"):
+        attempts = (accounting.get(arm) or {}).get("attempts") or []
+        failed = [a for a in attempts if isinstance(a, dict) and a.get("status") == "failed"]
+        for stage in sorted({a.get("stage") for a in failed}, key=str):
+            spent = sum(_num(a.get("cost_usd")) or 0 for a in failed if a.get("stage") == stage)
+            total = next((_num(s.get("cost_usd")) for s in stages
+                          if s.get("arm") == arm and s.get("stage") == stage), None)
+            rerun = (total - spent) if total is not None else None
+            if rerun is not None:
+                overhead[arm] = overhead.get(arm, 0.0) + rerun
+            rows.append({
+                "arm": arm, "stage": stage,
+                "attempts": sum(1 for a in failed if a.get("stage") == stage),
+                "failed_usd": spent, "stage_total_usd": total, "rerun_usd": rerun,
+                "failed_duration_s": sum(_num(a.get("duration_s")) or 0
+                                         for a in failed if a.get("stage") == stage),
+            })
+    return {"rows": rows, "overhead": overhead}
+
+
+def _adjusted_cost(totals: dict, overhead: dict) -> Optional[dict]:
+    """Cost totals and premium without re-run overhead; None when nothing was re-run."""
+    cost = totals.get("cost_usd")
+    if not overhead or not isinstance(cost, dict):
+        return None
+    w = cost.get("with")
+    wo = cost.get("without")
+    if w is None or wo is None:
+        return None
+    w -= overhead.get("with", 0.0)
+    wo -= overhead.get("without", 0.0)
+    delta = w - wo
+    return {"with": w, "without": wo, "delta": delta,
+            "premium_pct": (delta / wo * 100.0) if wo else None}
 
 
 _TOOL_CALL_FLOOR = 40
@@ -340,8 +423,14 @@ def observed_gap_s(record_a: dict, record_b: dict) -> Optional[int]:
 
 
 def _caveats(record: dict, with_pm: dict, without_pm: dict, reference: Optional[dict],
-             previous: Optional[dict] = None) -> list:
+             previous: Optional[dict] = None, interrupted: Optional[list] = None) -> list:
     caveats = []
+    for row in interrupted or []:
+        caveats.append(
+            f"{row['arm'].upper()} {row['stage']} was re-dispatched after "
+            f"{row['attempts']} failed attempt(s): {format_cost(row['failed_usd'])} spent "
+            f"before the failure, {format_cost(row['rerun_usd'])} on the re-run; the "
+            "re-run total inflates this arm's cost (see the adjusted row in ## totals).")
     if (record.get("era") or {}).get("provider") == "codex":
         caveats.append("The CLI oracle does not validate native UI, simulator execution, "
                        "or worktask approval gates; read the stage artifacts separately.")
@@ -400,18 +489,23 @@ def analyze(record: dict, reference: Optional[dict] = None,
     without_pm = paths.get("without") or {}
     comparison = record.get("comparison") or {}
     stages = record.get("stages") or []
+    totals = _totals(comparison)
+    interrupted = _interrupted(record, stages)
 
     return {
         "run_id": record.get("run_id") or "?",
         "mode": record.get("mode") or "?",
         "timestamp_utc": record.get("timestamp_utc") or "?",
-        "totals": _totals(comparison),
+        "totals": totals,
+        "adjusted_cost": _adjusted_cost(totals, interrupted["overhead"]),
+        "interrupted": interrupted["rows"],
         "stages": _stage_rows(stages),
         "paired_tokens": _paired_tokens(stages),
         "cache_top": _cache_top(stages),
         "quality": {"with": _arm_quality(with_pm), "without": _arm_quality(without_pm)},
         "outliers": _outliers(stages, with_pm, without_pm),
-        "caveats": _caveats(record, with_pm, without_pm, reference, previous),
+        "caveats": _caveats(record, with_pm, without_pm, reference, previous,
+                            interrupted["rows"]),
         "generated": generated_projects(record, workdirs_root),
         "era": record.get("era"),
     }
@@ -464,18 +558,39 @@ def render_markdown(analysis: dict) -> str:
         lines.append(
             f"| {label} | {cell(entry['with'])} | {cell(entry['without'])} | "
             f"{cell(entry['delta'])} | {premium} |")
+    adjusted = analysis.get("adjusted_cost")
+    if adjusted is not None:
+        premium = _pct(adjusted["premium_pct"])
+        lines.append(
+            f"| cost excl. re-run after usage limit (USD) | {format_cost(adjusted['with'])} | "
+            f"{format_cost(adjusted['without'])} | {format_cost(adjusted['delta'])} | {premium} |")
+
+    if analysis.get("interrupted"):
+        lines += ["", "## interrupted-attempts", "",
+                  "| arm | stage | failed attempts | spent before failure | re-run | "
+                  "stage total | failed duration (s) |",
+                  "|---|---|---|---|---|---|---|"]
+        for row in analysis["interrupted"]:
+            lines.append(
+                f"| {row['arm']} | {row['stage']} | {row['attempts']} | "
+                f"{format_cost(row['failed_usd'])} | {format_cost(row['rerun_usd'])} | "
+                f"{format_cost(row['stage_total_usd'])} | {_fmt(round(row['failed_duration_s']))} |")
 
     lines += ["", "## per-stage", ""]
     if analysis["stages"]:
         lines.append("| stage | arm | cost (USD) | cost share % | out tokens | out share % | "
-                     "cache-hit % | tool calls |")
-        lines.append("|---|---|---|---|---|---|---|---|")
+                     "cache-hit % | tool calls | sub-agent cache read | sub-agent out | artifact share of out % | "
+                     "models ($) | persisted reads | hook denials |")
+        lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
         for row in analysis["stages"]:
             lines.append(
                 f"| {row['stage']} | {_arm(row.get('arm'))} | {format_cost(row['cost_usd'])} | "
                 f"{_pct(row['cost_share_pct'])} | {_fmt(row['out_tokens'])} | "
                 f"{_pct(row['out_token_share_pct'])} | {_pct(row['cache_hit_pct'])} | "
-                f"{_fmt(row.get('tool_calls'))} |")
+                f"{_fmt(row.get('tool_calls'))} | {_fmt(row.get('subagent_cache_read'))} | "
+                f"{_fmt(row.get('subagent_out'))} | {_pct(row.get('artifact_share_pct'))} | "
+                f"{_models(row.get('model_cost_usd'))} | {_fmt(row.get('persisted_output_reads'))} | "
+                f"{_fmt(row.get('hook_denials'))} |")
     else:
         lines.append("_no per-stage attribution on this record._")
 

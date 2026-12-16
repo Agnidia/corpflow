@@ -74,7 +74,7 @@ def goal_from_prompt(text: str) -> str:
 
 
 def seed_run(arm_cwd: str, plugin_root: str, worktask_id: str, goal: str,
-             runner: Optional[SeedRunner] = None) -> str:
+             runner: Optional[SeedRunner] = None, task_file: Optional[str] = None) -> str:
     """Seed ``<arm_cwd>/.context/state.json`` with the production ``seed-state.sh``.
 
     Returns ``"seeded"`` or ``"exists"``. An existing ledger is left byte-unchanged and is
@@ -82,7 +82,9 @@ def seed_run(arm_cwd: str, plugin_root: str, worktask_id: str, goal: str,
     the claimed stage makes the test-execution gate's acting stage ambiguous. Raises
     ``LedgerSeedError`` on any other outcome. ``/worktask``'s ``--platform`` is not
     passed (the harness has none, so the seed's default applies); the seed takes no
-    base_ref or test_mode, which ``seed_stage`` stamps per row.
+    base_ref or test_mode, which ``seed_stage`` stamps per row. ``task_file`` is the raw
+    task text: the seed copies it to ``.context/task-<N>.md``, the bytes PL's quoted
+    contract is checked against.
     """
     context_dir = os.path.join(arm_cwd, ".context")
     for sub in _CONTEXT_SUBDIRS:
@@ -92,6 +94,8 @@ def seed_run(arm_cwd: str, plugin_root: str, worktask_id: str, goal: str,
     script = os.path.join(plugin_root, "skills", "worktask", "scripts", "seed-state.sh")
     argv = ["bash", script, "--worktask-id", worktask_id, "--goal", goal,
             "--context-dir", context_dir, "--workspace-path", os.path.realpath(arm_cwd)]
+    if task_file:
+        argv += ["--task-file", task_file]
     # CONTEXT_DIR beside --context-dir: the script's ladder must not reach the enclosing checkout.
     env = dict(os.environ, CONTEXT_DIR=context_dir)
     result = (runner or default_runner)(argv, env, arm_cwd)

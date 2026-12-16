@@ -222,7 +222,8 @@ def utilization_html(rec: dict) -> str:
                ("out", "output tokens"), ("cost_usd", "cost USD"), ("duration_s", "duration s"))
     diagnostics_columns = (("tool_output_characters", "captured tool characters"),
                            ("environment_failure_repetitions", "environment failure repetitions"),
-                           ("truncation_count", "truncations"), ("artifact_characters", "artifact characters"),
+                           ("truncation_count", "truncations"), ("read_repeat_denied_count", "re-reads denied"),
+                           ("artifact_characters", "artifact characters"),
                            ("handoff_characters", "handoff characters"),
                            ("instruction_fingerprint", "instruction fingerprint"))
     def value(item):

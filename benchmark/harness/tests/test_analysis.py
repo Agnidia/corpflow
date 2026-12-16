@@ -420,3 +420,65 @@ class EraComparability(unittest.TestCase):
 
         caveats = analysis.analyze(current, previous=previous)["caveats"]
         self.assertEqual([c for c in caveats if "cross-era vs previous run" in c], [])
+
+
+class InterruptedAttempts(unittest.TestCase):
+    def _record(self):
+        stage = {"stage": "DV", "arm": "with", "cost_usd": 5.0, "fresh_in": 10,
+                 "cache_read": 900, "cache_creation": 50, "out": 70,
+                 "parent_cache_read": 600, "parent_out": 40}
+        rec = _paired_live_record()
+        rec["stages"] = [stage, {"stage": "DV", "arm": "without", "cost_usd": 2.0}]
+        rec["comparison"]["cost_usd"] = {"with": 8.0, "without": 4.0, "delta": 4.0}
+        rec["era"] = {"accounting": {"with": {"attempts": [
+            {"stage": "DV", "attempt": 1, "status": "failed", "cost_usd": 3.5, "duration_s": 600.4},
+            {"stage": "DV", "attempt": 2, "status": "completed", "cost_usd": 1.5}]}}}
+        return rec
+
+    def test_rerun_overhead_and_adjusted_premium(self):
+        result = analysis.analyze(self._record())
+        row, = result["interrupted"]
+        self.assertEqual((row["arm"], row["stage"], row["attempts"]), ("with", "DV", 1))
+        self.assertAlmostEqual(row["rerun_usd"], 1.5)
+        adjusted = result["adjusted_cost"]
+        self.assertAlmostEqual(adjusted["with"], 6.5)
+        self.assertAlmostEqual(adjusted["premium_pct"], 62.5)
+
+    def test_caveat_section_and_subagent_columns_render(self):
+        result = analysis.analyze(self._record())
+        md = analysis.render_markdown(result)
+        self.assertIn("## interrupted-attempts", md)
+        self.assertIn("| cost excl. re-run after usage limit (USD) | 6.50 | 4.00 | 2.50 | 62.5% |", md)
+        self.assertTrue(any("WITH DV was re-dispatched" in c for c in result["caveats"]))
+        dv = next(r for r in result["stages"] if r["arm"] == "with")
+        self.assertEqual((dv["subagent_cache_read"], dv["subagent_out"]), (300, 30))
+
+    def test_artifact_share_of_output_per_stage(self):
+        rec = self._record()
+        rec["stages"][0]["diagnostics"] = {"artifact_characters": 140}
+        result = analysis.analyze(rec)
+        dv = next(r for r in result["stages"] if r["arm"] == "with")
+        self.assertAlmostEqual(dv["artifact_share_pct"], 50.0)
+        without = next(r for r in result["stages"] if r["arm"] == "without")
+        self.assertIsNone(without["artifact_share_pct"])
+        self.assertIn("artifact share of out %", analysis.render_markdown(result))
+
+    def test_model_split_persisted_reads_and_denials_render(self):
+        rec = self._record()
+        rec["stages"][0]["diagnostics"] = {"model_cost_usd": {"opus": 4.73}, "persisted_output_reads": 2,
+                                           "read_repeat_denied_count": 1, "whole_read_denied_count": 2,
+                                           "sibling_model_denied_count": 1}
+        result = analysis.analyze(rec)
+        dv = next(r for r in result["stages"] if r["arm"] == "with")
+        self.assertEqual((dv["persisted_output_reads"], dv["hook_denials"]), (2, 4))
+        without = next(r for r in result["stages"] if r["arm"] == "without")
+        self.assertIsNone(without["hook_denials"])
+        md = analysis.render_markdown(result)
+        self.assertIn("models ($) | persisted reads | hook denials |", md)
+        self.assertIn("| opus 4.73 | 2 | 4 |", md)
+
+    def test_no_failed_attempt_leaves_report_unchanged(self):
+        result = analysis.analyze(_paired_live_record())
+        self.assertIsNone(result["adjusted_cost"])
+        self.assertEqual(result["interrupted"], [])
+        self.assertNotIn("## interrupted-attempts", analysis.render_markdown(result))
