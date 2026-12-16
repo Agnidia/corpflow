@@ -17,6 +17,11 @@
 #                              and importing what it needs (required)
 # @arg  --steps <path>         step list, one per line (required):
 #                                click <x> <y>          points from the PNG's top-left
+#                                tap <label> [@<n>]     centre of the one element whose
+#                                                       accessibility label or title is <label>;
+#                                                       @<n> picks the n-th such button
+#                              every shot runs in one host session, in order: a capture's
+#                              steps start on the screen the previous capture ended on
 #                                wait <seconds>
 #                                shot <slug> [caption]  caption lands in the manifest row
 #                              blank lines and lines starting with # are ignored
@@ -69,7 +74,7 @@ usage: macos-window-capture.sh
   --task-id <TASK_ID>       DV task id, e.g. DV0 (required)
   --product <name>          library product exporting the root view (required)
   --root-file <path>        Swift file defining captureRoot() (required)
-  --steps <path>            click <x> <y> | wait <s> | shot <slug> [caption] (required)
+  --steps <path>            click <x> <y> | tap <label> | wait <s> | shot <slug> [caption] (required)
   [--package-path <dir>]    SwiftPM root (default: cwd with Package.swift, else git toplevel)
   [--size <WxH>]            window content size in points (default: 480x640)
   [--timeout <seconds>]     host run limit (default: 120)
@@ -163,6 +168,13 @@ _normalize_steps() { # <file>
       click)
         if [[ "$a" =~ $num && "$b" =~ $num && -z "$rest" ]]; then
           printf 'click %s %s\n' "$a" "$b"
+          continue
+        fi
+        ;;
+      tap)
+        rest="${a}${b:+ $b}${rest:+ $rest}"
+        if [[ -n "$rest" && ${#rest} -le 80 && "$rest" != *'|'* ]]; then
+          printf 'tap %s\n' "$rest"
           continue
         fi
         ;;
@@ -266,24 +278,24 @@ if [[ "$SELF_TEST" -eq 1 ]]; then
   TMPDIR_TEST=$(mktemp -d)
   trap 'rm -rf "$TMPDIR_TEST"' EXIT
 
-  printf '# probe\n\nclick 220 212.5\nwait 0.8\nshot main-menu S1 main menu\nshot win\n' > "$TMPDIR_TEST/ok.txt"
+  printf '# probe\n\nclick 220 212.5\ntap New Game\nwait 0.8\nshot main-menu S1 main menu\nshot win\n' > "$TMPDIR_TEST/ok.txt"
   GOT=$(_normalize_steps "$TMPDIR_TEST/ok.txt")
-  WANT=$(printf 'click 220 212.5\nwait 0.8\nshot main-menu\tS1 main menu\nshot win\t')
+  WANT=$(printf 'click 220 212.5\ntap New Game\nwait 0.8\nshot main-menu\tS1 main menu\nshot win\t')
   if [[ "$GOT" == "$WANT" ]]; then
-    _ok "step grammar normalises click/wait/shot and drops comments and blanks"
+    _ok "step grammar normalises click/tap/wait/shot and drops comments and blanks"
   else
     _fail "step normalisation wrong: ${GOT}"
   fi
 
   BAD=0
-  for f in 'click 10' 'wait soon' 'shot Main_Menu' 'shot ok a|b' 'tap 1 2'; do
+  for f in 'click 10' 'wait soon' 'shot Main_Menu' 'shot ok a|b' 'swipe 1 2' 'tap' 'tap a|b'; do
     printf '%s\n' "$f" > "$TMPDIR_TEST/bad.txt"
     _normalize_steps "$TMPDIR_TEST/bad.txt" > /dev/null 2>&1 || BAD=$((BAD + 1))
   done
-  if [[ "$BAD" -eq 5 ]]; then
-    _ok "step grammar rejects short click, non-numeric wait, bad slug, pipe caption, unknown verb"
+  if [[ "$BAD" -eq 7 ]]; then
+    _ok "step grammar rejects short click, non-numeric wait, bad slug, pipe caption, unknown verb, empty or piped tap"
   else
-    _fail "step grammar accepted $((5 - BAD)) malformed fixture(s)"
+    _fail "step grammar accepted $((7 - BAD)) malformed fixture(s)"
   fi
 
   if [[ "$(_package_identity /tmp/Work/MyApp/)" == "myapp" ]]; then

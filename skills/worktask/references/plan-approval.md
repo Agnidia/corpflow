@@ -83,13 +83,25 @@ the plan revision path re-derives nothing (§ Plan-revision invariants row 5).
 #### Plan gate approval / rejection audit rows
 
 4. **On approval**, stamp the carrier: `bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/state-patch.sh --task-meta PL0 --set '{"approved":"user"}'`, then append to `.context/logs/audit.jsonl` and proceed to Step A. Stamp before the row: a crash between them then re-prompts on resume, while row-first would resume into the stage loop with the carrier unset.
+
+   <example_of_plan_gate_approval_rejection_audit_rows>
+
    ```json
    {"ts":"<ISO>","actor":"orchestrator","action":"approval_received","subject":"PL<N>","result":"ok"}
    ```
+
+   </example_of_plan_gate_approval_rejection_audit_rows>
+
 5. **On rejection / revision**, append:
+
+   <example_of_plan_gate_approval_rejection_audit_rows_2>
+
    ```json
    {"ts":"<ISO>","actor":"orchestrator","action":"approval_rejected","subject":"PL<N>","result":"rejected"}
    ```
+
+   </example_of_plan_gate_approval_rejection_audit_rows_2>
+
    Stop without entering the stage loop and surface the user's feedback. For revisions, re-dispatch PM per § Plan-revision re-dispatch (not a new run).
 
 ##### Plan-revision re-dispatch (gate rejection only)
@@ -115,9 +127,13 @@ PM's own arm: `pl0-procedure.md § Revision of the run in flight`.
 Set PL0 back to `in_progress`, increment `metadata.revision_count` (absent → `1`), and append exactly
 one audit row before dispatching:
 
+<example_of_one_audit_row_before_dispatching>
+
 ```json
 {"ts":"<ISO>","actor":"orchestrator","action":"plan_revision_dispatched","subject":"PL<N>","result":"ok","metadata":{"revision_count":<count>}}
 ```
+
+</example_of_one_audit_row_before_dispatching>
 
 On PM's return, re-enter the plan gate at Step A.5 — the revised plan needs its own approval, and
 Step A still runs exactly once per run (the issue is published after the approved plan).

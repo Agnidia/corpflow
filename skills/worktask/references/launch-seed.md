@@ -18,7 +18,10 @@ set -- --worktask-id "<slug>" --goal "<task description; the issue title under /
 PLATFORM="<the --platform value, verbatim; empty when not given>"
 [ -n "$PLATFORM" ] && set -- "$@" --platform "$PLATFORM"
 seed_rc=0
-seed_out=$(bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/seed-state.sh "$@") || seed_rc=$?
+seed_out=$(bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/seed-state.sh "$@" --task-file - <<'CORPFLOW_TASK_EOF'
+<the user's task description, verbatim and whole; the issue body under /megatask>
+CORPFLOW_TASK_EOF
+) || seed_rc=$?
 printf '%s\nseed_rc=%s\n' "$seed_out" "$seed_rc"
 if [ "$seed_rc" -eq 3 ]; then
   seed_state=$(printf '%s\n' "$seed_out" | sed -n 's/^state=//p')
@@ -37,6 +40,9 @@ fi
 
 The seed always stamps absolute `metadata.workspace_path` and escaped, capped `facts.goal`.
 The former enables all three workspace guards; the latter supplies the issue title and Summary.
+The heredoc copies the task, byte for byte, to `.context/task-<N>.md` (`metadata.task_file`).
+Paste it unedited: PL quotes exact-output contracts from that copy, and the PL gate checks them
+against it. The quoted delimiter keeps `$` and backticks literal.
 PM may refine the goal. Contracts: [initialization-ledger](initialization-ledger.md).
 
 #### Step 3a — record the autonomy preflight

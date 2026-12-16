@@ -1,0 +1,152 @@
+{
+  "run_id": "live-20261211T230332Z-6d2dabc",
+  "timestamp_utc": "2026-12-11T23:03:33Z",
+  "mode": "live",
+  "git_sha": "6d2dabc",
+  "budget_usd": 50.0,
+  "paths": {
+    "with": {
+      "tokens": {
+        "in": null,
+        "out": null,
+        "total": null,
+        "cache_read": null,
+        "cache_creation": null
+      },
+      "cost_usd": null,
+      "wall_clock_s": 0.0,
+      "loc_produced": 0,
+      "test_count": 0,
+      "coverage_pct": null,
+      "estimate_complexity_score": 0,
+      "stage_count": 0,
+      "pass_fail": "fail",
+      "app_path": null
+    },
+    "without": {
+      "tokens": {
+        "in": 10,
+        "out": 16808,
+        "total": 16818,
+        "cache_read": 111905,
+        "cache_creation": 29680
+      },
+      "cost_usd": 0.596021,
+      "wall_clock_s": 151.3725,
+      "loc_produced": 0,
+      "test_count": 0,
+      "coverage_pct": null,
+      "estimate_complexity_score": 0,
+      "stage_count": 1,
+      "pass_fail": "fail",
+      "app_path": null
+    }
+  },
+  "comparison": {
+    "loc_produced": {
+      "with": 0,
+      "without": 0,
+      "delta": 0
+    },
+    "test_count": {
+      "with": 0,
+      "without": 0,
+      "delta": 0
+    },
+    "coverage_pct": {
+      "with": null,
+      "without": null,
+      "delta": null
+    },
+    "wall_clock_s": {
+      "with": 0.0,
+      "without": 151.3725,
+      "delta": -151.3725
+    },
+    "estimate_complexity_score": {
+      "with": 0,
+      "without": 0,
+      "delta": 0
+    },
+    "stage_count": {
+      "with": 0,
+      "without": 1,
+      "delta": -1
+    },
+    "tokens_total": {
+      "with": null,
+      "without": 16818,
+      "delta": null
+    },
+    "cost_usd": {
+      "with": null,
+      "without": 0.596021,
+      "delta": null
+    }
+  },
+  "live_partial": true,
+  "stages": [
+    {
+      "stage": "PL",
+      "fresh_in": 10,
+      "cache_creation": 29680,
+      "cache_read": 111905,
+      "out": 16808,
+      "cost_usd": 0.596021,
+      "coverage": {
+        "agents": [],
+        "skills": [],
+        "commands": [],
+        "tool_calls": 4
+      },
+      "arm": "without",
+      "parent_fresh_in": 10,
+      "parent_cache_creation": 29680,
+      "parent_cache_read": 111905,
+      "parent_out": 16808,
+      "duration_s": 151.37253166700248,
+      "diagnostics": {
+        "tool_output_characters": 934,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "artifact_characters": null,
+        "handoff_characters": null,
+        "handoff_sizes": null,
+        "instruction_fingerprint": null,
+        "ledger_summary": null,
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    }
+  ],
+  "era": {
+    "harness": "python-3",
+    "provider": "claude",
+    "source_digest": "855acac6a5d4577f57ca4043ba58692242c69f5021193ca6b22394f4d1a0f55b",
+    "pricing": {
+      "basis": "CLI-reported USD",
+      "source": "result.total_cost_usd"
+    },
+    "prompt_contract": "scripted-cli-v5",
+    "model_pins": {
+      "PL": "claude-opus-5-5",
+      "AR": "claude-opus-5-5",
+      "TL": "claude-sonnet-5-5",
+      "DV": "claude-opus-5-5",
+      "DR": "claude-opus-5-5",
+      "SR": "claude-opus-5-5",
+      "QA": "claude-sonnet-5-5",
+      "DC": "claude-haiku-5-5",
+      "FN": "claude-sonnet-5-5",
+      "ST": "claude-sonnet-5-5"
+    },
+    "cli_version": "2.1.345 (Claude Code)",
+    "plugin_version": "4.2.0",
+    "plugins_without": [],
+    "config_leaks": {
+      "without": []
+    }
+  }
+}

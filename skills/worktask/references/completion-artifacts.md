@@ -10,6 +10,8 @@ Related: [Step 6.5](completion-merge.md#step-65) · [Step 7](retry-routing.md#st
 <!-- canonical-body:start -->
 ##### Step 6.5a4 — message ack check
 
+<example_of_message_ack_check>
+
 ```typescript
       // …continued: after the 6.5a3 block. Reached by a completed return, or a blocked one 6.5a3
       // did not park; 6.5a2, 6.5a3 and 7a sends are checked at the return they provoke. A fix
@@ -24,7 +26,11 @@ Related: [Step 6.5](completion-merge.md#step-65) · [Step 7](retry-routing.md#st
       }
 ```
 
+</example_of_message_ack_check>
+
 ##### Step 6.5a4 — detect and park (permission denial)
+
+<example_of_detect_and_park>
 
 ```typescript
       // …continued: after the 6.5a4 ack check; PARK = scripts/permission-park.sh.
@@ -41,6 +47,8 @@ Related: [Step 6.5](completion-merge.md#step-65) · [Step 7](retry-routing.md#st
         continue;   // siblings keep moving; § Step 7a asks
       }
 ```
+
+</example_of_detect_and_park>
 
 ###### Step 6.5a4 — which returns reach classify
 
@@ -66,6 +74,8 @@ recover a tool it exits 1, and the return stays an ordinary blocked return for �
 
 ##### Step 6.5 — verdict → status
 
+<example_of_verdict_status>
+
 ```typescript
 // Mirror of state-patch.sh verdict_status, which stays the SSOT — status-enum-parity.bats diffs
 // the two. A verdict absent here is refused by the writer (exit 3); never default one.
@@ -78,7 +88,11 @@ const rowMatchesHandoff = (row, h) =>
   Boolean(h?.verdict) && row?.verdict === h.verdict && row?.status === VERDICT_STATUS[h.verdict];
 ```
 
+</example_of_verdict_status>
+
 ##### Step 6.5 — Layer 2 (synchronous patch)
+
+<example_of_layer_2>
 
 ```typescript
       if (!rowMatchesHandoff(post.tasks?.[task.id], incHandoff)) {
@@ -91,7 +105,11 @@ const rowMatchesHandoff = (row, h) =>
         runStateMergeHook(artifactPath, code, /* via */ "step6_5");
 ```
 
+</example_of_layer_2>
+
 ##### Step 6.5 — Layer 3 (F3)
+
+<example_of_layer_3>
 
 ```typescript
         const post2 = JSON.parse(fs.readFileSync(".context/state.json", "utf8"));
@@ -111,9 +129,13 @@ const rowMatchesHandoff = (row, h) =>
 
 ```
 
+</example_of_layer_3>
+
 ##### Step 6.5b — dispatch entry completed
 
 Re-read the ledger before replacing the dispatch array. Backfill the runtime model and attribute cost to that resolved model.
+
+<example_of_mark_dispatch_entry_completed>
 
 ```typescript
 const stateForDispatch = JSON.parse(fs.readFileSync(".context/state.json", "utf8"));
@@ -124,10 +146,14 @@ atomicMergeStateJson({
 });
 ```
 
+</example_of_mark_dispatch_entry_completed>
+
 ###### Step 6.5b-cap — cache the observed effort ceiling
 
 Cache only a lower hook-reported tier, per model; unknown/missing rows never supply a ceiling.
 This also covers session-wide operator effort pins. Later routes pass the cached ceiling through `--cap`.
+
+<example_of_cache_observed_effort_ceiling>
 
 ```typescript
 const observedEffort = effortResolvedFromHookRows(task.id);  // null when no hook row
@@ -140,3 +166,5 @@ if (observedEffort && route.effort_transport !== "none"
 }
     }
 ```
+
+</example_of_cache_observed_effort_ceiling>

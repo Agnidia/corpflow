@@ -26,6 +26,8 @@ Optimize existing command definitions using prompt-engineering best practices.
 
 ## Examples
 
+<examples>
+
 ```
 /optimize-command <command-file> [--focus <area>] [--dry-run] [--report]
 /optimize-command --all [--focus <area>] [--dry-run] [--report]
@@ -36,7 +38,11 @@ Optimize existing command definitions using prompt-engineering best practices.
 /optimize-command commands/test-plan.md --focus examples --report
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 Report skeleton — sections in this order:
 
@@ -70,6 +76,8 @@ Must Apply / Should Apply / Consider — numbered, most impactful first.
 - Quote the command's current text verbatim before the recommended replacement.
 - Frontmatter findings come first and are blocking (Must Apply).
 - `--dry-run` omits `## Changes Applied` and the Summary "After" column.
+
+</output_format>
 
 ## Focus Areas
 

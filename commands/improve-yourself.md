@@ -38,6 +38,8 @@ Manual entry point for the `self-improvement` skill — run the retrospective **
 
 ## Examples
 
+<examples>
+
 ```bash
 /improve-yourself [--since <ref>] [--target agents|skills|commands|all] [--dry-run] [--no-scope-filter] [--apply]
 /improve-yourself                                  # manual retrospective after a burst of edits
@@ -46,7 +48,11 @@ Manual entry point for the `self-improvement` skill — run the retrospective **
 /improve-yourself --no-scope-filter --dry-run      # include agents that didn't run this session
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 ```markdown
 # /improve-yourself — Results
@@ -66,6 +72,8 @@ Manual entry point for the `self-improvement` skill — run the retrospective **
 - Check the boxes next to proposals you want applied
 - Re-run with `--apply` (or reply "apply" if the current call used --apply)
 ```
+
+</output_format>
 
 ## Behavior
 
@@ -115,8 +123,12 @@ Both agents make one commit per proposal, with a `version:` bump only on a targe
 
 ## Constraints (DO NOT)
 
+<constraints>
+
 - DO NOT run this command while a worktask is active (ST not yet complete) — wait for that worktask's own ST-triggered retrospective.
 - DO NOT expect `learnings.md` to accumulate runs: it is single-slot per workspace and a re-run overwrites it.
+
+</constraints>
 
 ## Error Handling
 

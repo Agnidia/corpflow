@@ -4,7 +4,7 @@ Repository-tracked memory (lean rolling format). Narratives live in git history,
 
 ## Version Tracking
 
-- Plugin version: **4.1.5** (2026-11-10; CC 2.1.322 update, refused-report row, backgrounded-test gate fix.)
+- Plugin version: **4.2.0** (2026-12-10; XML tags for samples and sections, untrusted-input tag; folds held 4.1.5.)
 - Claude Code min required: **2.1.341** (lost-message notice, held-copy expiry, ListAgents paging; `engines` enforces it)
 - Claude Code latest integrated band: **2.1.323→2.1.341**
 
@@ -43,6 +43,7 @@ Canonical band files live in the authoritative memory directory (`~/.claude/proj
 
 ## Release History (last 12, newest first)
 
+- 2026-12-10: v4.2.0 — samples, handoff blocks and 5 section types wrapped in XML tags (`skills/shared/example-tags.md`, `example-tags-lint.sh`); `<untrusted_input>` at 3 prompt sites; folds held 4.1.5. MINOR: repo-wide convention, 3 tools, fatal lint.
 - 2026-12-10: v4.1.5 — Claude Code 2.1.341 update (22 files, lost/expired/paged reattach rows, engines + optionalDependencies; min CC 2.1.341; version held).
 - 2026-11-10: v4.1.5 — Claude Code 2.1.322 update (27 files, refused-report row, backgrounded-test gate fix; min CC 2.1.322).
 - 2026-11-02: v4.1.4 — Claude Code 2.1.316 update (startup_failed, effort_cap, unique-name resume; min CC 2.1.316; version held).
@@ -54,4 +55,3 @@ Canonical band files live in the authoritative memory directory (`~/.claude/proj
 - 2026-10-06: v4.1.1 (develop) — Claude Code 2.1.292 update (75 files, min CC → 2.1.292, `agent-param` effort, headless opt-in, Task→Agent gate fix).
 - 2026-10-06: v4.1.1 (develop) — Claude Code 2.1.291 update (22 files, min CC → 2.1.291, held reattach mode, 2 h background timeout).
 - 2026-10-05: v4.1.1 — user-scope CORPFLOW.md fallback (`corpflow_md_locate`); CHANGELOG backfill for consultant-return.v1, screenshot manifests, `## Models`.
-- 2026-09-29: v4.1.0 (develop) — Claude Code 2.1.284 update (33 files, min CC → 2.1.284, Opus/Sonnet 5.5-only guidance, preflight mid-pattern :* parity).

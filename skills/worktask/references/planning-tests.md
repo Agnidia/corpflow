@@ -35,6 +35,8 @@ Define the test strategy in the plan file: scope (unit/integration/E2E), framewo
 
 Every plan file (`planning-N.md`) declares four frontmatter `metadata` fields. They drive DV (step D2), QA (step Q1), the Visual Comparison subsection, and the screenshot capture gate.
 
+<example_of_required_metadata>
+
 ```yaml
 metadata:
   test_mode: scoped              # build-only | scoped | full
@@ -42,6 +44,8 @@ metadata:
   ui_visual_check: false         # gate for QA's visual/design comparison
   requires_screenshots: false    # REQUIRED — drives DV screenshot capture + gate
 ```
+
+</example_of_required_metadata>
 
 Plans declare `test_mode` + `ui_visual_check`; the marker grammar DV parses is canonical in `skills/shared/test-selection-syntax.md`.
 

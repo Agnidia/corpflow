@@ -14,6 +14,8 @@ into the Bash command. `--effort` is the route's tier, so a resolver bump reache
 
 ### Headless launch — open the arm
 
+<example_of_headless_launch>
+
 ```typescript
     if (route.route === "headless") {
       const attempt = 1;
@@ -22,6 +24,8 @@ into the Bash command. `--effort` is the route's tier, so a resolver bump reache
       parentMode = orchestratorSessionMode ?? "manual";
 ```
 
+</example_of_headless_launch>
+
 
 ### Headless launch arguments
 
@@ -29,6 +33,8 @@ Run detached and wait through Monitor: a foreground call would impose the Bash t
 10-minute cap. Always set `--out` to the canonical attempt log. Pass `timeout: 7200000` too:
 when the orchestrator itself runs unattended (`-p`, SDK, CI), a background command stops at
 30 min by default, which would cut a long stage off mid-run.
+
+<example_of_headless_launch_arguments>
 
 ```typescript
       const hdArgs = ["--task", task.id, "--agent", subagentType, "--model", effectiveModel,
@@ -40,11 +46,15 @@ when the orchestrator itself runs unattended (`-p`, SDK, CI), a background comma
       const hdResult = JSON.parse(hd.stdout || "{}");
 ```
 
+</example_of_headless_launch_arguments>
+
 ### Refused launch and safe fallback
 
 Exit 2 refuses bad inputs; exit 3 reports side effects; neither permits fallback. On `warn` no
 headless work ran: dispatch in-process at the route's tier, audit the new surface, and omit
 `.headless` so no stop hooks replay.
+
+<example_of_headless_so_no_stop_hooks_replay>
 
 ```typescript
       if (hd.status === 3) { escalate(task.id, "side_effects_present"); continue; }
@@ -59,7 +69,11 @@ headless work ran: dispatch in-process at the route's tier, audit the new surfac
             reason: "headless_warn_fallback", fallback_reason: hdResult.fallback_reason } });
 ```
 
+</example_of_headless_so_no_stop_hooks_replay>
+
 ### Launch acknowledgement
+
+<example_of_launch_acknowledgement>
 
 ```typescript
       } else {
@@ -67,6 +81,8 @@ headless work ran: dispatch in-process at the route's tier, audit the new surfac
       }
     }
 ```
+
+</example_of_launch_acknowledgement>
 
 ## Step 6 — after a headless child exits: replay, resume, escalate
 
@@ -80,6 +96,8 @@ A blocked reply resumes the same child with the reasons and additional context. 
 1, 2 and 3 allow at most two resumes; a blocked third attempt escalates. A refused or `warn`
 resume also escalates: side effects already exist, so no in-process fallback is allowed.
 
+<example_of_replay_resume_after_headless_exit>
+
 ```typescript
     if (launchAck?.headless) {
       let attempt = 1;
@@ -88,7 +106,11 @@ resume also escalates: side effects already exist, so no in-process fallback is 
       do {
 ```
 
+</example_of_replay_resume_after_headless_exit>
+
 ### Register and replay stop hooks
+
+<example_of_register_and_replay_stop_hooks>
 
 ```typescript
         const replay = spawnSync("bash", ["skills/worktask/scripts/headless-poststop.sh",
@@ -107,11 +129,15 @@ resume also escalates: side effects already exist, so no in-process fallback is 
         }
 ```
 
+</example_of_register_and_replay_stop_hooks>
+
 ### Prepare the resume prompt
 
 Re-entering headless-dispatch applies the permission cap and side-effect snapshot again.
 The script needs both `--session-id` for reporting and `--resume` for the same child; it omits
 `--session-id` from the CLI argv when resuming, avoiding a refused pair or a fork.
+
+<example_of_prepare_the_resume_prompt>
 
 ```typescript
         if (poststop.blocked && !poststop.escalate) {
@@ -121,7 +147,11 @@ The script needs both `--session-id` for reporting and `--resume` for the same c
             `${poststop.reasons.join("\n")}\n\n${poststop.additional_context ?? ""}`);
 ```
 
+</example_of_prepare_the_resume_prompt>
+
 ### Dispatch the same child again
+
+<example_of_dispatch_the_same_child_again>
 
 ```typescript
           const resumeArgs = ["--task", task.id, "--agent", subagentType,
@@ -134,7 +164,11 @@ The script needs both `--session-id` for reporting and `--resume` for the same c
           const resumeResult = JSON.parse(resumeHd.stdout || "{}");
 ```
 
+</example_of_dispatch_the_same_child_again>
+
 ### Refuse unsafe resume fallback
+
+<example_of_refuse_unsafe_resume_fallback>
 
 ```typescript
           if (resumeHd.status === 3) {
@@ -150,10 +184,14 @@ The script needs both `--session-id` for reporting and `--resume` for the same c
         }
 ```
 
+</example_of_refuse_unsafe_resume_fallback>
+
 ### Enforce the replay cap
 
 `break` leaves the retry loop; `continue` below advances the outer stage loop only after the
 escalation. Never re-enter a still-blocked do/while after a refused resume.
+
+<example_of_enforce_the_replay_cap>
 
 ```typescript
       } while (poststop.blocked && !poststop.escalate);
@@ -161,6 +199,8 @@ escalation. Never re-enter a still-blocked do/while after a refused resume.
       if (poststop.blocked && poststop.escalate) { escalate(task.id, "headless_poststop_block"); continue; }
     }
 ```
+
+</example_of_enforce_the_replay_cap>
 
 ### Optional control preservation
 

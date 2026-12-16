@@ -21,6 +21,8 @@ To run a bundled script, set `PLUGIN_ROOT` to that root and call the script by i
 
 ## Constraints (DO NOT)
 
+<constraints>
+
 - A new ledger row comes from one of six writers: the initial seed (§ Initialize Worktask), PL0's seed, the AR re-score, TL's DV split, your re-seed of a stage PL0 missed (§ Ledger & Stage Troubleshooting), or the orchestrator's accepted mid-run escalation. Any other row goes back to PL as a scope change.
 - Report every failure you find with its `.context/` errors or logs path, repaired ones included.
 - DO NOT write task state into `state.json` by hand: `state-patch.sh` keeps the file atomic and its handoff edges consistent. The one exception: `skills/worktask/references/contracts/ledger-edges.md#layer-1-fallback`, when the tool cannot run.
@@ -40,6 +42,8 @@ All four fire conditions and the structural caps (one per task, one accepted per
 in `skills/estimation-methodology/SKILL.md § Mid-run re-sizing`. Where a channel already exists,
 use it: `requests_test_evidence` for runtime evidence, DR for a second opinion. Nothing downgrades
 mid-run — no stage is removed and no score is revised downward to shed one.
+
+</constraints>
 
 ## Stage Code: WE (Support Agent)
 

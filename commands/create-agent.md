@@ -28,6 +28,8 @@ model and effort.
 
 ## Examples
 
+<examples>
+
 ```
 /create-agent <name> --purpose "<description>" [--model haiku|sonnet|opus] [--template minimal|standard|comprehensive] [--tools <preset|list>] [--stage <code>] [--output <path>]
 
@@ -38,7 +40,11 @@ model and effort.
 /create-agent "release-notary" --purpose "Notarization and stapling for macOS builds" --output agents/platform/release-notary.md
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 ~~~markdown
 # Agent Created: <name>
@@ -50,6 +56,8 @@ model and effort.
 ## Model Selection Rationale — **Selected** + one-line reason; **Alternatives Considered**, one line per rejected tier
 ## Next Steps — review the file, tighten the constraints for the stack, add domain examples, then `/optimize-agent agents/<name>.md --dry-run`
 ~~~
+
+</output_format>
 
 ## Templates
 

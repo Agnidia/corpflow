@@ -24,6 +24,8 @@ Audit documentation for gaps, outdated content, and quality issues.
 
 ## Examples
 
+<examples>
+
 ```
 /docs-audit [--path <dir>] [--type code|readme|api|architecture] [--scope full|section] [--fix] [--report]
 /docs-audit
@@ -32,7 +34,11 @@ Audit documentation for gaps, outdated content, and quality issues.
 /docs-audit --path packages/shared --scope section --fix
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 One markdown report, sections in the order below. Issue tables sort by severity, then path.
 Report only what the audit found — omit a section with no findings rather than emitting an empty table.
@@ -57,6 +63,8 @@ Report only what the audit found — omit a section with no findings rather than
 | `## Next Review` | Schedule, next date, owner (Technical Writer) |
 
 Quality-metric targets: doc coverage 80%, example coverage 60%, link health 100%, freshness 90%. Status is ✅ at or above target, ⚠️ below.
+
+</output_format>
 
 ## Audit Criteria
 

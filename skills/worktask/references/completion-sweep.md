@@ -14,6 +14,8 @@ Related: [Error Handling](workspace-scheduling.md#error-handling) · [Escalation
 <!-- canonical-body:start -->
 #### Step 6.5c — sweep checks, before anything reads the sweep
 
+<example_of_sweep_checks_before_reading_sweep>
+
 ```typescript
     // 6.5c. After 6.5b and BEFORE 6.6: run the handoff harness on this stage's artifact with
     //       --state (workflow.md § Step B.1). It hard-fails a class-bearing stub with
@@ -25,7 +27,11 @@ Related: [Error Handling](workspace-scheduling.md#error-handling) · [Escalation
     //       the same call as § Step B (the AR-reference arm rides on it); run it once.
 ```
 
+</example_of_sweep_checks_before_reading_sweep>
+
 ##### Step 6.5d — land the producer's artifacts
+
+<example_of_land_producer_artifacts>
 
 ```typescript
     // 6.5d. After 6.5c and BEFORE the next ready-filter pass: copy this DV row's staged
@@ -41,7 +47,11 @@ Related: [Error Handling](workspace-scheduling.md#error-handling) · [Escalation
     }
 ```
 
+</example_of_land_producer_artifacts>
+
 ##### Step 6.5d — resume a stage parked on this producer's artifact
+
+<example_of_resume_stage_parked_on_producer>
 
 ```typescript
     // …continued, whatever the landing exited. ROUTER as in § Step 6.5a3.
@@ -57,6 +67,8 @@ Related: [Error Handling](workspace-scheduling.md#error-handling) · [Escalation
       }
     }
 ```
+
+</example_of_resume_stage_parked_on_producer>
 
 Exit 0 delivers the resume, exit 1 leaves the stage parked for § Step 7a, and any other exit goes to
 § Error Handling.
@@ -88,6 +100,8 @@ At re-opened target's own completion boundary (after landing pass, before next r
 
 ###### Step 6.5d — settle invocation
 
+<example_of_settle_landing_invocation>
+
 ```typescript
     const done = JSON.parse(fs.readFileSync(".context/state.json", "utf8")).tasks[task.id];
     if (done?.status === "completed" && (done.metadata?.fix_round ?? 0) > 0) {
@@ -97,9 +111,13 @@ At re-opened target's own completion boundary (after landing pass, before next r
     }
 ```
 
+</example_of_settle_landing_invocation>
+
 Script decides each `stale` dependent: back to `pending` when corrected change set intersects cited refs; back to `completed` when it doesn't; `pending` when either set unreadable/empty. Prints `{"settled":[{"task","to","reason"}]}`. Orchestrator runs it; both sets, normalisation, fail-safe direction: `skills/worktask/references/contracts/ledger-tasks.md § tasks — re-open and settle — guards and invocation`. Re-opened target never completing leaves dependents `stale`, keeping loop open.
 
 ###### Step 6.5d — resume the stage that raised the correction
+
+<example_of_resume_stage_that_raised_correction>
 
 ```typescript
     if (done?.status === "completed" && (done.metadata?.fix_round ?? 0) > 0) {
@@ -113,6 +131,8 @@ Script decides each `stale` dependent: back to `pending` when corrected change s
       }
     }
 ```
+
+</example_of_resume_stage_that_raised_correction>
 
 ###### Step 6.5d — notes
 

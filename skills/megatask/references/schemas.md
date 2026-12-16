@@ -11,6 +11,8 @@
 
 #### Top-level fields
 
+<example_of_top_level_fields>
+
 ```json
 {
   "version": "3.1",
@@ -28,7 +30,11 @@
   ],
 ```
 
+</example_of_top_level_fields>
+
 #### `issues[]` entry
+
+<example_of_issues_entry>
 
 ```json
   // …continued: issues[] array of the same orchestrator.json
@@ -52,11 +58,15 @@
   ],
 ```
 
+</example_of_issues_entry>
+
 Same keys in every state; a `blocked` entry differs only in values — `"status": "blocked"`,
 `"track": null`, `"level": 2`, `"blocked_by": [42, 57]`, `"blocks": []`, `"current_stage": null`,
 `"branch": null`, and no `pr` key until FN creates one.
 
 #### `tracks` & `progress`
+
+<example_of_tracks_progress>
 
 ```json
   // …continued: closing keys of the same orchestrator.json
@@ -74,6 +84,8 @@ Same keys in every state; a `blocked` entry differs only in values — `"status"
   }
 }
 ```
+
+</example_of_tracks_progress>
 
 #### DAG field contract — per-issue fields
 
@@ -97,6 +109,8 @@ Same keys in every state; a `blocked` entry differs only in values — `"status"
 
 ### Workspace (version 2.0)
 
+<example_of_workspace_file_v2>
+
 ```json
 {
   "version": "2.0",
@@ -114,6 +128,8 @@ Same keys in every state; a `blocked` entry differs only in values — `"status"
   "task_ids": { "PL": "PL0", "AR": "AR0", "DV": "DV0", "DR": "DR0", "QA": "QA0" }
 }
 ```
+
+</example_of_workspace_file_v2>
 
 `git.worktree_path` is the absolute physical path `init-worktree.sh` created, the value /megatask
 stamps as the per-issue PL0 `workspace_path`. Nothing compares it in relative form: the monitor

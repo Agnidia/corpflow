@@ -18,6 +18,8 @@ JSON-Schema-style spec:
 
 #### Ledger root
 
+<example_of_ledger_root>
+
 ```yaml
 $schema: https://json-schema.org/draft/2020-12/schema
 title: WorktaskStateLedger
@@ -31,6 +33,8 @@ properties:
   run_index: { type: integer, minimum: 0, default: 0 }
 ```
 
+</example_of_ledger_root>
+
 #### plan_file shape boundary
 
 Canonical statement; other writer and reader sites point here. `state.json.plan_file` holds a
@@ -39,6 +43,8 @@ workspace-relative path (`.context/planning-N.md`); `task.metadata.plan_file` ho
 basename resolved against the directory holding `state.json`.
 
 #### metadata
+
+<example_of_ledger_metadata_schema>
 
 ```yaml
 # …continued: WorktaskStateLedger.properties
@@ -54,6 +60,8 @@ basename resolved against the directory holding `state.json`.
       ci: { type: string, enum: [enabled, disabled], description: "Absent means enabled — state-ledger.md § CI field" }
     additionalProperties: true
 ```
+
+</example_of_ledger_metadata_schema>
 
 #### metadata.workspace_path
 

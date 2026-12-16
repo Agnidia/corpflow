@@ -5,6 +5,8 @@ Read when executing or checking typed pl ar tl. Read linked modules only when th
 <!-- canonical-body:start -->
 ### PLHandoff
 
+<example_of_pl_handoff_schema>
+
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -22,7 +24,11 @@ Read when executing or checking typed pl ar tl. Read linked modules only when th
 }
 ```
 
+</example_of_pl_handoff_schema>
+
 ### ARHandoff
+
+<example_of_ar_handoff_schema>
 
 ```json
 {
@@ -40,7 +46,11 @@ Read when executing or checking typed pl ar tl. Read linked modules only when th
 }
 ```
 
+</example_of_ar_handoff_schema>
+
 ### TLHandoff
+
+<example_of_tl_handoff_schema>
 
 ```json
 {
@@ -57,3 +67,5 @@ Read when executing or checking typed pl ar tl. Read linked modules only when th
   }
 }
 ```
+
+</example_of_tl_handoff_schema>

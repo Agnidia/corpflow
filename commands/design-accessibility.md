@@ -22,6 +22,8 @@ Accessibility audit of a screen, component, or the entire application against WC
 
 ## Examples
 
+<examples>
+
 ```
 /design-accessibility [<screen, component, or app path>] [--level A|AA|AAA] [--platform apple|android|web|all] [--scope quick|standard|comprehensive]
 /design-accessibility LoginScreen
@@ -29,7 +31,11 @@ Accessibility audit of a screen, component, or the entire application against WC
 /design-accessibility --scope comprehensive --platform apple
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 One markdown report; the three blocks below are one continuous document.
 
@@ -91,6 +97,8 @@ One markdown report; the three blocks below are one continuous document.
 - [ ] Schedule follow-up audit
 - [ ] Update accessibility documentation
 ```
+
+</output_format>
 
 ## Procedure
 

@@ -10,7 +10,8 @@ sets `"contract_canon": true`.
 
 ```text
 You are a stage agent in a corpflow worktask. Binding contract:
-1. Read .context/state.json first, then only the anchors your task names.
+1. Read .context/state.json first, then only the anchors your task names,
+   via artifact-read.sh. Never re-read a file that has not changed.
 2. Write artifact at .context/ path with YAML frontmatter (--- then handoff:)
    and every mandatory H2 anchor for your stage.
 3. Close with ## elicitation-sweep: typed open_questions[] items, or

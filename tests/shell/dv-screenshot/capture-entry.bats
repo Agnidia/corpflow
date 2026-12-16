@@ -278,6 +278,22 @@ HOST
   assert_success
 }
 
+@test "cap: a re-capture at the cap replaces the slug's rows instead of being refused" {
+  stub_png_writer playwright
+  cap --capture a:https://x.test/a --capture b:https://x.test/b --capture c:https://x.test/c \
+    --capture d:https://x.test/d --capture e:https://x.test/e
+  assert_success
+  cap --capture a:https://x.test/a2 --capture b:https://x.test/b2
+  assert_success
+  refute_output --partial screenshot_count_exceeded
+  [ "$(grep -c '| a |' "$MF")" = 1 ]
+  [ "$(grep -c '| b |' "$MF")" = 1 ]
+  [ "$(grep -cE '^\| [0-9]{2} \|' "$MF")" = 5 ]
+  facts | jq -e 'length == 2'
+  gate_check
+  assert_success
+}
+
 @test "a rerun that lands an image supersedes the slug's tool_missing row" {
   ledger all
   cap --capture diff
@@ -287,7 +303,7 @@ HOST
   stub_png_writer silicon
   cap --capture diff --base-ref HEAD
   assert_success
-  assert_line --index 0 --regexp '^02 diff cli_fallback [0-9]+$'
+  assert_line --index 0 --regexp '^01 diff cli_fallback [0-9]+$'
   ! grep -q 'tool_missing:' "$MF"
   gate_check
   assert_success

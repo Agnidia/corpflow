@@ -117,8 +117,9 @@ hooks attribute spend per tier without parsing model metadata
 (`skills/agent-coordination/references/hook-monitoring.md § Hook Effort Visibility`). Subagents
 and compaction inherit the session's extended-thinking config. A subagent on a model other than
 the main conversation's takes that model's saved effort level or its default, not the session's.
-Pass per-stage `metadata.model` + `effort` anyway, because explicit beats inherited for
-stage determinism and cost attribution. An
+Ledger dispatches pass per-stage `metadata.model` + `effort` anyway, because explicit beats
+inherited for stage determinism and cost attribution. A nested call inside a stage passes no
+`model` (`skills/agent-coordination/SKILL.md § Effort on nested delegation`). An
 automatic model switch (after a flagged message, or a retry on a fallback model) keeps the current
 effort level instead of taking the new model's default or saved level. A subagent that inherited a
 parent subagent's model keeps it when a background job or message wakes it. Under "Switch models
@@ -263,7 +264,7 @@ Agent({ subagent_type: "corpflow:qa-engineer", model: "sonnet", prompt: "..." })
 - A subagent's model fallback carries down: agents with no model that it starts run on the
   fallback too. `model_resolved` stays the source of truth for cost.
 - With no explicit `model`, Claude is less likely to pick a costlier model than the session's.
-  Ledger dispatches always pass `model`, so this reaches only unpinned nested spawns.
+  Ledger dispatches always pass `model`; nested calls never do, so this reaches every nested spawn.
 
 ## Default Subagent Model (`CLAUDE_CODE_SUBAGENT_MODEL`)
 

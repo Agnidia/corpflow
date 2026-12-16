@@ -14,6 +14,8 @@ Read these sections only when this procedure cites them.
 <!-- canonical-body:start -->
 ### Schema — blocked_on
 
+<example_of_schema_blocked_on_registry_entry>
+
 ```yaml
 # …continued: handoff.properties — the megatask Shared Seams registry entry, verbatim
       blocked_on:
@@ -21,6 +23,8 @@ Read these sections only when this procedure cites them.
         detail: {…kind-specific…}   # e.g. permission: {tool, command, classifier_reason, allow_rule}; peer_session: {to, question, deadline}
         resume_with: decision_ref | artifact_path | reply_ref
 ```
+
+</example_of_schema_blocked_on_registry_entry>
 
 OPTIONAL, legal only alongside `verdict: "blocked"`, which every stage may return with it under the
 cross-stage blocked exception (§ Per-stage required-field matrix): the typed reason a stage cannot
@@ -47,6 +51,8 @@ The router rejects missing keys or wrong pairings. All arms share one table
 
 #### Schema — blocked_on, the permission arm
 
+<example_of_schema_blocked_on_the_permission_arm>
+
 ```yaml
 # …continued: handoff.properties.blocked_on, when kind is permission
         detail:
@@ -59,6 +65,8 @@ The router rejects missing keys or wrong pairings. All arms share one table
             allow_rule: { type: string, maxLength: 600 }
         resume_with: { const: decision_ref }
 ```
+
+</example_of_schema_blocked_on_the_permission_arm>
 
 A stage fills it on auto-mode denial (`skills/worktask/references/stage-contracts.md § A permission
 denial is returned, not worked around`). `allow_rule` is informational: the rule a user could add
@@ -95,6 +103,8 @@ need (`skills/agent-coordination/SKILL.md § Writers — redacted permission row
 
 #### Schema — blocked_on, the user_decision arm
 
+<example_of_schema_blocked_on_the_user_decision_arm>
+
 ```yaml
 # …continued: handoff.properties.blocked_on, when kind is user_decision
         detail:
@@ -107,6 +117,8 @@ need (`skills/agent-coordination/SKILL.md § Writers — redacted permission row
             item: { type: string, pattern: '^sw-[A-Z]{2}[0-9]+-[0-9]+$' }   # sweep item it settles
         resume_with: { const: decision_ref }
 ```
+
+</example_of_schema_blocked_on_the_user_decision_arm>
 
 A choice only the user can make, with the options the stage weighed. It is not a closing-sweep
 item: a sweep item lets the stage finish, and this need stops it. The options are unique and
@@ -126,6 +138,8 @@ it as `resume_block.decision_ref`. The answer text stays in the ledger: no audit
 
 #### Schema — blocked_on, the user_action arm
 
+<example_of_schema_blocked_on_the_user_action_arm>
+
 ```yaml
 # …continued: handoff.properties.blocked_on, when kind is user_action
         detail:
@@ -138,11 +152,15 @@ it as `resume_block.decision_ref`. The answer text stays in the ledger: no audit
         resume_with: { const: decision_ref }
 ```
 
+</example_of_schema_blocked_on_the_user_action_arm>
+
 Something only the user can do on the host: boot a device, place a file, sign in. The user runs
 `command` as a `!` line; the orchestrator never runs it. A command cut at 512 characters is context
 only, as on the permission arm. The resumed stage checks `verify` before it continues.
 
 #### Schema — blocked_on, the peer_session arm
+
+<example_of_schema_blocked_on_the_peer_session_arm>
 
 ```yaml
 # …continued: handoff.properties.blocked_on, when kind is peer_session
@@ -155,6 +173,8 @@ only, as on the permission arm. The resumed stage checks `verify` before it cont
             deadline: { type: string, format: date-time }   # ISO-8601; past it the ask expires
         resume_with: { const: reply_ref }
 ```
+
+</example_of_schema_blocked_on_the_peer_session_arm>
 
 An answer only another session holds. The stage never sends the ask itself, because a subagent's
 cross-session reply lands in the parent conversation (`skills/agent-coordination/SKILL.md § Replies

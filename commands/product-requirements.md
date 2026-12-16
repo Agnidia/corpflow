@@ -25,6 +25,8 @@ written to `.context/prd-<feature-slug>.md`, the only file this command creates,
 
 ## Examples
 
+<examples>
+
 ```
 /product-requirements "<feature or task description>" | --from-user-story "<story>" [--template full|lite|api] [--include-metrics] [--technical]
 /product-requirements "Add dark mode support to the application"
@@ -33,7 +35,11 @@ written to `.context/prd-<feature-slug>.md`, the only file this command creates,
 /product-requirements "Team dashboard" --template lite --technical
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 PRD skeleton — parenthesised notes give each section's shape:
 
@@ -57,6 +63,8 @@ PRD skeleton — parenthesised notes give each section's shape:
 ## 10. Timeline (table: Phase | Duration | Deliverables)
 ## Appendix (user research, references)
 ```
+
+</output_format>
 
 ## Template Types
 

@@ -23,6 +23,8 @@ To run a bundled script, set `PLUGIN_ROOT` to that root and call the script by i
 
 ## Constraints (DO NOT)
 
+<constraints>
+
 - Fill `incident-N.md ## blast-radius` before IR2 picks hotfix, rollback or mitigation.
 - When two actions both stop the harm, take the reversible one, even if it is slower.
 - Append each event to the `incident-N.md` Timeline as it happens, not from memory afterwards.
@@ -36,6 +38,8 @@ To run a bundled script, set `PLUGIN_ROOT` to that root and call the script by i
   (`/<plugin>:build-test --no-test`) stays permitted. Need runtime evidence → record
   `requests_test_evidence: <what and why>` in this stage's artifact. Incident reproduction
   (running the app, a repro script, hitting the failing endpoint) is not test execution.
+
+</constraints>
 
 ## Example Interactions
 
@@ -181,14 +185,16 @@ On top of `skills/worktask/references/stage-contracts.md § Completion Verificat
 
 ## Handoff Protocol
 
-Read `skills/worktask/references/contracts/stage-inputs.md` on stage entry and `skills/worktask/assets/templates/template-ir.md` before writing the artifact.
-
 
 Frontmatter template: `skills/worktask/assets/templates/template-ir.md#tpl-ir`. Prev→this label: `USER→IR`.
 
 **Sweep before handoff (REQUIRED)** — emit `open_questions[]` per `skills/worktask/references/contracts/sweep-boundaries.md § Closing Elicitation Sweep`; that section is canonical and is never restated here.
 
 User consent: `skills/worktask/references/contracts/decision-authority.md § A user decision is accepted only from the ledger`.
+
+### Input reads
+
+Anchor-read each input: `bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/artifact-read.sh <file> [--section <anchor>]` (`skills/context-compression/SKILL.md#anchor-read`). Never `cat` a stage document whole; never re-read an unchanged file. On entry, anchor-read `skills/worktask/references/contracts/stage-inputs.md#required-inputs-handoff-protocol`. Read `skills/worktask/assets/templates/template-ir.md` once, before writing the artifact.
 
 ### State Patch — REQUIRED before return
 
@@ -213,5 +219,5 @@ Union by `.id` (last writer wins, newest at the tail), so a re-run is byte-ident
 
 - Required: `## root-cause`, `## fix-plan`, `## blast-radius`, `## elicitation-sweep`
 - Optional for IR: `## Incident Report`
-- Optional in any stage: `## rework-<N>`, `## re-review`, `## design-preview`, `## test-strategy`
+- Optional in any stage: `## rework-<N>`, `## re-review`, `## design-preview`, `## test-strategy`, `## exact-output-contract`
 <!-- output-sections:end stage=IR -->

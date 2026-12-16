@@ -17,6 +17,8 @@ arrays carry `SweepStub`; the artifact body and the typed return carry the full 
 
 #### $defs — SweepItem (full item)
 
+<example_of_sweep_item_full_schema>
+
 ```yaml
 # …continued: HandoffFrontmatter.$defs — also referenced by #handoff-schemas
 $defs:
@@ -32,7 +34,11 @@ $defs:
       blocks_next_stage: { type: boolean }   # see $defs/SweepStub
 ```
 
+</example_of_sweep_item_full_schema>
+
 ##### $defs — SweepItem.options
+
+<example_of_sweep_item_options_schema>
 
 ```yaml
 # …continued: $defs.SweepItem.properties
@@ -53,7 +59,11 @@ $defs:
         maxContains: 1
 ```
 
+</example_of_sweep_item_options_schema>
+
 #### $defs — SweepStub (frontmatter + ledger)
+
+<example_of_sweep_stub_schema>
 
 ```yaml
 # …continued: HandoffFrontmatter.$defs
@@ -72,7 +82,11 @@ $defs:
       ref:     { type: string, description: "anchor into the emitting stage's own artifact" }
 ```
 
+</example_of_sweep_stub_schema>
+
 ##### $defs — SweepStub, the routing and answer fields
+
+<example_of_sweep_stub_routing_and_answer_fields>
 
 ```yaml
 # …continued: $defs.SweepStub.properties
@@ -85,12 +99,16 @@ $defs:
       resolution:        { type: string, maxLength: 160 }
 ```
 
+</example_of_sweep_stub_routing_and_answer_fields>
+
 ### Schema — $defs: TestRunEntry
 
 One entry per runner invocation that printed its own summary line — the item shape of
 `tests_executed` in DV and QA on both transports and on the ledger task row. A runner may repeat
 (two scoped bats runs are two entries), entries are never folded into one count, and `[]` is legal.
 Field rules: § DVHandoff — test-evidence field notes.
+
+<example_of_test_evidence_field_notes>
 
 ```yaml
 # …continued: HandoffFrontmatter.$defs — also referenced by #handoff-schemas and #state-json-schema
@@ -106,7 +124,11 @@ $defs:
     then: { required: [summary_line] }
 ```
 
+</example_of_test_evidence_field_notes>
+
 ### Schema — subagents_spawned (B2 governance)
+
+<example_of_schema_subagents_spawned>
 
 ```yaml
 # …continued: handoff.properties
@@ -126,7 +148,11 @@ $defs:
             task: { type: string, maxLength: 120 }
 ```
 
+</example_of_schema_subagents_spawned>
+
 ### Schema — deep_reads (B4 FN fan-in tripwire)
+
+<example_of_schema_deep_reads>
 
 ```yaml
 # …continued: handoff.properties
@@ -143,6 +169,8 @@ $defs:
             artifact: { type: string }
             reason: { type: string, enum: [anchor-miss, flagged-verdict, retry, ambiguous] }
 ```
+
+</example_of_schema_deep_reads>
 
 #### deep_reads — the resolver exemption
 

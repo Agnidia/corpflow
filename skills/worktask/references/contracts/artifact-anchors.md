@@ -21,6 +21,7 @@ These anchors are allowed in every artifact and required in none, so none retroa
 - `## re-review` — a review stage's second pass over reworked output, recorded beside its original findings rather than overwriting them.
 - `## design-preview` — PL's Figma capture block, written only when the task carries a Figma URL (`skills/shared/figma-capture.md`); absent otherwise.
 - `## test-strategy` — PL's optional test-strategy section; `pl0-procedure.md` never mandates it.
+- `## exact-output-contract` — the task's exact-output contract, spliced byte for byte by `task-quote.sh` when the task has one; `handoff-harness.sh` checks it against `.context/task-<N>.md`.
 
 ### Anchors — PL to DR
 
@@ -82,6 +83,8 @@ One managed plugin hook (`hooks/anchor-preflight.sh`, default-on) checks anchors
 
 #### Managed hook entries (plugin.json)
 
+<example_of_managed_hook_entries>
+
 ```jsonc
 // hooks.PreToolUse, after test-execution-gate: JSON deny needs no continueOnBlock
 { "matcher": "Write|Edit",
@@ -90,6 +93,8 @@ One managed plugin hook (`hooks/anchor-preflight.sh`, default-on) checks anchors
 { "matcher": "Write|Edit",
   "hooks": [ { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/hooks/anchor-preflight.sh", "args": ["--event", "post"], "continueOnBlock": true } ] }
 ```
+
+</example_of_managed_hook_entries>
 
 #### Preflight behavior and cost — scan logic
 

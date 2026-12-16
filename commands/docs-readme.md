@@ -24,6 +24,8 @@ Update README files based on code changes, keeping documentation in sync with im
 
 ## Examples
 
+<examples>
+
 ```
 /docs-readme [--path <dir>] [--section installation|usage|api|contributing] [--from-changes] [--validate]
 /docs-readme
@@ -32,7 +34,11 @@ Update README files based on code changes, keeping documentation in sync with im
 /docs-readme --validate --section api
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 | Section | Shape |
 |---------|-------|
@@ -42,6 +48,8 @@ Update README files based on code changes, keeping documentation in sync with im
 | `### Issues to Fix Manually` | Numbered list of what the command will not write itself, each carrying the corrected value |
 
 Every change carries a `**Reason**` naming the code change that caused it.
+
+</output_format>
 
 ## Generated README Structure
 

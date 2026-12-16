@@ -23,6 +23,16 @@ Cross-stage prompt caching is the orchestrator's job: preamble order, stable-pre
 
 Every stage artifact starts with a `---\nhandoff:\n` YAML block (≤200 tokens, ≤30 lines) carrying verdict, top decisions, and refs. Downstream stages read it before resolving referenced sections and relevant source files or tests. Expand reads when unresolved requirements or findings justify them. Fields per stage: `skills/worktask/references/contracts/frontmatter.md#frontmatter-schema`.
 
+### Anchor-read
+
+An anchor-read is one call to `skills/worktask/scripts/artifact-read.sh`:
+- With no selector, it prints the handoff and the heading list.
+- With `--section <anchor>`, it prints only that section.
+
+The script reads stage documents and plugin references, and `§ Title` resolves by its slug. A whole read of a stage document (Read without a range, `cat`) is allowed only when its handoff names an unresolved item that needs the whole file. Never read the same unchanged file twice in one session; `hooks/read-dedupe.sh` denies a repeat.
+
+<handoff_template>
+
 ```yaml
 ---
 handoff:
@@ -34,6 +44,8 @@ handoff:
   refs: { decisions: architecture.md#decisions, tests: development.md#tests-added }
 ---
 ```
+
+</handoff_template>
 
 ## Targeted Reading
 
@@ -101,10 +113,10 @@ whole-stage run measured on sonnet. `—` means no figure is set.
 
 | Stage | Inbound tokens | Artifact lines | Final return tokens | Tool calls | Typical tokens |
 |---|---|---|---|---|---|
-| PL | — | ≤350 | ≤250 | — | 5,000-10,000 |
+| PL | — | ≤150 at score 0–10, else ≤350 | ≤250 | — | 5,000-10,000 |
 | AR | 500 / 2,000 | ≤250 | ≤250 | — | 10,000-20,000 |
 | TL | 400 / 1,600 | — | — | — | 3,000-5,000 |
-| DV | 400 / 1,600 | ≤250 | ≤250 | ≤80 | 20,000-50,000 |
+| DV | 400 / 1,600 | ≤250 | ≤250 | ≤80; ≤15 after delegation | 20,000-50,000 |
 | DR | 300 / 1,200 | ≤300 | ≤200 | — | — |
 | QA | 300 / 1,200 | ≤250 | ≤250 | ≤35 | 10,000-20,000 |
 | DC | 200 / 800 | — | — | — | 5,000-10,000 |

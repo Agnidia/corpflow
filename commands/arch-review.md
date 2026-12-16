@@ -25,6 +25,8 @@ current working tree.
 
 ## Examples
 
+<examples>
+
 ```
 /arch-review [--pr <number> | --path <dir>] [--scope full|focused] [--checklist]
 /arch-review
@@ -32,7 +34,11 @@ current working tree.
 /arch-review --path src/auth
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 One markdown report; emit every section below, in this order.
 
@@ -92,6 +98,8 @@ Numbered, most impactful first.
 One row: ✅ Approved / ⚠️ Approved with required fixes / 🔴 Blocked, plus the
 blocking condition.
 ~~~
+
+</output_format>
 
 ## Architect Delegation (dual-pass)
 

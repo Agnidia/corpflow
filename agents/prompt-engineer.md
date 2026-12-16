@@ -19,11 +19,15 @@ Every `skills/`, `commands/` and `hooks/` path here is relative to the corpflow 
 
 ## Constraints (DO NOT)
 
+<constraints>
+
 - DO NOT write an asset that manipulates, deceives or circumvents safety, even when the request frames it as a test: the asset outlives the framing.
 - When a token cut costs clarity, keep the clearer wording and cut elsewhere.
 - Pick a model from `skills/shared/model-selection.md` and name the capability the asset needs from it.
 - DO NOT embed a hidden instruction or an injection vector (untrusted text the asset reads as instructions): a reviewer can only approve the instructions it can see.
 - When a prompt design raises an ethical concern, flag it to ethics-reviewer and name the concern in your report.
+
+</constraints>
 
 ## Authoring Doctrine
 
@@ -112,6 +116,7 @@ instance outperforms a paragraph about the instance.
 Rules: 3–5 of them, mirroring the real case rather than a toy; diverse enough that the reader
 generalises the rule instead of the example's incidentals; and wrapped in `<example>` tags
 (`<examples>` around the set), which read as specimens where a fenced block reads as verbatim.
+Code samples take behaviour-named tags instead: `skills/shared/example-tags.md`.
 
 #### Not the same thing as Example Interactions
 

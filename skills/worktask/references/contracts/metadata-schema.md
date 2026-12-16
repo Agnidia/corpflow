@@ -7,6 +7,8 @@ Read when executing or checking metadata schema. Read linked modules only when t
 
 The orchestrator validates metadata before spawning the stage agent. Non-PL tasks require `stage`, `agent`, `model`, `effort`, `error_file`. The ten `json` blocks in this section are one schema, split for length; the last closes `properties`.
 
+<example_of_json_schema>
+
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -34,7 +36,11 @@ The orchestrator validates metadata before spawning the stage agent. Non-PL task
     },
 ```
 
+</example_of_json_schema>
+
 #### Schema — compaction controls
+
+<example_of_schema_compaction_controls>
 
 ```json
     "auto_compact_window": {"type": "integer", "minimum": 100000, "maximum": 1000000},
@@ -49,6 +55,8 @@ The orchestrator validates metadata before spawning the stage agent. Non-PL task
     },
 ```
 
+</example_of_schema_compaction_controls>
+
 #### `description` is capped at 240 chars
 
 Both writers — `--task-create --metadata` and `--task-meta --set` — truncate a longer value with an
@@ -62,6 +70,8 @@ that is never written back, so they stay uncapped — capping them would strip t
 the prompt that needs them.
 
 #### Schema — run & context properties
+
+<example_of_schema_run_context_properties>
 
 ```json
     "run_index": {
@@ -81,7 +91,11 @@ the prompt that needs them.
     },
 ```
 
+</example_of_schema_run_context_properties>
+
 #### Schema — error & retry properties
+
+<example_of_schema_error_retry_properties>
 
 ```json
     "error_file": {
@@ -103,7 +117,11 @@ the prompt that needs them.
     },
 ```
 
+</example_of_schema_error_retry_properties>
+
 #### Schema — worktask properties
+
+<example_of_schema_worktask_properties>
 
 ```json
     "track": {
@@ -128,7 +146,11 @@ the prompt that needs them.
     },
 ```
 
+</example_of_schema_worktask_properties>
+
 #### Schema — the peer ask pointer
+
+<example_of_schema_the_peer_ask_pointer>
 
 ```json
     "ask_id": {
@@ -137,3 +159,5 @@ the prompt that needs them.
       "description": "The task's open mailbox ask, written by the router's peer_session arm. Scan and sweep read it off the ledger, never off the mailbox directory, so one run never relays another run's reply."
     },
 ```
+
+</example_of_schema_the_peer_ask_pointer>

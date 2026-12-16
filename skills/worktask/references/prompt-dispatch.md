@@ -12,7 +12,7 @@ Related: [Step 4.6](dispatch-context.md#step-46) · [Step 6.5](completion-merge.
 
 Every delegation prompt is built in a fixed order so consecutive `Agent()` calls within one `worktask_id` share a byte-identical prefix and hit the prompt cache. Spec source: `skills/worktask/references/contracts/prompt-layout.md#cache-prefix`.
 
-Each section opens with its own `<<<marker>>>` line and runs to the next marker — that is what `scripts/cache-lint.sh` parses. Section [1] is copied verbatim from `references/contract-reminder.md`. Section [3] is the ledger pointer plus readiness digest that `scripts/ledger-digest.sh` prints, never the ledger JSON: stage agents read `.context/state.json` from disk. Section [4b] is the per-model discipline block, copied verbatim from `skills/shared/model-prompting.md` and selected by `task.metadata.model`; `haiku` emits the marker with an empty body. `brief-compose.sh` copies these blocks verbatim; the orchestrator never writes them.
+Each section opens with its own `<<<marker>>>` line and runs to the next marker — that is what `scripts/cache-lint.sh` parses. Section [1] is copied verbatim from `references/contract-reminder.md`. Section [3] is the ledger pointer plus readiness digest that `scripts/ledger-digest.sh` prints, never the ledger JSON; stages query `state.json` only for what it lacks. Section [4b] is the per-model discipline block, copied verbatim from `skills/shared/model-prompting.md` and selected by `task.metadata.model` (a nested sibling: its frontmatter model); `haiku` emits the marker with an empty body. `brief-compose.sh` copies these blocks verbatim; the orchestrator never writes them.
 
 #### Composing the brief
 
@@ -40,6 +40,8 @@ If text you write into [6] or [7] needs the PR section order or an allowed H2, c
 
 #### Step 0 — section [3] comes from ledger-digest.sh
 
+<example_of_section_3_comes_from_ledger_digest_sh>
+
 ```typescript
 // Section [3] body: the ledger pointer plus readiness digest, grammar in
 // skills/worktask/references/contracts/prompt-layout.md#cache-prefix. brief-compose.sh (Step 6) makes this call for
@@ -50,9 +52,13 @@ const digest = execFileSync("bash", ["skills/worktask/scripts/ledger-digest.sh",
 // dispatched — a hard failure, not a degraded mode.
 ```
 
+</example_of_section_3_comes_from_ledger_digest_sh>
+
 #### Artifact path helper
 
 Resolves the numbered artifact path with fallback:
+
+<example_of_resolves_the_numbered_artifact_path_with_fallback>
 
 ```typescript
 const ARTIFACT_BASE: Record<string, string> = {
@@ -64,7 +70,11 @@ const ARTIFACT_BASE: Record<string, string> = {
 };
 ```
 
+</example_of_resolves_the_numbered_artifact_path_with_fallback>
+
 ##### stageArtifactPath()
+
+<example_of_stage_artifact_path>
 
 ```typescript
 // …continued: uses ARTIFACT_BASE above
@@ -87,6 +97,8 @@ function stageArtifactPath(code: string, runIndex: number, row?: TaskRow): strin
 }
 ```
 
+</example_of_stage_artifact_path>
+
 #### Step 6.5 — After Agent() returns, enforce state.json patch
 
 After every `Agent()` return and before Step 7 settles the row, first read any
@@ -101,6 +113,8 @@ below.
 
 ###### Dispatch-tracking helpers (steps 6a/6.5 — ledger writes; [3] only points at the ledger)
 
+<example_of_dispatch_tracking_ledger_helpers>
+
 ```typescript
 // markDispatchStatus — dispatched_agents[] with the task_id entry flipped to `status`,
 // optionally backfilling model_resolved. Replace-array semantics (jq `. * $patch` overwrites
@@ -113,6 +127,8 @@ function markDispatchStatus(state, taskId, status, modelResolved) {
 }
 ```
 
+</example_of_dispatch_tracking_ledger_helpers>
+
 ###### Dispatch result helper contracts
 
 - `classifyError`: use the existing Retry / Escalate Matrix; rate-limit/API cut-off is `transient`.
@@ -124,6 +140,8 @@ function markDispatchStatus(state, taskId, status, modelResolved) {
 
 ###### Shell quoting for headless dispatch
 
+<example_of_shell_quoting_for_headless_dispatch>
+
 ```typescript
 // shellQuoteAll — the headless-dispatch.sh Bash-string call site's only quoting layer: every
 // token is single-quoted, with an embedded single quote escaped as close-quote, literal quote,
@@ -133,6 +151,8 @@ function shellQuoteAll(args: string[]): string {
   return args.map(a => `'${String(a).replace(/'/g, `'\\''`)}'`).join(" ");
 }
 ```
+
+</example_of_shell_quoting_for_headless_dispatch>
 
 ###### Banner relocation & cache-prefix hygiene
 

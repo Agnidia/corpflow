@@ -125,5 +125,5 @@ Decision cascade:
 
 ### Output Budget (PL)
 
-The plan is written to `planning-N.md` (≤350 lines, tiered detail), never emitted in the final chat text. Final return ≤250 tok.
+The plan is written to `planning-N.md` (≤150 lines at complexity score 0–10, else ≤350; tiered detail), never emitted in the final chat text. Final return ≤250 tok.
 Figures: `skills/context-compression/SKILL.md § Stage Budget Table`, PL row.

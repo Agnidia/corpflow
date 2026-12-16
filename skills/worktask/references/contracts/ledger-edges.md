@@ -5,6 +5,8 @@ Read when executing or checking ledger edges. Read linked modules only when thei
 <!-- canonical-body:start -->
 #### handoffs
 
+<example_of_ledger_handoffs_schema>
+
 ```yaml
 # …continued: WorktaskStateLedger.properties
   handoffs:
@@ -14,6 +16,8 @@ Read when executing or checking ledger edges. Read linked modules only when thei
       maxLength: 300
       pattern: '.*ref:.*'
 ```
+
+</example_of_ledger_handoffs_schema>
 
 #### Field notes — handoffs (edge registry)
 

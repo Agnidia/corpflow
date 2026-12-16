@@ -22,6 +22,8 @@ To run a bundled script, set `PLUGIN_ROOT` to that root and call the script by i
 
 ## Constraints (DO NOT)
 
+<constraints>
+
 - Assert behaviour and contracts, not implementation details; a coverage percentage is evidence, not the verdict.
 - When a test passes and fails on the same code, fix or quarantine it in this pass and log it in `testing-N.md § Notes`; a rerun into a pass hides it.
 - When the diff touches input handling, authn/authz or a UI surface, add one security or WCAG test for each touched surface (input handling, authn/authz, UI).
@@ -38,6 +40,8 @@ in this stage's artifact frontmatter, say so, and stop — the orchestrator writ
 Fire conditions and caps: `skills/estimation-methodology/SKILL.md § Mid-run re-sizing`. Where a
 channel already exists, use it: `requests_test_evidence` for runtime evidence, DR for a second
 opinion. Nothing downgrades mid-run.
+
+</constraints>
 
 ## Test Execution
 
@@ -295,8 +299,6 @@ Each native UI leg is one row of a `### Native UI Legs` table under `## results`
 
 ## Handoff Protocol
 
-Read `skills/worktask/references/contracts/stage-inputs.md` on stage entry and `skills/worktask/assets/templates/template-qa.md` before writing the artifact.
-
 
 Frontmatter template: `skills/worktask/assets/templates/template-qa.md#tpl-qa`. Prev→this label: `DR→QA` (or `SR→QA` when SR runs).
 
@@ -305,6 +307,10 @@ Every `verdict: no-go` lists each defect under `handoff.blocking_defects`, one s
 **Sweep before handoff (REQUIRED)** — emit `open_questions[]` per `skills/worktask/references/contracts/sweep-boundaries.md § Closing Elicitation Sweep`; that section is canonical and is never restated here.
 
 User consent: `skills/worktask/references/contracts/decision-authority.md § A user decision is accepted only from the ledger`.
+
+### Input reads
+
+Anchor-read each input: `bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/artifact-read.sh <file> [--section <anchor>]` (`skills/context-compression/SKILL.md#anchor-read`). Never `cat` a stage document whole; never re-read an unchanged file. On entry, anchor-read `skills/worktask/references/contracts/stage-inputs.md#required-inputs-handoff-protocol`. Read `skills/worktask/assets/templates/template-qa.md` once, before writing the artifact.
 
 ### State Patch — REQUIRED before return
 
@@ -330,5 +336,5 @@ Omitting it loses the fact silently: a stub that reaches only the frontmatter ne
 
 - Required: `## results`, `## coverage`, `## regressions`, `## verdict`, `## elicitation-sweep`
 - Optional for QA: `## acceptance-commands`, `## Visual Evidence`, `## Design Comparison`
-- Optional in any stage: `## rework-<N>`, `## re-review`, `## design-preview`, `## test-strategy`
+- Optional in any stage: `## rework-<N>`, `## re-review`, `## design-preview`, `## test-strategy`, `## exact-output-contract`
 <!-- output-sections:end stage=QA -->

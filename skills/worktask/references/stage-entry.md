@@ -115,9 +115,13 @@ bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/handoff-harness.sh --validate
 an audit row and carry it into the DR dispatch prompt so DR checks the linkage; a warning is not a
 `missing_input` block and never stops the transition.
 
+<example_of_missing_input_block_and_never_stops_the_transition>
+
 ```json
 {"ts":"<ISO>","actor":"orchestrator","action":"ar_ref_check","subject":"DV<k>","result":"warn"}
 ```
+
+</example_of_missing_input_block_and_never_stops_the_transition>
 
 ##### Step B — what the sweep checks do to this rollout
 

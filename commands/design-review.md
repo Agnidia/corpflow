@@ -22,6 +22,8 @@ Comprehensive design review of a screen, component, or feature, run through the 
 
 ## Examples
 
+<examples>
+
 ```
 /design-review <screen, component, or feature> [--focus ui|ux|a11y|system] [--depth quick|standard|comprehensive]
 /design-review LoginScreen
@@ -30,7 +32,11 @@ Comprehensive design review of a screen, component, or feature, run through the 
 /design-review Checkout --focus a11y --depth quick
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 ```markdown
 # Design Review: [Target]
@@ -56,6 +62,8 @@ Comprehensive design review of a screen, component, or feature, run through the 
 - [Immediate actions]
 - [Follow-up reviews needed]
 ```
+
+</output_format>
 
 ## Procedure
 

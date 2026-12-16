@@ -8,6 +8,8 @@ Worked pairs, formats, and anti-patterns backing `../SKILL.md § Core Principles
 
 **After (180 tokens)**:
 
+<good_example_of_compressed_requirements_handoff>
+
 ```markdown
 ## PL0: Planning Complete
 
@@ -28,11 +30,15 @@ Constraint: Cannot modify existing ColorConstants
 Details: .context/<plan_file> (e.g. planning-0.md)
 ```
 
+</good_example_of_compressed_requirements_handoff>
+
 ## Before/After: Architecture Handoff
 
 **Before (1,200 tokens)**: three options (CSS variables, theme protocol, palette abstraction) at ~200 words each, 300 words of cross-dimension analysis, 150 words of rationale for the winner.
 
 **After (200 tokens)**:
+
+<good_example_of_compressed_architecture_handoff>
 
 ```markdown
 ## AR3: Architecture Complete
@@ -53,6 +59,8 @@ Test focus: Theme switching, persistence
 
 ADR: .context/architecture-N.md#adr-theme-system
 ```
+
+</good_example_of_compressed_architecture_handoff>
 
 ## Anti-Patterns
 

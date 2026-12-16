@@ -1,0 +1,829 @@
+{
+  "run_id": "live-20261216T083305Z-6d2dabc-with",
+  "timestamp_utc": "2026-12-16T08:33:06Z",
+  "mode": "live",
+  "git_sha": "6d2dabc",
+  "budget_usd": 25.0,
+  "paths": {
+    "with": {
+      "tokens": {
+        "in": 330,
+        "out": 240584,
+        "total": 240914,
+        "cache_read": 8888036,
+        "cache_creation": 948630
+      },
+      "cost_usd": 10.8302261,
+      "wall_clock_s": 2081.702,
+      "loc_produced": 2057,
+      "test_count": 60,
+      "coverage_pct": null,
+      "estimate_complexity_score": 0,
+      "stage_count": 10,
+      "pass_fail": "pass",
+      "app_path": "benchmark/workdirs/live-20261216T083305Z-6d2dabc-with/with",
+      "oracle": {
+        "built": true,
+        "cases_total": 42,
+        "cases_passed": 42,
+        "pass_rate": 1.0,
+        "tiers": {
+          "implied": {
+            "total": 9,
+            "passed": 9,
+            "pass_rate": 1.0
+          },
+          "specified": {
+            "total": 33,
+            "passed": 33,
+            "pass_rate": 1.0
+          }
+        },
+        "cases_digest": "sha256:8065259102d52025f62f1db5c5667d5f0fbc2fd5db461d72061a308eeb1fbf97"
+      }
+    }
+  },
+  "arm": "with",
+  "stages": [
+    {
+      "stage": "PL",
+      "fresh_in": 36,
+      "cache_creation": 54493,
+      "cache_read": 558660,
+      "out": 25788,
+      "cost_usd": 1.06358,
+      "coverage": {
+        "agents": [],
+        "skills": [],
+        "commands": [],
+        "tool_calls": 18
+      },
+      "arm": "with",
+      "parent_fresh_in": 36,
+      "parent_cache_creation": 54493,
+      "parent_cache_read": 558660,
+      "parent_out": 25788,
+      "duration_s": 235.68781654199847,
+      "diagnostics": {
+        "tool_output_characters": 26253,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "read_repeat_denied_count": 0,
+        "artifact_characters": 18705,
+        "handoff_characters": 1184,
+        "handoff_sizes": [
+          {
+            "path": "planning-0.md",
+            "available": true,
+            "characters": 18705,
+            "lines": 293,
+            "sha256": "7f80274dbbe6d87e2e9f52b296737a70f98d2dd5cd255862631208895115db3a",
+            "estimated_tokens": 4088,
+            "token_proxy": "whitespace words times 1.33; not provider usage",
+            "handoff": {
+              "characters": 1184,
+              "lines": 20,
+              "estimated_tokens": 192
+            }
+          }
+        ],
+        "instruction_fingerprint": null,
+        "ledger_summary": {
+          "status_counts": {
+            "completed": 1,
+            "pending": 6
+          },
+          "contradictions": [],
+          "artifacts": [
+            {
+              "path": "planning-0.md",
+              "available": true,
+              "characters": 18705,
+              "lines": 293,
+              "sha256": "7f80274dbbe6d87e2e9f52b296737a70f98d2dd5cd255862631208895115db3a",
+              "estimated_tokens": 4088,
+              "token_proxy": "whitespace words times 1.33; not provider usage",
+              "handoff": {
+                "characters": 1184,
+                "lines": 20,
+                "estimated_tokens": 192
+              }
+            }
+          ],
+          "ledger_estimated_tokens": 798,
+          "approval": "not evaluated; diagnostics only"
+        },
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    },
+    {
+      "stage": "AR",
+      "fresh_in": 24,
+      "cache_creation": 70814,
+      "cache_read": 547479,
+      "out": 26462,
+      "cost_usd": 1.2053438,
+      "coverage": {
+        "agents": [],
+        "skills": [],
+        "commands": [],
+        "tool_calls": 11
+      },
+      "arm": "with",
+      "parent_fresh_in": 24,
+      "parent_cache_creation": 70814,
+      "parent_cache_read": 547479,
+      "parent_out": 26462,
+      "duration_s": 242.66620729200076,
+      "diagnostics": {
+        "tool_output_characters": 42201,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "read_repeat_denied_count": 0,
+        "artifact_characters": 18763,
+        "handoff_characters": 1454,
+        "handoff_sizes": [
+          {
+            "path": "architecture-0.md",
+            "available": true,
+            "characters": 18763,
+            "lines": 198,
+            "sha256": "db4453545057d5fbe67008da9a496384959f11b996b33416ef61f6dee8a350b4",
+            "estimated_tokens": 3412,
+            "token_proxy": "whitespace words times 1.33; not provider usage",
+            "handoff": {
+              "characters": 1454,
+              "lines": 17,
+              "estimated_tokens": 215
+            }
+          }
+        ],
+        "instruction_fingerprint": null,
+        "ledger_summary": {
+          "status_counts": {
+            "completed": 2,
+            "pending": 5
+          },
+          "contradictions": [],
+          "artifacts": [
+            {
+              "path": "architecture-0.md",
+              "available": true,
+              "characters": 18763,
+              "lines": 198,
+              "sha256": "db4453545057d5fbe67008da9a496384959f11b996b33416ef61f6dee8a350b4",
+              "estimated_tokens": 3412,
+              "token_proxy": "whitespace words times 1.33; not provider usage",
+              "handoff": {
+                "characters": 1454,
+                "lines": 17,
+                "estimated_tokens": 215
+              }
+            }
+          ],
+          "ledger_estimated_tokens": 998,
+          "approval": "not evaluated; diagnostics only"
+        },
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    },
+    {
+      "stage": "TL",
+      "fresh_in": 14,
+      "cache_creation": 54430,
+      "cache_read": 153348,
+      "out": 4027,
+      "cost_usd": 0.2733528,
+      "coverage": {
+        "agents": [],
+        "skills": [],
+        "commands": [],
+        "tool_calls": 6
+      },
+      "arm": "with",
+      "parent_fresh_in": 14,
+      "parent_cache_creation": 54430,
+      "parent_cache_read": 153348,
+      "parent_out": 4027,
+      "duration_s": 31.427311499995994,
+      "diagnostics": {
+        "tool_output_characters": 49261,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "read_repeat_denied_count": 0,
+        "artifact_characters": 2964,
+        "handoff_characters": 409,
+        "handoff_sizes": [
+          {
+            "path": "coordination-0.md",
+            "available": true,
+            "characters": 2964,
+            "lines": 55,
+            "sha256": "1acfffde8066d2542969caf1e2d1ce9885cf64c98ba2783d797615caf1a4176f",
+            "estimated_tokens": 578,
+            "token_proxy": "whitespace words times 1.33; not provider usage",
+            "handoff": {
+              "characters": 409,
+              "lines": 10,
+              "estimated_tokens": 57
+            }
+          }
+        ],
+        "instruction_fingerprint": null,
+        "ledger_summary": {
+          "status_counts": {
+            "completed": 3,
+            "pending": 5
+          },
+          "contradictions": [],
+          "artifacts": [
+            {
+              "path": "coordination-0.md",
+              "available": true,
+              "characters": 2964,
+              "lines": 55,
+              "sha256": "1acfffde8066d2542969caf1e2d1ce9885cf64c98ba2783d797615caf1a4176f",
+              "estimated_tokens": 578,
+              "token_proxy": "whitespace words times 1.33; not provider usage",
+              "handoff": {
+                "characters": 409,
+                "lines": 10,
+                "estimated_tokens": 57
+              }
+            }
+          ],
+          "ledger_estimated_tokens": 1058,
+          "approval": "not evaluated; diagnostics only"
+        },
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    },
+    {
+      "stage": "DV",
+      "fresh_in": 98,
+      "cache_creation": 258922,
+      "cache_read": 4230915,
+      "out": 111398,
+      "cost_usd": 4.725767000000001,
+      "coverage": {
+        "agents": [
+          "apple-developer:macos-developer"
+        ],
+        "skills": [
+          "apple-developer:concurrency-patterns"
+        ],
+        "commands": [],
+        "tool_calls": 87
+      },
+      "arm": "with",
+      "parent_fresh_in": 48,
+      "parent_cache_creation": 118874,
+      "parent_cache_read": 1886797,
+      "parent_out": 39217,
+      "duration_s": 969.0010981669984,
+      "diagnostics": {
+        "tool_output_characters": 147656,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "read_repeat_denied_count": 0,
+        "artifact_characters": 18224,
+        "handoff_characters": 1615,
+        "handoff_sizes": [
+          {
+            "path": "development-0.md",
+            "available": true,
+            "characters": 18224,
+            "lines": 191,
+            "sha256": "ea71c8db92cca3299f28d5f28c69461361c9913a0c26594516da0c19c8aa7807",
+            "estimated_tokens": 3348,
+            "token_proxy": "whitespace words times 1.33; not provider usage",
+            "handoff": {
+              "characters": 1615,
+              "lines": 34,
+              "estimated_tokens": 199
+            }
+          }
+        ],
+        "instruction_fingerprint": null,
+        "ledger_summary": {
+          "status_counts": {
+            "completed": 4,
+            "pending": 4
+          },
+          "contradictions": [],
+          "artifacts": [
+            {
+              "path": "development-0.md",
+              "available": true,
+              "characters": 18224,
+              "lines": 191,
+              "sha256": "ea71c8db92cca3299f28d5f28c69461361c9913a0c26594516da0c19c8aa7807",
+              "estimated_tokens": 3348,
+              "token_proxy": "whitespace words times 1.33; not provider usage",
+              "handoff": {
+                "characters": 1615,
+                "lines": 34,
+                "estimated_tokens": 199
+              }
+            }
+          ],
+          "ledger_estimated_tokens": 1500,
+          "approval": "not evaluated; diagnostics only"
+        },
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    },
+    {
+      "stage": "DR",
+      "fresh_in": 30,
+      "cache_creation": 88777,
+      "cache_read": 761156,
+      "out": 14922,
+      "cost_usd": 1.1610072,
+      "coverage": {
+        "agents": [],
+        "skills": [],
+        "commands": [],
+        "tool_calls": 15
+      },
+      "arm": "with",
+      "parent_fresh_in": 30,
+      "parent_cache_creation": 88777,
+      "parent_cache_read": 761156,
+      "parent_out": 14922,
+      "duration_s": 145.80939862500236,
+      "diagnostics": {
+        "tool_output_characters": 135180,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "read_repeat_denied_count": 0,
+        "artifact_characters": 5360,
+        "handoff_characters": 701,
+        "handoff_sizes": [
+          {
+            "path": "developer-review-0.md",
+            "available": true,
+            "characters": 5360,
+            "lines": 73,
+            "sha256": "d89e31adc92ee197833110519da6a7fc540f5be7191490b3c10ee0a3423314a3",
+            "estimated_tokens": 996,
+            "token_proxy": "whitespace words times 1.33; not provider usage",
+            "handoff": {
+              "characters": 701,
+              "lines": 14,
+              "estimated_tokens": 114
+            }
+          }
+        ],
+        "instruction_fingerprint": null,
+        "ledger_summary": {
+          "status_counts": {
+            "completed": 5,
+            "pending": 3
+          },
+          "contradictions": [],
+          "artifacts": [
+            {
+              "path": "developer-review-0.md",
+              "available": true,
+              "characters": 5360,
+              "lines": 73,
+              "sha256": "d89e31adc92ee197833110519da6a7fc540f5be7191490b3c10ee0a3423314a3",
+              "estimated_tokens": 996,
+              "token_proxy": "whitespace words times 1.33; not provider usage",
+              "handoff": {
+                "characters": 701,
+                "lines": 14,
+                "estimated_tokens": 114
+              }
+            }
+          ],
+          "ledger_estimated_tokens": 1589,
+          "approval": "not evaluated; diagnostics only"
+        },
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    },
+    {
+      "stage": "SR",
+      "fresh_in": 18,
+      "cache_creation": 51400,
+      "cache_read": 269307,
+      "out": 13579,
+      "cost_usd": 0.7367133999999999,
+      "coverage": {
+        "agents": [],
+        "skills": [],
+        "commands": [],
+        "tool_calls": 11
+      },
+      "arm": "with",
+      "parent_fresh_in": 18,
+      "parent_cache_creation": 51400,
+      "parent_cache_read": 269307,
+      "parent_out": 13579,
+      "duration_s": 131.92460566599766,
+      "diagnostics": {
+        "tool_output_characters": 49090,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "read_repeat_denied_count": 0,
+        "artifact_characters": 4242,
+        "handoff_characters": 584,
+        "handoff_sizes": [
+          {
+            "path": "security-review-0.md",
+            "available": true,
+            "characters": 4242,
+            "lines": 61,
+            "sha256": "629c923c0ac11ea685ae626647555473854258203fdbf90b2ff940a22884d74f",
+            "estimated_tokens": 783,
+            "token_proxy": "whitespace words times 1.33; not provider usage",
+            "handoff": {
+              "characters": 584,
+              "lines": 12,
+              "estimated_tokens": 91
+            }
+          }
+        ],
+        "instruction_fingerprint": null,
+        "ledger_summary": {
+          "status_counts": {
+            "completed": 6,
+            "pending": 3
+          },
+          "contradictions": [],
+          "artifacts": [
+            {
+              "path": "security-review-0.md",
+              "available": true,
+              "characters": 4242,
+              "lines": 61,
+              "sha256": "629c923c0ac11ea685ae626647555473854258203fdbf90b2ff940a22884d74f",
+              "estimated_tokens": 783,
+              "token_proxy": "whitespace words times 1.33; not provider usage",
+              "handoff": {
+                "characters": 584,
+                "lines": 12,
+                "estimated_tokens": 91
+              }
+            }
+          ],
+          "ledger_estimated_tokens": 1689,
+          "approval": "not evaluated; diagnostics only"
+        },
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    },
+    {
+      "stage": "QA",
+      "fresh_in": 48,
+      "cache_creation": 187417,
+      "cache_read": 1198249,
+      "out": 18006,
+      "cost_usd": 0.9098459000000002,
+      "coverage": {
+        "agents": [
+          "apple-developer:macos-developer",
+          "apple-developer:test-generator"
+        ],
+        "skills": [],
+        "commands": [],
+        "tool_calls": 40
+      },
+      "arm": "with",
+      "parent_fresh_in": 28,
+      "parent_cache_creation": 94215,
+      "parent_cache_read": 893965,
+      "parent_out": 11570,
+      "duration_s": 149.26014149999537,
+      "diagnostics": {
+        "tool_output_characters": 198895,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "read_repeat_denied_count": 0,
+        "artifact_characters": 5591,
+        "handoff_characters": 714,
+        "handoff_sizes": [
+          {
+            "path": "testing-0.md",
+            "available": true,
+            "characters": 5591,
+            "lines": 101,
+            "sha256": "eec1a3de1188b00d73266415dc71f98012a8838bb533ca91167412241205d376",
+            "estimated_tokens": 1170,
+            "token_proxy": "whitespace words times 1.33; not provider usage",
+            "handoff": {
+              "characters": 714,
+              "lines": 17,
+              "estimated_tokens": 121
+            }
+          }
+        ],
+        "instruction_fingerprint": null,
+        "ledger_summary": {
+          "status_counts": {
+            "completed": 7,
+            "pending": 2
+          },
+          "contradictions": [],
+          "artifacts": [
+            {
+              "path": "testing-0.md",
+              "available": true,
+              "characters": 5591,
+              "lines": 101,
+              "sha256": "eec1a3de1188b00d73266415dc71f98012a8838bb533ca91167412241205d376",
+              "estimated_tokens": 1170,
+              "token_proxy": "whitespace words times 1.33; not provider usage",
+              "handoff": {
+                "characters": 714,
+                "lines": 17,
+                "estimated_tokens": 121
+              }
+            }
+          ],
+          "ledger_estimated_tokens": 1798,
+          "approval": "not evaluated; diagnostics only"
+        },
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    },
+    {
+      "stage": "DC",
+      "fresh_in": 26,
+      "cache_creation": 50903,
+      "cache_read": 482360,
+      "out": 12530,
+      "cost_usd": 0.021271800000000004,
+      "coverage": {
+        "agents": [],
+        "skills": [],
+        "commands": [],
+        "tool_calls": 16
+      },
+      "arm": "with",
+      "parent_fresh_in": 26,
+      "parent_cache_creation": 50903,
+      "parent_cache_read": 482360,
+      "parent_out": 12530,
+      "duration_s": 76.71671741700266,
+      "diagnostics": {
+        "tool_output_characters": 48612,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "read_repeat_denied_count": 0,
+        "artifact_characters": 3052,
+        "handoff_characters": 425,
+        "handoff_sizes": [
+          {
+            "path": "documentation-0.md",
+            "available": true,
+            "characters": 3052,
+            "lines": 68,
+            "sha256": "a5471f76feb53f530fe7ed9deacae7b0d8a6ecc57bcfbbba49e1af3676f04e79",
+            "estimated_tokens": 567,
+            "token_proxy": "whitespace words times 1.33; not provider usage",
+            "handoff": {
+              "characters": 425,
+              "lines": 11,
+              "estimated_tokens": 63
+            }
+          }
+        ],
+        "instruction_fingerprint": null,
+        "ledger_summary": {
+          "status_counts": {
+            "completed": 8,
+            "pending": 2
+          },
+          "contradictions": [],
+          "artifacts": [
+            {
+              "path": "documentation-0.md",
+              "available": true,
+              "characters": 3052,
+              "lines": 68,
+              "sha256": "a5471f76feb53f530fe7ed9deacae7b0d8a6ecc57bcfbbba49e1af3676f04e79",
+              "estimated_tokens": 567,
+              "token_proxy": "whitespace words times 1.33; not provider usage",
+              "handoff": {
+                "characters": 425,
+                "lines": 11,
+                "estimated_tokens": 63
+              }
+            }
+          ],
+          "ledger_estimated_tokens": 1858,
+          "approval": "not evaluated; diagnostics only"
+        },
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    },
+    {
+      "stage": "FN",
+      "fresh_in": 14,
+      "cache_creation": 70997,
+      "cache_read": 261003,
+      "out": 6702,
+      "cost_usd": 0.3771363,
+      "coverage": {
+        "agents": [],
+        "skills": [],
+        "commands": [],
+        "tool_calls": 9
+      },
+      "arm": "with",
+      "parent_fresh_in": 14,
+      "parent_cache_creation": 70997,
+      "parent_cache_read": 261003,
+      "parent_out": 6702,
+      "duration_s": 45.950524083003984,
+      "diagnostics": {
+        "tool_output_characters": 94466,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "read_repeat_denied_count": 0,
+        "artifact_characters": 4659,
+        "handoff_characters": 413,
+        "handoff_sizes": [
+          {
+            "path": "complete-summary-0.md",
+            "available": true,
+            "characters": 4659,
+            "lines": 108,
+            "sha256": "2b9db557cee9f759f356b08222e1aa3bfa9328ac23d8bd6f8ce403d0dc2064b0",
+            "estimated_tokens": 980,
+            "token_proxy": "whitespace words times 1.33; not provider usage",
+            "handoff": {
+              "characters": 413,
+              "lines": 11,
+              "estimated_tokens": 61
+            }
+          }
+        ],
+        "instruction_fingerprint": null,
+        "ledger_summary": {
+          "status_counts": {
+            "completed": 9,
+            "pending": 1
+          },
+          "contradictions": [],
+          "artifacts": [
+            {
+              "path": "complete-summary-0.md",
+              "available": true,
+              "characters": 4659,
+              "lines": 108,
+              "sha256": "2b9db557cee9f759f356b08222e1aa3bfa9328ac23d8bd6f8ce403d0dc2064b0",
+              "estimated_tokens": 980,
+              "token_proxy": "whitespace words times 1.33; not provider usage",
+              "handoff": {
+                "characters": 413,
+                "lines": 11,
+                "estimated_tokens": 61
+              }
+            }
+          ],
+          "ledger_estimated_tokens": 1927,
+          "approval": "not evaluated; diagnostics only"
+        },
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    },
+    {
+      "stage": "ST",
+      "fresh_in": 22,
+      "cache_creation": 60477,
+      "cache_read": 425559,
+      "out": 7170,
+      "cost_usd": 0.3562079,
+      "coverage": {
+        "agents": [],
+        "skills": [
+          "corpflow:self-improvement"
+        ],
+        "commands": [],
+        "tool_calls": 11
+      },
+      "arm": "with",
+      "parent_fresh_in": 22,
+      "parent_cache_creation": 60477,
+      "parent_cache_read": 425559,
+      "parent_out": 7170,
+      "duration_s": 53.25816366700019,
+      "diagnostics": {
+        "tool_output_characters": 52020,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "read_repeat_denied_count": 0,
+        "artifact_characters": 4601,
+        "handoff_characters": 499,
+        "handoff_sizes": [
+          {
+            "path": "retrospective-0.md",
+            "available": true,
+            "characters": 4601,
+            "lines": 86,
+            "sha256": "ebdfe7d0c4492cb4aef1d2e0f68b8d443b868e6712693a07aaa3cd7c1c96be1d",
+            "estimated_tokens": 1093,
+            "token_proxy": "whitespace words times 1.33; not provider usage",
+            "handoff": {
+              "characters": 499,
+              "lines": 10,
+              "estimated_tokens": 86
+            }
+          }
+        ],
+        "instruction_fingerprint": null,
+        "ledger_summary": {
+          "status_counts": {
+            "completed": 10
+          },
+          "contradictions": [],
+          "artifacts": [
+            {
+              "path": "retrospective-0.md",
+              "available": true,
+              "characters": 4601,
+              "lines": 86,
+              "sha256": "ebdfe7d0c4492cb4aef1d2e0f68b8d443b868e6712693a07aaa3cd7c1c96be1d",
+              "estimated_tokens": 1093,
+              "token_proxy": "whitespace words times 1.33; not provider usage",
+              "handoff": {
+                "characters": 499,
+                "lines": 10,
+                "estimated_tokens": 86
+              }
+            }
+          ],
+          "ledger_estimated_tokens": 2001,
+          "approval": "not evaluated; diagnostics only"
+        },
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    }
+  ],
+  "era": {
+    "harness": "python-3",
+    "provider": "claude",
+    "source_digest": "8b3f35f1d4873896953779a0310d70da7953e79320333de2fc7b5e5f3d310f19",
+    "pricing": {
+      "basis": "CLI-reported USD",
+      "source": "result.total_cost_usd"
+    },
+    "prompt_contract": "scripted-cli-v5",
+    "model_pins": {
+      "PL": "claude-opus-5-5",
+      "AR": "claude-opus-5-5",
+      "TL": "claude-sonnet-5-5",
+      "DV": "claude-opus-5-5",
+      "DR": "claude-opus-5-5",
+      "SR": "claude-opus-5-5",
+      "QA": "claude-sonnet-5-5",
+      "DC": "claude-haiku-5-5",
+      "FN": "claude-sonnet-5-5",
+      "ST": "claude-sonnet-5-5"
+    },
+    "cli_version": "2.1.346 (Claude Code)",
+    "plugin_version": "4.2.0",
+    "plugin_path": "/Volumes/internal/Projects/igrsoft/ai-agents/corpflow",
+    "plugins_with": [
+      "corpflow@4.2.0",
+      "apple-developer@1.41.3"
+    ],
+    "config_leaks": {
+      "with": []
+    }
+  }
+}

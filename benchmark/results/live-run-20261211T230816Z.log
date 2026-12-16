@@ -1,0 +1,6 @@
+[1;36m[benchmark][0m warming up ttt-template build (untimed)…
+[1;36m[benchmark][0m LIVE mode (opt-in). budget=$50.00 run_id=live-20261211T230816Z-6d2dabc
+[1;36m[benchmark][0m dispatching via frozen seam…
+preflight: without ok, plugins [], cost $0.0015
+preflight: with ok, plugins ['corpflow@4.2.0', 'apple-developer@1.41.3'], cost $0.0055
+ledger seeded at /private/var/folders/rs/7nnkz5qd7csgpv7crrqgt5p40000gp/T/corpflow-bench/live-20261211T230816Z-6d2dabc/with/.context/state.json

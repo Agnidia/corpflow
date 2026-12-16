@@ -172,9 +172,13 @@ switching, so issues run truly in parallel. `<group>` is `milestone-{N}` or `iss
 For large monorepos, configure `worktree.sparsePaths` in project `settings.json` to check out only
 relevant directories — less per-worktree disk, faster init:
 
+<example_of_sparse_checkout_worktree_setting>
+
 ```json
 { "worktree": { "sparsePaths": ["src/", "tests/", "Package.swift"] } }
 ```
+
+</example_of_sparse_checkout_worktree_setting>
 
 #### Including gitignored paths (`.worktreeinclude`)
 

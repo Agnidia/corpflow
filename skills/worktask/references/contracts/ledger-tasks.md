@@ -17,6 +17,8 @@ same identity used in artifact names and in the destination side of a handoff ed
 side is a bare stage code. Hand-writing one — `skills/worktask/references/contracts/ledger-edges.md#layer-1-fallback` — uses the numbered id, or a
 split stage's four writers collide on one key. Full grammar: § Field notes — handoffs.
 
+<example_of_ledger_tasks_schema>
+
 ```yaml
 # …continued: WorktaskStateLedger.properties.tasks
   tasks:
@@ -29,7 +31,11 @@ split stage's four writers collide on one key. Full grammar: § Field notes — 
         status: { type: string, enum: [pending, in_progress, completed, blocked, skipped, failed, stale] }
 ```
 
+</example_of_ledger_tasks_schema>
+
 ##### tasks — routing & dependencies
+
+<example_of_tasks_routing_dependencies>
 
 ```yaml
 # …continued: WorktaskStateLedger.properties.tasks.additionalProperties.properties
@@ -42,7 +48,11 @@ split stage's four writers collide on one key. Full grammar: § Field notes — 
           description: "Routing + dispatch contract — schema in skills/worktask/references/state-ledger.md § JSON Schema."
 ```
 
+</example_of_tasks_routing_dependencies>
+
 ##### tasks — execution results
+
+<example_of_tasks_execution_results>
 
 ```yaml
 # …continued: WorktaskStateLedger.properties.tasks.additionalProperties.properties
@@ -60,6 +70,8 @@ split stage's four writers collide on one key. Full grammar: § Field notes — 
             next_batch: { type: string, description: "id of the next pending sub-batch, or absent when done" }
             updated_at: { type: string, format: date-time }
 ```
+
+</example_of_tasks_execution_results>
 
 ##### tasks — verdict → status
 
@@ -120,6 +132,8 @@ Read vs empty carries fail-safe: unreadable change set is unknown (every depende
 
 #### tasks — tests_executed, rework_runs
 
+<example_of_tasks_tests_executed_rework_runs>
+
 ```yaml
 # …continued: WorktaskStateLedger.properties.tasks.additionalProperties.properties
         tests_executed:
@@ -138,7 +152,11 @@ Read vs empty carries fail-safe: unreadable change set is unknown (every depende
         rework_pending: { type: boolean, description: "Transient. Set by --task-replay, consumed by the next completion merge" }
 ```
 
+</example_of_tasks_tests_executed_rework_runs>
+
 #### tasks — completed_via, last_error
+
+<example_of_tasks_completed_via_last_error>
 
 ```yaml
 # …continued: WorktaskStateLedger.properties.tasks.additionalProperties.properties
@@ -157,7 +175,11 @@ Read vs empty carries fail-safe: unreadable change set is unknown (every depende
             ref: { type: string, description: "pointer into .context/errors/<agent>.md (e.g. #retry-1)" }
 ```
 
+</example_of_tasks_completed_via_last_error>
+
 #### tasks — worktree
+
+<example_of_tasks_worktree>
 
 ```yaml
 # …continued: WorktaskStateLedger.properties.tasks.additionalProperties.properties
@@ -168,3 +190,5 @@ Read vs empty carries fail-safe: unreadable change set is unknown (every depende
             path: { type: string }
             branch: { type: string }
 ```
+
+</example_of_tasks_worktree>

@@ -77,6 +77,8 @@ estimate; a Review flag mixed with another mode is a usage error.
 
 ## Examples
 
+<examples>
+
 ```
 /estimate ["<task description>"] [--quick|--detailed] [--stages] [--sequential] [--compare "<opt1> | <opt2>"] [--multiplier <hours>] [--ai-rate <amount>] [--dev-rate <amount>] [--no-review] [--review [--focus <areas>] [--update]] [--export csv [--dir <path>] [--delimiter <char>] [--validate]] [--platform <p>]
 /estimate "Add dark mode support"
@@ -91,7 +93,11 @@ estimate; a Review flag mixed with another mode is a usage error.
 /estimate --detailed "Payments" --no-review                 # skip the inline review step
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 ### Quick Estimation
 ```markdown
@@ -142,6 +148,8 @@ Emit `## 3-Stage Plan: <task>` — one row per stage (Required, Nice-to-have, v1
 with columns Stage, Scope, SP, Hours, Buffer (10%), Total. Column definitions, stage
 definitions, sequential rules, calendar month billing and gate criteria:
 `skills/shared/three-stage-planning.md § Stage Budget Template`.
+
+</output_format>
 
 ## Review Step (inline, `--detailed`)
 

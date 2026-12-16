@@ -7,6 +7,8 @@ Procedure routing: [orchestration](orchestration.md).
 <!-- canonical-body:start -->
 #### Step 7
 
+<example_of_settle_by_derived_status>
+
 ```typescript
     // 7. Settle by the status Step 6.5 derived from the verdict. Stamping over it would undo
     //    the writer's map; re-read, since Layers 2/3 wrote after the step-4.0 snapshot.
@@ -24,7 +26,11 @@ Procedure routing: [orchestration](orchestration.md).
   }
 ```
 
+</example_of_settle_by_derived_status>
+
 ##### Step 7a — the mailbox round, before both batches
+
+<example_of_mailbox_round_before_both_batches>
 
 ```typescript
   // …continued: after the for-loop, inside the while. A reply relayed here never reaches the
@@ -40,7 +46,11 @@ Procedure routing: [orchestration](orchestration.md).
   spawnSync("bash", [MB, "sweep"]);   // one expired leg, then the user_decision the batch shows
 ```
 
+</example_of_mailbox_round_before_both_batches>
+
 ##### Step 7a — permission batch, at the boundary
+
+<example_of_permission_batch_at_the_boundary>
 
 ```typescript
   // …continued: after the mailbox round, inside the while
@@ -54,7 +64,11 @@ Procedure routing: [orchestration](orchestration.md).
     if (b.mode === "megatask_park" && b.park) return stopParked(b.park);
 ```
 
+</example_of_permission_batch_at_the_boundary>
+
 ##### Step 7a — one prompt, then each resume
+
+<example_of_one_prompt_then_each_resume>
 
 ```typescript
   // …continued: permission needs and typed needs are asked in the same round.
@@ -67,7 +81,11 @@ Procedure routing: [orchestration](orchestration.md).
   for (const need of typed.needs) resumeTypedNeed(need, answerFor(answers, need.task_id));
 ```
 
+</example_of_one_prompt_then_each_resume>
+
 ##### Step 7a — wake on the earliest deadline
+
+<example_of_wake_on_the_earliest_deadline>
 
 ```typescript
   // …continued: nothing dispatched, nothing asked, and an ask still open. Both paths only wake
@@ -86,6 +104,8 @@ Procedure routing: [orchestration](orchestration.md).
 }
 ```
 
+</example_of_wake_on_the_earliest_deadline>
+
 ##### Step 7a — the parked-need arms
 
 The boundary code above calls helpers whose bodies and rules live in
@@ -101,6 +121,8 @@ The boundary code above calls helpers whose bodies and rules live in
 
 ##### Step 7 — loop-back arm
 
+<example_of_loop_back_arm>
+
 ```typescript
 // Re-dispatching the gate row against unchanged code only burns retries, so the DV rows it
 // depends on go back first; Step 4.6 then injects the gate's findings into their prompt.
@@ -112,7 +134,11 @@ function loopBackToDV(ledger, gateId, gateRow) {
   let dvRows = picked.status === 0 ? picked.stdout.split("\n").filter(Boolean) : [];
 ```
 
+</example_of_loop_back_arm>
+
 ##### Step 7 — loop-back, full-set fallback
+
+<example_of_loop_back_full_set_fallback>
 
 ```typescript
   // …continued: loopBackToDV body. Helper failure or empty output: the full transitive set.
@@ -126,7 +152,11 @@ function loopBackToDV(ledger, gateId, gateRow) {
   }
 ```
 
+</example_of_loop_back_full_set_fallback>
+
 ##### Step 7 — loop-back, replay then stamp
+
+<example_of_loop_back_2>
 
 ```typescript
   // …continued: loopBackToDV body. Counts are read before any replay: --cascade clears
@@ -144,3 +174,5 @@ function loopBackToDV(ledger, gateId, gateRow) {
   }
 }
 ```
+
+</example_of_loop_back_2>

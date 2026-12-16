@@ -158,6 +158,8 @@ The budget does not depend on the grammar. DocC `///`, TSDoc/JSDoc `@param`, KDo
 Python docstring `Args:` and Doxygen `\param` all take one short sentence per entry, and omit it
 when the signature already says it. DocC spells the shape:
 
+<example_of_doc_block_shape>
+
 ```swift
 /// Posts the announcement only while VoiceOver is running.
 ///
@@ -166,6 +168,8 @@ when the signature already says it. DocC spells the shape:
 ///   - delay: Optional delay before announcing, so the announcement lands
 ///     after view transitions complete.
 ```
+
+</example_of_doc_block_shape>
 
 ### Shell
 
@@ -242,10 +246,14 @@ not cut a keep-list comment because its neighbours are bare.
 
 ## Examples
 
+<examples>
+
 ### Contract block, compacted
 
 Nine lines restate the decode path; four keep the trust boundary,
 the default and the fail-closed rule. Before:
+
+<example_of_compacted_contract_doc_comment>
 
 ```swift
 /// Publishes the policy a provider starts with (ADR 0027 D2), the content filter and the
@@ -259,7 +267,11 @@ the default and the fail-closed rule. Before:
 /// store denies every flow, so a broken policy never switches enforcement off.
 ```
 
+</example_of_compacted_contract_doc_comment>
+
 ### Contract block, after
+
+<example_of_contract_block_2>
 
 ```swift
 /// Publishes the start policy a provider begins with (ADR 0027 D2).
@@ -269,9 +281,13 @@ the default and the fail-closed rule. Before:
 /// never cuts the network. A refused document publishes nothing: the empty store denies every flow.
 ```
 
+</example_of_contract_block_2>
+
 ### Agent boilerplate, removed
 
 A generated function body carries change context, step narration and a stamp. Before:
+
+<example_of_agent_boilerplate>
 
 ```swift
 func loadFeed() async throws -> [Post] {
@@ -285,7 +301,11 @@ func loadFeed() async throws -> [Post] {
 }
 ```
 
+</example_of_agent_boilerplate>
+
 After:
+
+<example_of_agent_boilerplate_2>
 
 ```swift
 func loadFeed() async throws -> [Post] {
@@ -293,6 +313,8 @@ func loadFeed() async throws -> [Post] {
     return posts.filter { !$0.isHidden }
 }
 ```
+
+</example_of_agent_boilerplate_2>
 
 The change context goes to the commit message. The step lines repeat the code. "Currently only
 drafts" goes stale; if callers rely on what `isHidden` covers, that contract belongs on `isHidden`.
@@ -311,12 +333,16 @@ owns per-client limits". The known gap is on the keep list, so the full sentence
 A ~35-line `///` on a navigation helper, with restart narrative, resolution order
 and an issue tag, becomes:
 
+<example_of_essay_doc_comment_cut_down>
+
 ```swift
 /// Opens the skin map for a persisted analysis without running a camera
 /// session, reconstruction, or network call.
 /// - Parameter analysisID: The persisted analysis to display.
 func openPersistedSkinMap(analysisID: AnalysisID) { … }
 ```
+
+</example_of_essay_doc_comment_cut_down>
 
 The why-narrative moves to the PR and `development-N.md § Decisions`; the issue tag goes, because
 it is provenance, not a logic change.
@@ -331,3 +357,5 @@ The same shape, the same fix:
 - **Shell**: 4 lines citing `DR-3 / AC-6`, the reviewer exchange and the staging measurement
   above `MAX_RETRIES=3` become `# Stop at 3 because later retries never recovered and only widened
   the partial-upload window.`
+
+</examples>
