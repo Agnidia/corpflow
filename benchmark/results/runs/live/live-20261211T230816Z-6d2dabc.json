@@ -1,0 +1,288 @@
+{
+  "run_id": "live-20261211T230816Z-6d2dabc",
+  "timestamp_utc": "2026-12-11T23:08:17Z",
+  "mode": "live",
+  "git_sha": "6d2dabc",
+  "budget_usd": 50.0,
+  "paths": {
+    "with": {
+      "tokens": {
+        "in": null,
+        "out": null,
+        "total": null,
+        "cache_read": null,
+        "cache_creation": null
+      },
+      "cost_usd": null,
+      "wall_clock_s": 0.0,
+      "loc_produced": 0,
+      "test_count": 0,
+      "coverage_pct": null,
+      "estimate_complexity_score": 0,
+      "stage_count": 0,
+      "pass_fail": "fail",
+      "app_path": null
+    },
+    "without": {
+      "tokens": {
+        "in": 96,
+        "out": 135738,
+        "total": 135834,
+        "cache_read": 3314090,
+        "cache_creation": 282313
+      },
+      "cost_usd": 5.5189276,
+      "wall_clock_s": 1170.2699,
+      "loc_produced": 0,
+      "test_count": 0,
+      "coverage_pct": null,
+      "estimate_complexity_score": 0,
+      "stage_count": 5,
+      "pass_fail": "fail",
+      "app_path": null
+    }
+  },
+  "comparison": {
+    "loc_produced": {
+      "with": 0,
+      "without": 0,
+      "delta": 0
+    },
+    "test_count": {
+      "with": 0,
+      "without": 0,
+      "delta": 0
+    },
+    "coverage_pct": {
+      "with": null,
+      "without": null,
+      "delta": null
+    },
+    "wall_clock_s": {
+      "with": 0.0,
+      "without": 1170.2699,
+      "delta": -1170.2699
+    },
+    "estimate_complexity_score": {
+      "with": 0,
+      "without": 0,
+      "delta": 0
+    },
+    "stage_count": {
+      "with": 0,
+      "without": 5,
+      "delta": -5
+    },
+    "tokens_total": {
+      "with": null,
+      "without": 135834,
+      "delta": null
+    },
+    "cost_usd": {
+      "with": null,
+      "without": 5.5189276,
+      "delta": null
+    }
+  },
+  "live_partial": true,
+  "stages": [
+    {
+      "stage": "PL",
+      "fresh_in": 6,
+      "cache_creation": 26114,
+      "cache_read": 50040,
+      "out": 13494,
+      "cost_usd": 0.48882400000000004,
+      "coverage": {
+        "agents": [],
+        "skills": [],
+        "commands": [],
+        "tool_calls": 2
+      },
+      "arm": "without",
+      "parent_fresh_in": 6,
+      "parent_cache_creation": 26114,
+      "parent_cache_read": 50040,
+      "parent_out": 13494,
+      "duration_s": 122.6027173330076,
+      "diagnostics": {
+        "tool_output_characters": 505,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "artifact_characters": null,
+        "handoff_characters": null,
+        "handoff_sizes": null,
+        "instruction_fingerprint": null,
+        "ledger_summary": null,
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    },
+    {
+      "stage": "AR",
+      "fresh_in": 8,
+      "cache_creation": 45433,
+      "cache_read": 88479,
+      "out": 26294,
+      "cost_usd": 0.9070718,
+      "coverage": {
+        "agents": [],
+        "skills": [],
+        "commands": [],
+        "tool_calls": 3
+      },
+      "arm": "without",
+      "parent_fresh_in": 8,
+      "parent_cache_creation": 45433,
+      "parent_cache_read": 88479,
+      "parent_out": 26294,
+      "duration_s": 235.13072566594929,
+      "diagnostics": {
+        "tool_output_characters": 21016,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "artifact_characters": null,
+        "handoff_characters": null,
+        "handoff_sizes": null,
+        "instruction_fingerprint": null,
+        "ledger_summary": null,
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    },
+    {
+      "stage": "TL",
+      "fresh_in": 6,
+      "cache_creation": 20240,
+      "cache_read": 53564,
+      "out": 3121,
+      "cost_usd": 0.11753840000000002,
+      "coverage": {
+        "agents": [],
+        "skills": [],
+        "commands": [],
+        "tool_calls": 2
+      },
+      "arm": "without",
+      "parent_fresh_in": 6,
+      "parent_cache_creation": 20240,
+      "parent_cache_read": 53564,
+      "parent_out": 3121,
+      "duration_s": 22.477204459020868,
+      "diagnostics": {
+        "tool_output_characters": 12546,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "artifact_characters": null,
+        "handoff_characters": null,
+        "handoff_sizes": null,
+        "instruction_fingerprint": null,
+        "ledger_summary": null,
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    },
+    {
+      "stage": "DV",
+      "fresh_in": 60,
+      "cache_creation": 135868,
+      "cache_read": 2821086,
+      "out": 83231,
+      "cost_usd": 3.3160212,
+      "coverage": {
+        "agents": [],
+        "skills": [],
+        "commands": [],
+        "tool_calls": 30
+      },
+      "arm": "without",
+      "parent_fresh_in": 60,
+      "parent_cache_creation": 135868,
+      "parent_cache_read": 2821086,
+      "parent_out": 83231,
+      "duration_s": 700.4230497499811,
+      "diagnostics": {
+        "tool_output_characters": 86548,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "artifact_characters": null,
+        "handoff_characters": null,
+        "handoff_sizes": null,
+        "instruction_fingerprint": null,
+        "ledger_summary": null,
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    },
+    {
+      "stage": "DR",
+      "fresh_in": 16,
+      "cache_creation": 54658,
+      "cache_read": 300921,
+      "out": 9598,
+      "cost_usd": 0.6894722,
+      "coverage": {
+        "agents": [],
+        "skills": [],
+        "commands": [],
+        "tool_calls": 8
+      },
+      "arm": "without",
+      "parent_fresh_in": 16,
+      "parent_cache_creation": 54658,
+      "parent_cache_read": 300921,
+      "parent_out": 9598,
+      "duration_s": 89.63615491596283,
+      "diagnostics": {
+        "tool_output_characters": 82602,
+        "tool_output_unit": "Unicode characters; not tokens",
+        "environment_failure_count": 0,
+        "environment_failure_repetitions": 0,
+        "environment_failures": [],
+        "truncation_count": 0,
+        "artifact_characters": null,
+        "handoff_characters": null,
+        "handoff_sizes": null,
+        "instruction_fingerprint": null,
+        "ledger_summary": null,
+        "output_usage_basis": "provider-reported output; reasoning-inclusive when reported by the provider"
+      }
+    }
+  ],
+  "era": {
+    "harness": "python-3",
+    "provider": "claude",
+    "source_digest": "855acac6a5d4577f57ca4043ba58692242c69f5021193ca6b22394f4d1a0f55b",
+    "pricing": {
+      "basis": "CLI-reported USD",
+      "source": "result.total_cost_usd"
+    },
+    "prompt_contract": "scripted-cli-v5",
+    "model_pins": {
+      "PL": "claude-opus-5-5",
+      "AR": "claude-opus-5-5",
+      "TL": "claude-sonnet-5-5",
+      "DV": "claude-opus-5-5",
+      "DR": "claude-opus-5-5",
+      "SR": "claude-opus-5-5",
+      "QA": "claude-sonnet-5-5",
+      "DC": "claude-haiku-5-5",
+      "FN": "claude-sonnet-5-5",
+      "ST": "claude-sonnet-5-5"
+    },
+    "cli_version": "2.1.345 (Claude Code)",
+    "plugin_version": "4.2.0",
+    "plugins_without": [],
+    "config_leaks": {
+      "without": []
+    }
+  }
+}

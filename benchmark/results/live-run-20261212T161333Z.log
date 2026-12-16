@@ -1,0 +1,12 @@
+[1;36m[benchmark][0m warming up ttt-template build (untimed)…
+[1;36m[benchmark][0m LIVE mode (opt-in). budget=$25.00 run_id=live-20261212T161334Z-6d2dabc-with
+[1;36m[benchmark][0m dispatching via frozen seam…
+preflight: without ok, plugins [], cost $0.0015
+preflight: with ok, plugins ['corpflow@4.2.0', 'apple-developer@1.41.3'], cost $0.0067
+ledger seeded at /private/var/folders/rs/7nnkz5qd7csgpv7crrqgt5p40000gp/T/corpflow-bench/live-20261212T161334Z-6d2dabc-with/with/.context/state.json
+live run stopped: with arm hit the usage limit: "You've hit your weekly limit · resets Dec 15 at 6pm (Europe/Kiev)"; resets at 2026-12-15T16:00:00Z (waiting 71.4h would exceed the 6h cap (0.0h already waited)); partial record at /Volumes/internal/Projects/igrsoft/ai-agents/corpflow/benchmark/results/runs/live-arm/live-20261212T161334Z-6d2dabc-with.json; completed stages are kept, rerun after the reset
+[report] wrote /Volumes/internal/Projects/igrsoft/ai-agents/corpflow/benchmark/results/result.html
+[1;36m[benchmark][0m result.html regenerated for live-20261212T161334Z-6d2dabc-with.
+[report] wrote /Volumes/internal/Projects/igrsoft/ai-agents/corpflow/benchmark/results/runs/live-arm/live-20261212T161334Z-6d2dabc-with.html
+[analyze] wrote /Volumes/internal/Projects/igrsoft/ai-agents/corpflow/benchmark/results/runs/live-arm/live-20261212T161334Z-6d2dabc-with.md
+[1;31m[benchmark][0m live dispatch returned rc=6 (record, if any, at /Volumes/internal/Projects/igrsoft/ai-agents/corpflow/benchmark/results/runs/live-arm/live-20261212T161334Z-6d2dabc-with.json)

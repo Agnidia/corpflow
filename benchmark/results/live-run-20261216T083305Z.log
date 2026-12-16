@@ -1,0 +1,13 @@
+[1;36m[benchmark][0m warming up ttt-template build (untimed)…
+[1;36m[benchmark][0m LIVE mode (opt-in). budget=$25.00 run_id=live-20261216T083305Z-6d2dabc-with
+[1;36m[benchmark][0m dispatching via frozen seam…
+preflight: without ok, plugins [], cost $0.0015
+preflight: with ok, plugins ['corpflow@4.2.0', 'apple-developer@1.41.3'], cost $0.0056
+ledger seeded at /private/var/folders/rs/7nnkz5qd7csgpv7crrqgt5p40000gp/T/corpflow-bench/live-20261216T083305Z-6d2dabc-with/with/.context/state.json
+[1;36m[benchmark][0m arm record kept out of history: /Volumes/internal/Projects/igrsoft/ai-agents/corpflow/benchmark/results/runs/live-arm/live-20261216T083305Z-6d2dabc-with.json
+[1;36m[benchmark][0m join both arms with: harness/bin/bench-pair --a <with> --b <without> --out <record>
+[report] wrote /Volumes/internal/Projects/igrsoft/ai-agents/corpflow/benchmark/results/result.html
+[1;36m[benchmark][0m result.html regenerated for live-20261216T083305Z-6d2dabc-with.
+[report] wrote /Volumes/internal/Projects/igrsoft/ai-agents/corpflow/benchmark/results/runs/live-arm/live-20261216T083305Z-6d2dabc-with.html
+[analyze] wrote /Volumes/internal/Projects/igrsoft/ai-agents/corpflow/benchmark/results/runs/live-arm/live-20261216T083305Z-6d2dabc-with.md
+[1;36m[benchmark][0m done (live).

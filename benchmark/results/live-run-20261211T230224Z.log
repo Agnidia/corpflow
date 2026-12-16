@@ -1,0 +1,8 @@
+[1;36m[benchmark][0m warming up ttt-template build (untimed)…
+[1;36m[benchmark][0m LIVE mode (opt-in). budget=$50.00 run_id=live-20261211T230225Z-6d2dabc
+[1;36m[benchmark][0m dispatching via frozen seam…
+live run refused: plugin-isolation preflight: without arm baseline arm loaded plugins ['orca-agent-view@0.2.0', 'cc-plugin-verbs@unversioned']; expected none. (saw ['orca-agent-view@0.2.0', 'cc-plugin-verbs@unversioned']); nothing was dispatched
+live run refused: plugin-isolation preflight: with arm unexpected plugins loaded ['orca-agent-view@0.2.0', 'cc-plugin-verbs@unversioned']; expected only corpflow and ['apple-developer@apple-developer']. (saw ['corpflow@4.2.0', 'orca-agent-view@0.2.0', 'apple-developer@1.31.0', 'cc-plugin-verbs@unversioned']); nothing was dispatched
+[report] wrote /Volumes/internal/Projects/igrsoft/ai-agents/corpflow/benchmark/results/result.html
+[1;36m[benchmark][0m result.html regenerated for live-20261211T230225Z-6d2dabc.
+[1;31m[benchmark][0m live dispatch returned rc=5 (record, if any, at /Volumes/internal/Projects/igrsoft/ai-agents/corpflow/benchmark/results/runs/live/live-20261211T230225Z-6d2dabc.json)
