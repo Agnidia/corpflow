@@ -62,6 +62,14 @@ STATE_FILE="$CONTEXT_DIR/state.json"
 
 mkdir -p "$LOG_DIR"
 
+# The compacting agent's earlier reads left its context, so read-dedupe.sh must let it read
+# them again. Same key derivation as that hook; another agent's ledger stays.
+if [ -n "$PAYLOAD" ] && command -v jq > /dev/null 2>&1; then
+  _RD_KEY=$(printf '%s' "$PAYLOAD" | jq -j '(.session_id // "nosession") + "." + ((.agent_id // "main") | tostring)' 2> /dev/null \
+    | tr -c 'A-Za-z0-9_.-' '_' || true)
+  [ -z "$_RD_KEY" ] || [ -L "$LOG_DIR/.read-ledger" ] || rm -f "$LOG_DIR/.read-ledger/$_RD_KEY.tsv"
+fi
+
 TS=$(date -u +%Y%m%d-%H%M%S)
 CHECKPOINT="$CONTEXT_DIR/state.checkpoint-$TS.json"
 
