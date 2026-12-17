@@ -4,6 +4,8 @@ Read when running in megatask/worktree mode, inside a Conductor workspace clone,
 
 ## Workspace Detection
 
+<example_of_workspace_detection>
+
 ```typescript
 const task = state.tasks[currentTaskId];
 const workspacePath = task.metadata?.workspace_path;
@@ -14,6 +16,8 @@ const isolation = task.metadata?.isolation;  // always 'worktree' for file-writi
 // non-isolated stages), .context/ at the repo root.
 const contextPath = isolation === 'worktree' ? `${workspacePath}/.context` : '.context';
 ```
+
+</example_of_workspace_detection>
 
 ## Path Resolution
 
@@ -107,6 +111,8 @@ Base-ref, background, and lifecycle rules for the DV stage worktree. `agents/dev
 
 All DV operations use the worktree path prefix — isolation is always active. `EnterWorktree`/`ExitWorktree` enter and leave worktree contexts; `EnterWorktree` takes a `path` to target a specific worktree and can switch between Claude-managed worktrees mid-session without `ExitWorktree` first. Build/test with `--package-path {workdir}`, git with `git -C {workdir}`. For large repos, `worktree.sparsePaths` reduces checkout size. See `skills/megatask/SKILL.md`.
 
+**Worktree exit can be refused.** `ExitWorktree` refuses to remove a tree while a background subagent or shell command may still run in it. It also asks before it removes a tree that may hold unsaved work, and is refused when nobody can answer (headless, don't-ask mode). Before cleanup, confirm that no stream agent of this worktask is live in the tree (`facts.dispatched_agents[]`, `claude agents --json`). On a refusal, keep the tree and record `cleanup deferred: <path> (<reason>)` in the FN handoff. Then go on with the rest of FN: a kept tree never fails the stage. Never pass `discard_changes` unless the operator asks for it in this turn. Under the Bash sandbox, `git worktree add`, `move` and `remove` fail read-only, so run them unsandboxed.
+
 ##### The tree is pinned at dispatch
 
 Each DV ledger row's tree is fixed before `Agent()`: the row's agent enters exactly `tasks.DV<k>.metadata.workspace_path`. The orchestrator serializes shared-tree streams when `WORKSPACE_ROOT` pins its session, or re-pins concurrent streams to separate trees otherwise (rule: `skills/worktask/references/contracts/artifact-map.md § Pinning a row's tree`). A linked worktree alone does not signal a pinned session. Agent frontmatter `isolation`, the Agent tool's `isolation: "worktree"`, and glob conventions cannot select the assigned tree. They can hand the stage a different tree, which `dv-tree-preflight.sh --assigned` (`agents/developer.md § D0.0a`) blocks.
@@ -121,7 +127,7 @@ A fresh worktree per delegation is the intent, not a guarantee. Assert it with `
 
 ##### Base-ref resolution
 
-`worktree.baseRef` sets the base of every worktree Claude Code creates (`EnterWorktree` without a `path`, `--worktree`, `isolation: worktree` subagents): `fresh`, the default, branches from `origin/<default-branch>` and drops unpushed work; `head` branches from local HEAD — inside a linked worktree, that worktree's HEAD. The plugin's own trees (megatask `init-worktree.sh`, pinned DV streams) come from `git worktree add` with an explicit base, so the setting only reaches a harness-created tree, and there the plugin needs `head` to carry the worktask's in-progress branch. A plugin cannot set it — plugin `settings.json` accepts only `agent` and `subagentStatusLine` — so the user sets `"worktree": {"baseRef": "head"}` in `.claude/settings.json` (shared) or `~/.claude/settings.json`.
+`worktree.baseRef` sets the base of every worktree Claude Code creates (`EnterWorktree` without a `path`, `--worktree`, `isolation: worktree` subagents): `fresh`, the default, branches from `origin/<default-branch>` and drops unpushed work; `head` branches from local HEAD — inside a linked worktree, that worktree's HEAD. The plugin's own trees (megatask `init-worktree.sh`, pinned DV streams) come from `git worktree add` with an explicit base, so the setting only reaches a harness-created tree, and there the plugin needs `head` to carry the worktask's in-progress branch. A plugin cannot set it — plugin `settings.json` accepts only `agent`, which is now deprecated — so the user sets `"worktree": {"baseRef": "head"}` in `.claude/settings.json` (shared) or `~/.claude/settings.json`.
 
 ##### Per-task base override
 
@@ -153,4 +159,4 @@ Background subagents spawned via `claude agents` cannot escape their assigned wo
 
 ##### Background session lifecycle
 
-Background agents launched via `/bg` or `←←` preserve the active permission mode across retire/wake — a `bypassPermissions` parent does not revert to `default` after the daemon hibernates. Sub-agents in isolated worktrees get Read/Edit access to their own worktree automatically, and keep write and Bash access there when the main session enters or exits a different worktree. A worktree-isolated subagent loads the project CLAUDE.md once, not again from the worktree copy. A background session stays reopenable from `claude agents` after its worktree is removed. Stalled subagents fail with a clear error after 10 minutes — surface and retry rather than waiting. Subagents resumed via `SendMessage` restore their explicit spawn `cwd`. "Always allow" rules save at the repository root and persist across every worktree of that repo, so a rule approved in one background/worktree session is not re-prompted in a sibling worktree.
+Background agents launched via `/bg` or `←←` preserve the active permission mode across retire/wake — a `bypassPermissions` parent does not revert to `default` after the daemon hibernates. Sub-agents in isolated worktrees get Read/Edit access to their own worktree automatically, and keep write and Bash access there when the main session enters or exits a different worktree. A worktree-isolated subagent loads the project CLAUDE.md once, not again from the worktree copy. Project skills, commands and agents stay loaded after a session enters a worktree, and after their folder vanishes and returns mid-session, as with `git stash`. A background session stays reopenable from `claude agents` after its worktree is removed. Stalled subagents fail with a clear error after 10 minutes — surface and retry rather than waiting. Subagents resumed via `SendMessage` restore their explicit spawn `cwd`. "Always allow" rules save at the repository root and persist across every worktree of that repo, so a rule approved in one background/worktree session is not re-prompted in a sibling worktree.

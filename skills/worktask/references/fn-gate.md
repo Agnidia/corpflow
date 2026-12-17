@@ -76,12 +76,16 @@ All five FN-gate audit lines use `subject:"FN<run_index>"`, mirroring the PL-gat
 
 Checkpoint path (default) — park, then approve or reject:
 
+<example_of_park_then_approve_or_reject>
+
 ```json
 {"actor":"orchestrator","action":"fn_gate_waiting","subject":"FN<N>","result":"ok"}
 {"actor":"orchestrator","action":"approval_received","subject":"FN<N>","result":"ok"}
 {"actor":"orchestrator","action":"approval_rejected","subject":"FN<N>","result":"rejected"}
 {"actor":"orchestrator","action":"fn_revision_dispatched","subject":"FN<N>","result":"ok","metadata":{"revision_count":1,"routed_to":"DV"}}
 ```
+
+</example_of_park_then_approve_or_reject>
 
 ### Audit — reject-resume line
 
@@ -91,9 +95,13 @@ The `fn_revision_dispatched` line is written once per fix round on the resume pa
 
 Bypass path (`--auto=[finalization]` / `--emergency`, or a gate stamped `"bypass"` by `/megatask`) — one line before the FN stage runs:
 
+<example_of_audit_bypass_path>
+
 ```json
 {"actor":"orchestrator","action":"fn_gate_bypass","subject":"FN<N>","result":"ok","reason":"unattended"}
 ```
+
+</example_of_audit_bypass_path>
 
 # Post-Worktask Self-Improvement
 
@@ -109,7 +117,7 @@ After the execution loop exits (all tasks completed, including ST), the orchestr
 ### Step 5 — delegate by enforcement form
 
 5. Group the checked proposals by their `Enforcement:` value
-   (`skills/self-improvement/SKILL.md § Hand-off to the applying agent`): `judgement` →
+   (`skills/self-improvement/SKILL.md § Handoff to the applying agent`): `judgement` →
    `prompt-engineer`, `mechanical` → `workflow-engineer`. An item with no valid `Enforcement:` value
    (missing, or other than `mechanical` or `judgement`) goes to neither agent; count it in
    `skipped_count` and name it to the user. Per non-empty group, resolve the model like every
@@ -121,6 +129,8 @@ After the execution loop exits (all tasks completed, including ST), the orchestr
 #### Step 5 — one dispatch per group
 
 Run the two dispatches one after the other, never in parallel: both commit to the same branch.
+
+<example_of_one_dispatch_per_group>
 
 ```typescript
 // form: "mechanical" | "judgement" — the group's Enforcement value
@@ -136,15 +146,22 @@ Agent({
 });
 ```
 
+</example_of_one_dispatch_per_group>
+
 Each proposal lands as its own commit. The `version:` bump goes only to a target with frontmatter
-(`skills/self-improvement/SKILL.md § Hand-off to the applying agent`).
+(`skills/self-improvement/SKILL.md § Handoff to the applying agent`).
 
 ### Steps 6–7 — audit & terminate
 
 6. Append one line to `.context/logs/audit.jsonl`:
+
+   <example_of_self_improvement_applied_audit_row>
+
    ```json
    {"actor": "orchestrator", "action": "self_improvement_applied", "subject": "<worktask_id>", "applied_count": N, "skipped_count": M, "result": "ok"}
    ```
+
+   </example_of_self_improvement_applied_audit_row>
 
 7. Terminate: the worktask is complete. Do not re-enter the execution loop.
 

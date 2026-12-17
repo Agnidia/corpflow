@@ -38,7 +38,7 @@ Claude Code's own internal agents (prompt suggestions, `/btw`) also fire `Subage
 
 | Hook Event | Fires When | Matcher | Payload Fields |
 | --- | --- | --- | --- |
-| `InstructionsLoaded` | A rule or nested CLAUDE.md loads, including on Write/Edit inside its scope and on a single-file Bash `cat`/`head`/`tail`/`sed -n`/`grep` view (2.1.293) | — | `agent_id`, `agent_type` when a subagent's file access loaded it; effort for rules and nested CLAUDE.md loaded on file access |
+| `InstructionsLoaded` | A rule or nested CLAUDE.md loads, including on Write/Edit inside its scope and on a single-file Bash `cat`/`head`/`tail`/`sed -n`/`grep` view | — | `agent_id`, `agent_type` when a subagent's file access loaded it; effort for rules and nested CLAUDE.md loaded on file access |
 
 ### Notification as resume wake-up
 
@@ -64,7 +64,7 @@ The Agent tool has no `resume` parameter; use `SendMessage` to reach running age
 ### Compaction recovery & hook-output guards
 
 - `PreCompact` fires before automatic compaction and blocks it with exit code 2. The managed `hooks/precompact-checkpoint.sh` (in `plugin.json`) snapshots `.context/state.json` to `.context/state.checkpoint-<ts>.json` on every compaction and never blocks (always exit 0).
-- `<system-reminder>` tags in hook output are escaped before they reach Claude (2.1.292); corpflow hooks never rely on them.
+- `<system-reminder>` tags in hook output are escaped before they reach Claude; corpflow hooks never rely on them.
 - Parent agents recover subagent results after compaction; killed or interrupted background agents keep partial results in context. `PostCompact` can re-inject critical state: the managed `skills/context-compression/scripts/post-compact-recovery.sh` writes `.context/logs/post-compact-<ts>.json`. It is registered and recurrence-guarded (`manifest-parity.bats`) but has never been observed firing — a real compaction cannot be simulated in CI — so treat it as registered, not confirmed working.
 
 #### SessionEnd finalization
@@ -82,7 +82,7 @@ Its `plugin.json` entry carries `"timeout": 5`, which bounds the run. Without a 
 
 - PreToolUse/PostToolUse hooks receive `file_path` as an absolute path for Write/Edit/Read; `UserPromptSubmit` hooks receive `hookSpecificOutput.sessionTitle`.
 - Plugins declare long-running background monitors via the `monitors` manifest key — they stream events into the session without occupying a foreground tool call.
-- Stalled subagents fail with a clear error after 10 minutes; surface it and retry or escalate rather than waiting (`skills/agent-coordination/SKILL.md § Stall Timeout`).
+- Stalled subagents fail with a clear error after 10 minutes; surface it and retry or escalate rather than waiting (§ Stall Timeout).
 
 ### Gate-feedback contract & Stop/SubagentStop additionalContext
 
@@ -91,6 +91,8 @@ Stop and SubagentStop hooks may return `hookSpecificOutput.additionalContext` to
 #### Screenshot-gate block payload
 
 `dv-screenshot-gate.sh` reads the stopping task's `screenshots-<TASK_ID>.md` and blocks missing or invalid evidence; no captures passes only on `backend`/`systems`:
+
+<example_of_screenshot_gate_block_payload>
 
 ```json
 {
@@ -102,6 +104,8 @@ Stop and SubagentStop hooks may return `hookSpecificOutput.additionalContext` to
   }
 }
 ```
+
+</example_of_screenshot_gate_block_payload>
 
 #### Gate-side flag escalation
 
@@ -137,7 +141,20 @@ Stop/SubagentStop hook stdin includes `background_tasks` and `session_crons` arr
 - `session_crons_count: ((.session_crons // []) | length)`
 - `session_cron_ids: ((.session_crons // []) | map(.id // .cron_id // "unknown"))`
 
-Metadata only: the `dedupe_key` shape is unchanged.
+Metadata only: the `dedupe_key` shape is unchanged. A Monitor's script is listed with kind `monitor`, not `shell`. The capture reads only the ID, so the kind change does not affect it.
+
+### Compaction attribution
+
+When a subagent compacts, `PreCompact`, `PostCompact` and the post-compaction `SessionStart` payloads carry `agent_id` and `agent_type`. A main-session compaction carries neither. `hooks/precompact-checkpoint.sh` adds both to its `precompact_checkpoint` row. `post-compact-recovery.sh` reports them as `recovery.compacted_agent`, next to the audit-tail `interrupted_stage` inference, which it does not replace.
+
+### Newer events and hook semantics
+
+- `Interrupt` fires when a turn is interrupted and says who stopped it: a person, another session or the system. corpflow registers no handler for it.
+- `PreSkillShellCommand` can refuse a skill's or command's inline shell commands as they load. corpflow skills keep inline shell out of load time, so it needs no handler.
+- A hook's `"decision": "block"` holds in more cases. corpflow gates print `block` only on a real refusal (`model-switch-gate.sh`, `dv-screenshot-gate.sh`).
+- `"onFailure": "block"` also applies to `mcp_tool` hooks. In Code Mode, a PreToolUse hook that errors no longer refuses the call unless it sets `onFailure: block`, which corpflow's gate hooks do.
+- A host can set `CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME` to stop `-p --resume` from running a tool call that a hook deferred.
+- Long hooks in `-p` and SDK sessions send a progress heartbeat every 30 s, so the host does not end the turn as hung.
 
 ### OTEL attributes & log-event correlation
 
@@ -152,7 +169,7 @@ Metadata only: the `dedupe_key` shape is unchanged.
 - Log events carry `message.uuid`, `client_request_id` and `tool_source` for message-level correlation and tool provenance across spans and audit rows.
 - `CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH` sets the 60 KB truncation limit on OTEL content attributes — set it with `OTEL_RESOURCE_ATTRIBUTES` when a collector enforces a payload ceiling.
 - Log events emitted outside the turn's async context (background/notification-triggered) carry the interaction span's trace context, so a background-agent completion nests under the originating trace.
-- Session transcripts record the reasoning effort per assistant message and `subagentStatusLine` includes it; the `subagentStatusLine` payload also carries `agentType`, so a status script can tell custom subagent types apart (2.1.293) (pairs with § Hook Effort Visibility).
+- Session transcripts record the reasoning effort per assistant message (pairs with § Hook Effort Visibility). The `subagentStatusLine` setting is removed; subagent rows use the default look.
 
 #### BG-Task ID Schema Watch
 
@@ -167,6 +184,8 @@ Plugin-managed hooks ship in `.claude-plugin/plugin.json` (the current set is th
 ### Project-Level Configuration
 
 One `settings.json` block covering every hook shape — `matcher`, the conditional `if`, exec-form `command` + `args`, `http`, and `mcp_tool`:
+
+<example_of_project_level_configuration>
 
 ```json
 {
@@ -191,6 +210,8 @@ One `settings.json` block covering every hook shape — `matcher`, the condition
   }
 }
 ```
+
+</example_of_project_level_configuration>
 
 #### Hook entry shapes
 
@@ -234,7 +255,7 @@ Hyphenated matchers exact-match rather than substring-match, so a matcher meant 
 
 ### Hook Effort Visibility
 
-Hook payloads include `effort.level` (`low|medium|high|xhigh|max`), so audit/cost hooks can attribute spend to the effort tier without parsing model metadata. corpflow hooks read the payload only and write `"unknown"` when it has no `effort`. `$CLAUDE_EFFORT` is not a substitute: a haiku subagent's payload omits `effort` while the env var still holds the tier the `Agent` call requested (2.1.292). Tier model: `skills/shared/model-selection.md`.
+Hook payloads include `effort.level` (`low|medium|high|xhigh|max`), so audit/cost hooks can attribute spend to the effort tier without parsing model metadata. corpflow hooks read the payload only and write `"unknown"` when it has no `effort`. `$CLAUDE_EFFORT` is not a substitute: a haiku subagent's payload omits `effort` while the env var still holds the tier the `Agent` call requested. Tier model: `skills/shared/model-selection.md`.
 
 ### Error, config & compatibility semantics
 
@@ -255,7 +276,7 @@ Hook payloads include `effort.level` (`low|medium|high|xhigh|max`), so audit/cos
 #### Config-error hints & main-thread agents
 
 - A prompt-type or agent-type hook for `SessionStart`, `Setup` or `SubagentStart` is rejected at load ("use a command-type hook instead"): stage-lifecycle hooks that must react before any session message exists are `type: "command"` (or `type: "mcp_tool"`).
-- A `prompt` or `agent` hook written as an instruction ("Block commands that ...") now blocks what it names, and an instruction-style `prompt` hook on `Stop`/`SubagentStop` ends the turn early less often (2.1.294). corpflow ships only command hooks; re-check a sibling or user hook of either type.
+- A `prompt` or `agent` hook written as an instruction ("Block commands that ...") blocks what it names. corpflow ships only command hooks; re-check a sibling or user hook of either type.
 - Agent frontmatter `hooks:` and `mcpServers` apply in `--agent <name>` main-thread runs as well as subagent delegations, but only for project and user agents: a plugin agent ignores both in either context (§ Agent-scoped hooks live in plugin.json).
 
 ### Hook Terminal Sequences
@@ -337,9 +358,36 @@ MCP servers can request structured input mid-task via interactive forms or brows
 
 Use them to log elicitation requests for the audit trail, pre-fill known values from task metadata, and route complex elicitations to the right stage agent.
 
-## Hook reliability through Claude Code 2.1.303
+## Monitor Tool for Background Events
 
-Command and HTTP hooks accept `onFailure: "block"` from 2.1.295. Launch failures, unexpected exits,
+`Monitor` streams stdout from this session's own background scripts (Bash `run_in_background`) — event-driven, no polling loops. Waiting on a peer session to go idle is `notify_when_idle` instead (`references/cross-session-messaging.md § notify_when_idle, availability & preview collapse`); neither substitutes for the other. Launch with `run_in_background: true`, tee into `.context/logs/` so the capture outlives the watch (`logging-conventions`), note the returned shell ID, and attach `Monitor` to it. After Monitor detaches, the `.log` is still readable. In an unattended session (`-p`, SDK, CI, cloud) the background command itself stops at its Bash `timeout` (default 30 min, max 2 h), so a command that can run longer sets `timeout` explicitly (`references/headless-dispatch.md` § Print-mode runners — background time limit).
+
+```bash
+<command> 2>&1 | tee .context/logs/<kind>-<slug>-<ts>.log
+```
+
+### Per-Stage Monitor Usage
+
+| Stage | Background command → what Monitor watches |
+|-------|-------------------------------------------|
+| DV | `xcodebuild …` / `swift build` → compile + dependency-resolution errors; abort on first failure |
+| QA | `xcodebuild test …` → pass/fail per test, stop on first red; `xcrun simctl spawn … log stream` → runtime behavior |
+| IR | `ssh prod tail -f /var/log/app.log` → recurring error pattern |
+| DR/SR | `swiftlint --reporter json` → warnings streamed for severity triage |
+| RE | `xcodebuild archive …` → signing / archive steps; abort on signing failure |
+| FN | `gh run watch <run-id>` → PR check progress; skipped when `metadata.ci` is `"disabled"` (`skills/worktask/references/contracts/ledger-status.md § CI field`) |
+
+### Stall Timeout
+
+A subagent stalled >10 minutes fails with a clear error rather than hanging, and Monitor watches inherit the guard: no output for >10 min is a failure — escalate per § Retry / Escalate Matrix. Idle background shells may be reaped under memory pressure; set `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1` where a long-lived monitor or `tee` pipe must survive. The tee'd `.context/logs/*.log` is the durable record either way.
+
+### Watch Deadline
+
+Every Monitor watch carries a bounded deadline — at most 30 minutes, 10 inside a single-prompt (`-p`) run. On expiry Claude is notified to re-arm the watch: a step that outlives the deadline (QA `xcodebuild test`, RE `xcodebuild archive`, IR log tail) re-attaches Monitor on that notification instead of assuming one attach spans the whole operation. This adds to the stall-timeout guard above; it does not replace it. A re-armed watch cannot outlive the command: in an unattended session the command's own `timeout` (§ Monitor Tool for Background Events) is the outer bound.
+
+## Hook failure and payload rules
+
+Command and HTTP hooks accept `onFailure: "block"`. Launch failures, unexpected exits,
 timeouts, and invalid JSON/schema output block supported actions. A deliberate exit 0 still follows the hook's own decision.
 The plugin pins this behavior on its test-execution and decision-protection PreToolUse hooks and its PreModelSwitch gate.
 Advisory artifact checks and observational hooks retain their existing behavior.
@@ -348,19 +396,20 @@ Keep the stage-boundary harness as the enforcement mechanism when a completion h
 
 ### Payload validation and concurrency
 
-Async multiline JSON and SessionStart environment propagation are fixed in 2.1.295. SessionEnd while
-background commands run and plugin worktree hooks under `--worktree` are fixed in 2.1.300; `--tmux` remains excluded.
-Hook `updatedInput` is validated as tool input from 2.1.300; unknown keys are dropped and invalid input denies the call.
-Prompt and agent hooks run at most twelve instances per event concurrently from 2.1.302. Command hooks are unaffected.
-These releases do not confirm background notification ID keys, maxTurns partial keys, or model-switch/resume payload field names.
+Hook `updatedInput` is validated as tool input; unknown keys are dropped and invalid input denies the call.
+Plugin worktree hooks run under `--worktree`; `--tmux` remains excluded.
+Prompt and agent hooks run at most 24 at a time per session. corpflow registers command hooks only.
+A skill source registers at most 1,024 hooks and 16,384 matcher characters per session.
+Each PreCompact hook's output is cut at 10,000 characters. `precompact-checkpoint.sh` prints nothing to the model.
+A PreToolUse `ask` is kept when another hook's `defer` finishes first, and an embedding app gets its own hook's `ask` reason.
+An `mcp_tool` hook answer over 16 MiB refuses the call.
+Background notification ID keys, maxTurns partial keys, and model-switch/resume payload field names stay unconfirmed.
 
-## Claude Code 2.1.304–2.1.316 hook behavior
+### Subagent and tool events
 
-`SubagentStop` fires once, when a subagent finishes (2.1.311). Before, it fired about twice a minute per running subagent.
-`audit-subagent.sh` keeps its phantom-row suppression as a defense.
-Hooks that match `Bash` also run on the shell commands the `Monitor` tool starts (2.1.314). They can block or ask, not approve or rewrite.
-Probed at 2.1.316, the payload is `tool_name: "Bash"` with `tool_input.command`, so `test-execution-gate.sh` gates Monitor test runs unchanged.
-A hook `if` condition such as `Monitor(tail *)` matches Monitor commands as `Bash(tail *)` matches Bash (2.1.314).
-Each PreCompact hook's output is cut at 10,000 characters (2.1.314). `precompact-checkpoint.sh` prints nothing to the model.
-Prompt and agent hooks run at most 24 at a time per session (2.1.312). corpflow registers command hooks only.
-A skill source registers at most 1,024 hooks and 16,384 matcher characters per session (2.1.304).
+`SubagentStop` fires once, when a subagent finishes. `audit-subagent.sh` still writes no second row for a repeated `dedupe_key`.
+Hooks that match `Bash` also run on the shell commands the `Monitor` tool starts. They can block or ask, not approve or rewrite.
+The payload is `tool_name: "Bash"` with `tool_input.command`, so `test-execution-gate.sh` gates Monitor test runs unchanged.
+A hook `if` condition such as `Monitor(tail *)` matches Monitor commands as `Bash(tail *)` matches Bash.
+PostToolUse hooks run, with up to 10 seconds to finish, on tool calls that finish after a new message interrupts the turn. `test-execution-promote.sh` reads `is_interrupt` and keeps such a call inert.
+A Bash call that returns `backgroundTaskId` is a handle, not a result. A background subagent's shell command moves there after 3 minutes, and the result then carries `subagentCapApplied: true` and `timedOutAfterMs: 180000` beside partial stdout (confirmed from transcripts). `test-execution-promote.sh` discards the dedupe marker for it and writes a `test_run_backgrounded` row.

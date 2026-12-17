@@ -4,6 +4,8 @@
 
 Use Pencil's variable system instead of hardcoded values, and always read the existing tokens before writing new ones:
 
+<example_of_design_tokens_via_pencil_variables>
+
 ```typescript
 mcp__pencil__get_variables({ filePath })
 
@@ -21,6 +23,8 @@ mcp__pencil__set_variables({
   }
 })
 ```
+
+</example_of_design_tokens_via_pencil_variables>
 
 ## Naming Convention
 

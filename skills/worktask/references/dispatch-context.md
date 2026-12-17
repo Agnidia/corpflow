@@ -7,6 +7,8 @@ Procedure routing: [orchestration](orchestration.md).
 <!-- canonical-body:start -->
 #### Step 4.0
 
+<example_of_reread_live_ledger_each_iteration>
+
 ```typescript
     // 4.0. Re-read the live ledger every iteration — dispatched_agents[], last_error and
     //      facts.capabilities evolve per stage. state.json is ≤500 tokens; an unreadable
@@ -23,7 +25,11 @@ Procedure routing: [orchestration](orchestration.md).
     full.description = INJECTION_SPLIT;
 ```
 
+</example_of_reread_live_ledger_each_iteration>
+
 ##### Agent-type resolution
+
+<example_of_agent_type_resolution>
 
 ```typescript
     // bare → "corpflow:<name>"; "plugin:name" → as-is; 3-part "a:b:c" → UNSUPPORTED, throw.
@@ -37,7 +43,11 @@ Procedure routing: [orchestration](orchestration.md).
     const subagentType = colonCount === 1 ? agentType : `corpflow:${agentType}`;
 ```
 
+</example_of_agent_type_resolution>
+
 #### Step 4.5
+
+<example_of_sample_2>
 
 ```typescript
     // 4.5. Soft context_refs validation — warn, don't abort: low-complexity worktasks
@@ -60,7 +70,11 @@ Procedure routing: [orchestration](orchestration.md).
     }
 ```
 
+</example_of_sample_2>
+
 #### Step 4.6-pre
+
+<example_of_last_error_retry_hint>
 
 ```typescript
     // 4.6-pre. last_error hint — on a retry, prepend one line summarizing the prior errored
@@ -79,6 +93,8 @@ Procedure routing: [orchestration](orchestration.md).
 
 ```
 
+</example_of_last_error_retry_hint>
+
 #### Prompt-injection steps 4.6–4.8b — shared rules
 
 These steps mutate only `full.description`: resume blocks are prepended (dynamic section [6]),
@@ -89,6 +105,8 @@ finding, not a hard fail, because a stale plugin cache serving an older loop wou
 a blameless DV.
 
 #### Step 4.6
+
+<example_of_sample_3>
 
 ```typescript
     // 4.6. Gate-feedback injection — rendered by brief-compose.sh, for a target of ANY stage.
@@ -102,6 +120,8 @@ a blameless DV.
     //      Hook surface: hookSpecificOutput.additionalContext —
     //      skills/agent-coordination/references/hook-monitoring.md §"Gate-feedback contract".
 ```
+
+</example_of_sample_3>
 
 ##### Step 4.6 — remediation injection & audit
 

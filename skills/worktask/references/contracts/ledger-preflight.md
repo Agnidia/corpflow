@@ -15,6 +15,8 @@ evidence tool only when `tools_absent[]` records it `accepted: true`. Change pro
 
 ##### metadata.preflight — schema
 
+<example_of_metadata_preflight>
+
 ```yaml
 # …continued: WorktaskStateLedger.properties.metadata.properties
       preflight:
@@ -27,7 +29,11 @@ evidence tool only when `tools_absent[]` records it `accepted: true`. Change pro
           platforms: { type: array, items: { type: string } }
 ```
 
+</example_of_metadata_preflight>
+
 ##### metadata.preflight — checks and tools_absent
+
+<example_of_metadata_preflight_2>
 
 ```yaml
 # …continued: metadata.properties.preflight.properties
@@ -49,6 +55,8 @@ evidence tool only when `tools_absent[]` records it `accepted: true`. Change pro
                 platform: { type: string }
                 accepted: { type: boolean }              # always true on a ledger
 ```
+
+</example_of_metadata_preflight_2>
 
 ##### metadata.preflight — field notes
 

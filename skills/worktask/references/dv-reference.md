@@ -98,8 +98,8 @@ Your plugin root is <ROOT>. Read <ROOT>/CORPFLOW.md and follow it; resolve every
 
 Exit 1 → dispatch nothing to that plugin; take `agents/developer.md § Plugin unavailable` with the stderr line as `reason`.
 Pass `effort` = the `effort:` line of your brief on every such call; without it the target runs at its own frontmatter tier (`skills/agent-coordination/SKILL.md § Effort on nested delegation`).
-Follow the plugin-root line with section `[4b]`, the model discipline block
-(`skills/cross-plugin-handoff/SKILL.md § Model discipline block`).
+Pass no `model`. Follow the line with `[4b]`, the model discipline block for the specialist's
+frontmatter `model:` (`skills/cross-plugin-handoff/SKILL.md § Model discipline block`).
 
 #### Why the line is required
 
@@ -107,7 +107,33 @@ A sibling plugin's agents carry no corpflow preamble (`skills/cross-plugin-hando
 
 ### Context Passing
 
-Pass: the exact-output contract verbatim (`agents/developer.md § Pass the contract verbatim`), task description, detected platform markers, DV stage context (task ID, compressed summaries of `<plan_file>` and — when AR ran — `architecture-N.md`, test strategy), acceptance criteria, platform constraints, architectural decisions, and the code-documentation rule (`skill: corpflow:code-comment-standard`; density ≤40% of added lines, gated by `dv-comment-density-gate.sh`; rationale and answers to DR findings go in `<your artifact>`, never in source). Request implementation code, a summary for `<your artifact>`, and any blockers in the `## Blockers` schema (`agents/developer.md § Artifact Schema`).
+Pass: the exact-output contract verbatim (`agents/developer.md § Pass the contract verbatim`), task description, detected platform markers, DV stage context (task ID; the `<plan_file>` and — when AR ran — `architecture-N.md` sections per § Brief inputs and return, test strategy), acceptance criteria, platform constraints, architectural decisions, and the code-documentation rule (`skill: corpflow:code-comment-standard`; the gate, where the default is no comment, the keep and delete lists, and the self-check; rationale and answers to DR findings go in `<your artifact>`, never in source). Request implementation code, a summary for `<your artifact>`, and any blockers in the `## Blockers` schema (`agents/developer.md § Artifact Schema`).
+
+### Brief inputs and return
+
+Paste the plan and architecture sections the specialist needs into the brief as anchor-read output (`skills/context-compression/SKILL.md#anchor-read`). Tell it the brief already holds them, so it does not read `<plan_file>` or `architecture-N.md` again.
+
+When `requires_screenshots` is true and the app is a SwiftPM package with a macOS platform, ask for a `public` root view with a `public init` that takes its store location. The capture host imports it (`skills/dv-screenshot-capture/SKILL.md § macos-window recipe`), so DV does not add one after the return.
+
+Its return must also list:
+- The build and test log paths.
+- The tree hash (§ Tree hash), taken right after its last test run.
+
+### Tree hash
+
+The fingerprint of the working tree, `.context/` excluded. Untracked files count, and the real index is left untouched:
+
+<example_of_tree_hash_without_touching_index>
+
+```bash
+T=$(mktemp -u); GIT_INDEX_FILE="$T" git add -A . \
+  && GIT_INDEX_FILE="$T" git rm -r -q --cached --ignore-unmatch .context \
+  && GIT_INDEX_FILE="$T" git write-tree; rm -f "$T"
+```
+
+</example_of_tree_hash_without_touching_index>
+
+The parent's equal hash proves the specialist's logs describe the tree it is about to hand on (`agents/developer.md § After the specialist returns`).
 
 ### Routing Audit
 

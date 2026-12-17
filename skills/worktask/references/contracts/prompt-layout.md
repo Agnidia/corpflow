@@ -121,9 +121,13 @@ Anything below collapses cache-hit rate:
 
 ### Settings
 
+<example_of_prompt_caching_env_setting>
+
 ```json
 { "env": { "ENABLE_PROMPT_CACHING_1H": "1" } }
 ```
+
+</example_of_prompt_caching_env_setting>
 
 Documented in `skills/cost-optimization/SKILL.md`. Without the 1h flag the default 5-min TTL applies: retries inside a stage still save, cross-stage cache is lost between long-running stages.
 

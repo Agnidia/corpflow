@@ -21,6 +21,8 @@ Developer-ready specification for a component, screen, or feature — measured v
 
 ## Examples
 
+<examples>
+
 ```
 /design-specs <component or screen name> [--platform apple|android|web|all] [--include-assets]
 /design-specs ProfileCard
@@ -28,7 +30,11 @@ Developer-ready specification for a component, screen, or feature — measured v
 /design-specs NavigationBar --platform android
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 The three blocks below are one document, split only to stay skimmable.
 
@@ -105,6 +111,8 @@ The three blocks below are one document, split only to stay skimmable.
 ### Additional Assets
 - [ ] [Asset name] - [format/size]
 ```
+
+</output_format>
 
 ## Procedure
 

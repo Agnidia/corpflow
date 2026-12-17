@@ -241,6 +241,8 @@ shed one. Scores freeze at the plan gate, or every High run re-argues its way to
 
 #### Escalation schema
 
+<example_of_escalation_schema>
+
 ```yaml
 requests_stage_escalation:
   stage: SR                    # a code from skills/worktask/references/stage-codes.md
@@ -248,6 +250,8 @@ requests_stage_escalation:
   discovered: "<the tree fact PL0 could not have known, with file:line>"
   reason: "<200 chars or fewer>"
 ```
+
+</example_of_escalation_schema>
 
 An artifact field, like `requests_test_evidence` — never a ledger key; `state-patch.sh` gates
 `--facts` to a fixed key set and would reject it.

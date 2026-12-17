@@ -9,6 +9,8 @@
 `type` is derived by `branch-lib.sh`'s `derive_type` (sourced, never re-implemented); the
 pseudocode covers the slug only.
 
+<example_of_branch_name_generation>
+
 ```typescript
 function generateBranchName(issue: { number: number; title: string }, type: string): string {
   const body = issue.title
@@ -19,7 +21,11 @@ function generateBranchName(issue: { number: number; title: string }, type: stri
 }
 ```
 
+</example_of_branch_name_generation>
+
 ### Slug capping
+
+<example_of_slug_capping>
 
 ```typescript
 function capSlug(body: string, type: string, number: number): string {
@@ -33,6 +39,8 @@ function capSlug(body: string, type: string, number: number): string {
 }
 ```
 
+</example_of_slug_capping>
+
 **Examples**: `"Add login flow"` → `feature/42-add-login-flow`; `"Fix: crash on startup!!!"` →
 `bugfix/43-fix-crash-on-startup`; `"Build multiplatform leaderboard"` →
 `feat/7-build-multiplatform-leaderboard`; `"Fix the reconstruction scan flow blinking before the first
@@ -40,6 +48,8 @@ frame renders"` → `bugfix/164-fix-the-reconstruction-scan-flow-blinking-before
 not `…-before-t`).
 
 ## PR Detection
+
+<example_of_pr_detection>
 
 ```typescript
 function hasExistingPR(issueNumber: number): boolean {
@@ -58,9 +68,13 @@ function filterIssuesWithPRs(issues: Issue[]): { toProcess: Issue[]; skipped: Is
 }
 ```
 
+</example_of_pr_detection>
+
 ## Priority Sorting
 
 Sort ascending by score; no priority label scores 99 (last).
+
+<example_of_priority_sorting>
 
 ```typescript
 const PRIORITY_ORDER = {
@@ -77,7 +91,11 @@ function getPriorityScore(labels: string[]): number {
 }
 ```
 
+</example_of_priority_sorting>
+
 ## Orchestrator Updates
+
+<example_of_orchestrator_updates>
 
 ```typescript
 function updateOrchestratorIssue(
@@ -99,7 +117,11 @@ function updateOrchestratorIssue(
 }
 ```
 
+</example_of_orchestrator_updates>
+
 ## Base Branch Resolution
+
+<example_of_base_branch_resolution>
 
 ```typescript
 function resolveBaseBranch(issueBody: string): { branch: string; source: string } {
@@ -112,6 +134,8 @@ function resolveBaseBranch(issueBody: string): { branch: string; source: string 
   return { branch: 'master', source: 'master_default' };
 }
 ```
+
+</example_of_base_branch_resolution>
 
 ## Worktree Operations
 
@@ -126,6 +150,8 @@ Git worktree isolation for milestone worktasks. `worktreePath` is always
 Written inside the worktree by every create path; `sparse_paths` is present only for sparse
 checkouts.
 
+<example_of_workspace_json>
+
 ```typescript
 const workspace = {
   version: '2.0',
@@ -138,6 +164,8 @@ const workspace = {
 };
 writeFile(`${worktreePath}/workspace.json`, JSON.stringify(workspace, null, 2));
 ```
+
+</example_of_workspace_json>
 
 ### initializeWorkspace / createIssueWorktree
 
@@ -160,6 +188,8 @@ record `sparse_paths` in `workspace.json`.
 
 ### removeIssueWorktree
 
+<example_of_remove_issue_worktree>
+
 ```typescript
 function removeIssueWorktree(
   milestoneNumber: number, issueNumber: number, force: boolean = false
@@ -177,6 +207,8 @@ function removeIssueWorktree(
   return { removed: true };
 }
 ```
+
+</example_of_remove_issue_worktree>
 
 ### listMilestoneWorktrees
 

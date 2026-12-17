@@ -1747,6 +1747,34 @@ check_anchors() {
   return 1
 }
 
+# The token cost of each `handoff:` key, largest first, so one rewrite cuts the right keys.
+report_key_tokens() {  # <fmfile>
+  local key
+  awk '/^  [A-Za-z_][A-Za-z0-9_]*:/ { k = $1; sub(/:.*/, "", k); print k }' "$1" \
+    | while IFS= read -r key; do
+        printf '%s %s\n' "$(toks_key_block "$1" "$key")" "$key"
+      done | sort -rn | awk '{ printf "  key %s: %s tokens\n", $2, $1 }'
+}
+
+# PL only: when the ledger names a seeded task copy, the plan's quoted contract must match it
+# byte for byte (task-quote.sh --check). Uses --state, else the state.json beside the plan.
+check_task_quote() {  # <plan>
+  local plan="$1" state="$STATE_ARG" rel task
+  [[ -n "$state" ]] || state="$(dirname "$plan")/state.json"
+  [[ -f "$state" ]] || return 0
+  rel=$(jq -r '.metadata.task_file // empty' "$state" 2> /dev/null) || return 0
+  [[ -n "$rel" ]] || return 0
+  task="$(dirname "$state")/${rel#.context/}"
+  if [[ ! -f "$task" ]]; then
+    echo "fail: metadata.task_file names $rel, which is missing" >&2
+    return 1
+  fi
+  bash "$(dirname "${BASH_SOURCE[0]}")/task-quote.sh" --check "$plan" "$task" > /dev/null || {
+    echo "fail: $plan does not quote the task's exact-output contract byte for byte (task-quote.sh --check)" >&2
+    return 1
+  }
+}
+
 validate_frontmatter() {
   local f="$1"
   [[ -f "$f" ]] || { echo "frontmatter: file not found: $f" >&2; return 1; }
@@ -1886,6 +1914,7 @@ validate_frontmatter() {
     report_task_id_fallback "$fmfile" "$f"
     check_sweep_ledger "$fmfile" "$f" || rc=1
   fi
+  [[ "$stage" != "PL" ]] || check_task_quote "$f" || rc=1
 
   # Token budget (AD-2). The budget constrains DISCRETIONARY prose — summary,
   # next_stage_focus, decision bodies — so the mandatory open_questions stubs and the
@@ -1945,6 +1974,7 @@ validate_frontmatter() {
   fi
   if [[ "$discretionary" -gt 200 ]]; then
     echo "fail: ${budget_note}stage=$stage frontmatter ${discretionary} discretionary tokens > 200 budget (${tcount} total - ${stubtoks} sweep-stub tokens - ${tetoks} tests_executed tokens excluded)" >&2
+    report_key_tokens "$fmfile" >&2
     rc=1
   fi
 

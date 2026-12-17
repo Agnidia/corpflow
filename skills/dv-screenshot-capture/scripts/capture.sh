@@ -445,7 +445,7 @@ mkdir -p "$IMAGES_DIR" "$LOGS_DIR"
 LOG="${LOGS_DIR}/dv-capture-${TASK_ID}-$(date -u +%Y%m%d-%H%M%S).log"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"; [[ -z "${_TMP_MF:-}" ]] || rm -f "$_TMP_MF"' EXIT
-for _f in rows drop droptm fallbacks oversize results; do : > "$WORK/$_f"; done
+for _f in rows drop droptm fallbacks oversize results reslugs; do : > "$WORK/$_f"; done
 NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 HARD=0
 NOROW=0
@@ -563,6 +563,31 @@ fell_through() { # <slug> <adapter> <intended-path|""> <error> <rc>
 # ---------------------------------------------------------------------------
 # Captures, within the per-task cap
 # ---------------------------------------------------------------------------
+# A re-capture replaces the slug's earlier rows and images, so a retry after a failed run
+# does not spend the cap on the rows it is redoing.
+_replaced_paths() { # <manifest> <slug-list-file> → the Path of each row whose slug is listed
+  [[ -f "$1" ]] || return 0
+  LC_ALL=C awk -F'|' -v slf="$2" '
+    BEGIN { while ((getline l < slf) > 0) want[l] = 1 }
+    /^[[:space:]]*\|/ {
+      for (i = 1; i <= NF; i++) gsub(/^[[:space:]]+|[[:space:]]+$/, "", $i)
+      if ($2 ~ /^[0-9][0-9]$/ && ($3 in want)) print $4
+    }' "$1"
+}
+while IFS= read -r _spec; do
+  [[ -z "$_spec" ]] || printf '%s\n' "$(_spec_slug "$_spec")" >> "$WORK/reslugs"
+done <<< "$CAPTURES"
+_replaced_paths "$MANIFEST" "$WORK/reslugs" > "$WORK/replaced"
+if [[ -s "$WORK/replaced" ]]; then
+  : > "$WORK/none"
+  _write_manifest "$MANIFEST" "$WORK/none" "$WORK/replaced" "$WORK/none" "$WORK/none" "$WORK/none" \
+    "$WORKTASK_ID" "$TASK_ID" "$RUN_INDEX" || { printf >&2 'capture: could not rewrite %s\n' "$MANIFEST"; exit 1; }
+  while IFS= read -r _old; do
+    # Only this task's numbered evidence files; the Path column is a bare file name.
+    case "$_old" in dv-"$TASK_ID"-[0-9][0-9]-*.png | dv-"$TASK_ID"-[0-9][0-9]-*.txt) rm -f -- "$IMAGES_DIR/$_old" ;; esac
+  done < "$WORK/replaced"
+  printf 'capture: replaced %s earlier row(s) of the slugs re-captured now\n' "$(grep -c . "$WORK/replaced")" >&2
+fi
 EXISTING=$(_row_count "$MANIFEST")
 ALLOWED=$((MAX_CAPTURES - EXISTING))
 [[ "$ALLOWED" -ge 0 ]] || ALLOWED=0
@@ -603,6 +628,11 @@ if [[ "$PRIMARY" == macos_window && -n "$TAKEN" ]]; then
     done <<< "$TAKEN"
   else
     _c=$(_parse_contract "$WORK/mw")
+    # The host's own reason (a bad step names the labels it saw) goes to the caller, not only
+    # the log: the fallback rows look like a success otherwise.
+    _why=$(grep -E 'bad step|error:' "$LOG" | tail -1 | cut -c1-400)
+    printf >&2 'capture: macos_window failed (exit %s): %s\n  Fix the steps and re-run the same slugs; their fallback rows are replaced.\n' \
+      "$_rc" "${_why:-see $LOG}"
     while IFS= read -r _spec; do
       [[ -n "$_spec" ]] || continue
       fell_through "$(_spec_slug "$_spec")" macos_window "" "${_c##*	}" "$_rc"

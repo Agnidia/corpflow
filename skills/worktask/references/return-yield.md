@@ -16,6 +16,8 @@ normally-completed stage still takes Layer 2.
 
 ## Step 6.5a2 — mark & audit
 
+<example_of_yield_mark_audit>
+
 ```typescript
       // …continued: step 6.5a2 body
       if (incomplete) {
@@ -33,11 +35,15 @@ normally-completed stage still takes Layer 2.
         });
 ```
 
+</example_of_yield_mark_audit>
+
 ## Step 6.5a2 — resume, never re-delegate
 
 The agent holds the half-done work; a fresh dispatch would redo it against a tree it already
 edited. Same branch as a parked agent in `skills/worktask/references/recovery-state.md § State → Action Table`.
 Auto-resume at most 2 times per row per run; the count includes this return.
+
+<example_of_resume_instead_of_redelegating>
 
 ```typescript
         // …continued: step 6.5a2 body. Count from the file appendAudit writes; missing → 0.
@@ -47,7 +53,11 @@ Auto-resume at most 2 times per row per run; the count includes this return.
           `< "\${WORKSPACE_ROOT:-\${CLAUDE_PROJECT_DIR:-.}}/.context/logs/audit.jsonl"`) || 0);
 ```
 
+</example_of_resume_instead_of_redelegating>
+
 ## Step 6.5a2 — auto-resume, at most 2
+
+<example_of_auto_resume_at_most_2>
 
 ```typescript
         // …continued: step 6.5a2 body
@@ -58,7 +68,11 @@ Auto-resume at most 2 times per row per run; the count includes this return.
         }
 ```
 
+</example_of_auto_resume_at_most_2>
+
 ## Step 6.5a2 — the resume bound
+
+<example_of_yield_resume_bound>
 
 ```typescript
         // …continued: step 6.5a2 body. A 3rd incomplete return: block, audit, no SendMessage.
@@ -71,6 +85,8 @@ Auto-resume at most 2 times per row per run; the count includes this return.
       }
 ```
 
+</example_of_yield_resume_bound>
+
 The bound turns an endless resume loop into one escalation. The operator then resumes by hand,
 re-dispatches (Step 4.7 reads `progress`) or descopes. `retry_count` stays untouched: nothing
 failed. The count keys on `task_id` + `run_index`, since `subject: code` merges parallel DV rows
@@ -80,6 +96,8 @@ and runs; an older row with no `task_id` counts 0.
 
 `turnBudget(subagentType)` serves Step 4.7 (the banner) and Step 6.5a2 (each resume). It reads
 the LOADED agent definition, because the runtime enforces that copy, not the worktree's.
+
+<example_of_turn_budget>
 
 ```typescript
 function turnBudget(subagentType: string) {   // → {cap, checkpoint, line, source}
@@ -91,7 +109,11 @@ function turnBudget(subagentType: string) {   // → {cap, checkpoint, line, sou
   const read = m ? Number(m[1]) : 0;
 ```
 
+</example_of_turn_budget>
+
 ## Turn budget — the line
+
+<example_of_turn_budget_2>
 
 ```typescript
   // …continued: turnBudget body
@@ -102,6 +124,8 @@ function turnBudget(subagentType: string) {   // → {cap, checkpoint, line, sou
   return { cap, checkpoint, line, source: read >= 1 ? "frontmatter" : "default" };
 }
 ```
+
+</example_of_turn_budget_2>
 
 The checkpoint is `floor(0.8 × cap)`, worked in integers to avoid float drift: 40→32, 50→40,
 60→48, 80→64. An unreadable `maxTurns` (no file, resolver exit 1, no match, or 0) defaults to

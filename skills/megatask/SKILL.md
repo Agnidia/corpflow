@@ -172,9 +172,13 @@ switching, so issues run truly in parallel. `<group>` is `milestone-{N}` or `iss
 For large monorepos, configure `worktree.sparsePaths` in project `settings.json` to check out only
 relevant directories — less per-worktree disk, faster init:
 
+<example_of_sparse_checkout_worktree_setting>
+
 ```json
 { "worktree": { "sparsePaths": ["src/", "tests/", "Package.swift"] } }
 ```
+
+</example_of_sparse_checkout_worktree_setting>
 
 #### Including gitignored paths (`.worktreeinclude`)
 
@@ -188,6 +192,14 @@ A batch cannot stop for one issue's approvals, so every per-issue `PL0` is stamp
 (default `"user"`) — that issue's `open_questions[]` route through the Fable decision pass
 (`skills/worktask/references/workflow.md § Step A.4`). The single human checkpoint is megatask's own **R1 batch
 confirmation**, before any worktree exists; per-issue changes are reviewable as per-issue PRs.
+
+Bypassed gates do not cover tool permission prompts. Headless stages deny them with
+`--permission-prompts none`. An in-process stage, a subagent or a teammate waits on the prompt
+unless the operator sets `permissions.denyInsteadOfPrompting: true`. With it set, the
+call is denied, the turn continues, and the stage reports `permission_denied`
+(`skills/agent-coordination/SKILL.md § Retry / Escalate Matrix`). R1 warns when the setting is unset
+(`commands/megatask.md § R1 permission-prompt check`). It is the operator's setting, so megatask
+never writes it.
 
 #### Parking an escalate-class question
 
@@ -290,7 +302,7 @@ on that issue's `<worktree>/.context/state.json`. Every row writes `handback_gua
 | the check cannot run here (`/megatask` grants `ListAgents`, not `Bash(claude:*)`, and `ListAgents` is unavailable), or its answer is indeterminate | release it | `unverified` |
 
 So this backstop is best-effort: it holds a track only where the lane can see liveness. The hold
-is bounded by `agent-coordination § Stall Timeout`. With no other track in flight, no later turn is
+is bounded by `agent-coordination/references/hook-monitoring.md § Stall Timeout`. With no other track in flight, no later turn is
 guaranteed, so wait out that bound once in this turn, never in a poll loop, and check again. A child
 still live then releases the track with `result: unverified`.
 

@@ -23,7 +23,6 @@ sel_alias_for() {
   [ "$#" -eq 1 ] || return 2
   local _owner _alias
   case "$1" in
-    dv-comment-density-gate.sh) echo "comment-density-gate.bats" ;;
     audit-dedup.sh) echo "agent-coordination__audit-dedup.bats" ;;
     # Sourced-only command bodies of fn-preflight.sh; the CLI they back is a black
     # box to its suite, so the split has no .bats of its own and must not be able to
@@ -37,9 +36,8 @@ sel_alias_for() {
     capture.sh) echo "capture-entry.bats" ;;
     # A self-test body under hooks/lib/ is exercised by its OWNING hook's .bats.
     # Resolved through this table rather than by stripping the suffix, because
-    # the owner may itself be aliased — dv-comment-density-gate-selftest.sh has
-    # to reach comment-density-gate.bats, and a plain strip would leave it
-    # unmapped and fail the whole selection closed to FULL.
+    # the owner may itself be aliased, and a plain strip would leave it unmapped
+    # and fail the whole selection closed to FULL.
     *-selftest.sh)
       _owner="${1%-selftest.sh}.sh"
       _alias="$(sel_alias_for "$_owner")"
@@ -51,7 +49,6 @@ sel_alias_for() {
 
 sel_alias_keys() {
   printf '%s\n' \
-    dv-comment-density-gate.sh \
     audit-dedup.sh \
     fn-preflight-cmds.sh \
     publish-pl-issue-lib.sh \

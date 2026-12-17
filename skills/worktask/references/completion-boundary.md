@@ -36,13 +36,19 @@ Its structural guard rejects unbroken prose over 1,024 Unicode characters; valid
 
 #### Step 6.6 — blocking sweep items, before the next dispatch
 
+<example_of_blocking_sweep_items_before_the_next_dispatch>
+
 ```typescript
     // 6.6. After the completed patch lands and BEFORE the next stage is dispatched, deal with
     //      this stage's blocking sweep items: facts.open_questions[] entries this stage wrote
     //      with blocks_next_stage == true and status != "resolved". Two passes, in order.
 ```
 
+</example_of_blocking_sweep_items_before_the_next_dispatch>
+
 ##### Step 6.6a — resolve
+
+<example_of_resolve_sweep_items>
 
 ```typescript
     // 6.6a RESOLVE (workflow.md § Step C.0a). Skipped for PL/FN/ST/IR, and when
@@ -53,7 +59,11 @@ Its structural guard rejects unbroken prose over 1,024 Unicode characters; valid
     //      row => audit resolver_skipped/effort_unstamped and fall through; never guess a tier.
 ```
 
+</example_of_resolve_sweep_items>
+
 ###### Route the resolver tier
+
+<example_of_route_the_resolver_tier>
 
 ```typescript
     //      Call scripts/effort-route.sh with the bumped tier, exactly as Step 6 does. The
@@ -65,7 +75,11 @@ Its structural guard rejects unbroken prose over 1,024 Unicode characters; valid
     //      "none" (haiku) records "requested, not applied". Never swap in a different agent.
 ```
 
+</example_of_route_the_resolver_tier>
+
 ##### Step 6.6b — render the remainder
+
+<example_of_render_unresolved_sweep_items>
 
 ```typescript
     // 6.6b RENDER (workflow.md § Step C.0) whatever 6.6a left: every escalate item,
@@ -76,3 +90,5 @@ Its structural guard rejects unbroken prose over 1,024 Unicode characters; valid
     //      in a no-human lane only — are recorded (workflow.md § Escalation guard —
     //      escalate stops at every boundary), so nothing deadlocks.
 ```
+
+</example_of_render_unresolved_sweep_items>

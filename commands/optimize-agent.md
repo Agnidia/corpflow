@@ -25,6 +25,8 @@ Optimize existing agent definitions using prompt-engineering best practices.
 
 ## Examples
 
+<examples>
+
 ```
 /optimize-agent <agent-file> [--focus <area>] [--dry-run] [--report]
 /optimize-agent --all [--focus <area>] [--dry-run] [--report]
@@ -35,7 +37,11 @@ Optimize existing agent definitions using prompt-engineering best practices.
 /optimize-agent agents/workflow-engineer.md --focus efficiency --report
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 Sections in order below. `--dry-run` omits Changes Applied.
 
@@ -69,6 +75,8 @@ Sections in order below. `--dry-run` omits Changes Applied.
 - **Findings by Area**: issue → before/after snippet → one-line rationale. Efficiency findings state tokens before → after (−N%).
 - **Recommendations**: `Must Apply` / `Should Apply` / `Consider`; every frontmatter finding is Must Apply.
 - **Summary**: Current State metrics plus token count, before vs after.
+
+</output_format>
 
 ## Focus Areas
 

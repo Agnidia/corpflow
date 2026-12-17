@@ -13,7 +13,7 @@ Related: [After PL0 — steps 1–3](loop-entry.md#after-pl0--steps-13) · [Step
 - Patch status at every transition (in_progress at claim, the verdict-mapped status at completion)
 - Execute a stage only after its `blocked_by` dependencies have settled
 - Pass `model` from task metadata to the Agent tool (`model: opus` → `model: "opus"`); don't rely on frontmatter inheritance
-- Stamp `metadata.effort` on the task row: it is the ledger record the Step C.0a resolver bumps, and the only place a per-stage override (DV at `xhigh`) is recoverable. In-process it becomes the `Agent` call's `effort` (2.1.292), except on haiku, which gets none (transport `none`); headless dispatch turns it into `--effort`
+- Stamp `metadata.effort` on the task row: it is the ledger record the Step C.0a resolver bumps, and the only place a per-stage override (DV at `xhigh`) is recoverable. In-process it becomes the `Agent` call's `effort`, except on haiku, which gets none (transport `none`); headless dispatch turns it into `--effort`
 - `metadata.agent`: always fully-qualified `plugin:agent` (`corpflow:developer`, `apple-developer:ios-developer`)
 - A stage agent failing after 3 retries escalates per the error handling chain
 
@@ -78,7 +78,7 @@ Every outcome of the live check maps to exactly one row. Nothing that is unclear
 | Live check | Action | `result` |
 |---|---|---|
 | every candidate is absent or `done` | hand back | `clear` |
-| a candidate is busy (`waitingFor` empty) | wait on its completion notification, never a poll loop, bounded by `agent-coordination § Stall Timeout`; then run the guard again | `deferred` |
+| a candidate is busy (`waitingFor` empty) | wait on its completion notification, never a poll loop, bounded by `agent-coordination/references/hook-monitoring.md § Stall Timeout`; then run the guard again | `deferred` |
 | a candidate is parked | § Hand-back guard — parked children | `parked` |
 | the CLI ran but liveness is indeterminate: non-zero exit, unparseable output, an unrecognised shape or token | hand back | `unverified` |
 | neither CLI is available | hand back | `unverified` |
@@ -100,6 +100,8 @@ guard again after it: the run never hands back while a reattached child runs.
 Write one `handback_guard` row per evaluation through a standalone `state-patch.sh --audit-row`,
 **before** any wait: a session that dies while it waits still leaves the trace.
 
+<example_of_handback_guard_audit_row>
+
 ```json
 {"actor":"orchestrator","action":"handback_guard","subject":"<worktask_id>",
  "result":"clear|deferred|parked|unverified",
@@ -107,3 +109,5 @@ Write one `handback_guard` row per evaluation through a standalone `state-patch.
              "live":["<TASK_ID>:<agent_id|subagent_type>"],
              "source":"claude agents --json|ListAgents|none"}}
 ```
+
+</example_of_handback_guard_audit_row>

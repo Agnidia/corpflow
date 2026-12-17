@@ -10,6 +10,8 @@ Related: [Platform tooling ownership](completion-handoff.md#platform-tooling-own
 <!-- canonical-body:start -->
 #### Steps 5–5a
 
+<example_of_mark_in_progress_and_route>
+
 ```typescript
     // 5. Mark in_progress. hooks/test-execution-gate.sh resolves the acting stage from this one
     //    write (never agent_type or an env var, so nested delegates inherit it).
@@ -23,7 +25,11 @@ Related: [Platform tooling ownership](completion-handoff.md#platform-tooling-own
     }
 ```
 
+</example_of_mark_in_progress_and_route>
+
 #### Step 5b
+
+<example_of_command_instructions_in_suffix>
 
 ```typescript
     // Keep command instructions in suffix [7], outside the cacheable prefix.
@@ -33,11 +39,15 @@ Related: [Platform tooling ownership](completion-handoff.md#platform-tooling-own
     }
 ```
 
+</example_of_command_instructions_in_suffix>
+
 #### Step 5c — no platform warm-up
 
 Nothing to warm: corpflow holds no platform build/test grants — DV/DR/QA delegate to `/<plugin>:build-test` and each plugin owns its toolchain lifecycle (§ Platform tooling ownership).
 
 #### Step 5d
+
+<example_of_fn_conductor_attachments>
 
 ```typescript
     // 5d. Conductor-attachments for FN stages — project-manager always creates .context/attachments/
@@ -58,7 +68,11 @@ Nothing to warm: corpflow holds no platform build/test grants — DV/DR/QA deleg
 
 ```
 
+</example_of_fn_conductor_attachments>
+
 #### Step 5e
+
+<example_of_permission_mode_pin>
 
 ```typescript
     // Pinning forbids widening the inherited mode in descendant Agent/Bash calls.
@@ -67,3 +81,5 @@ Nothing to warm: corpflow holds no platform build/test grants — DV/DR/QA deleg
                     metadata: { stage: full.metadata.stage, mode: "default" } });
     }
 ```
+
+</example_of_permission_mode_pin>

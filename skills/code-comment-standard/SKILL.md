@@ -1,11 +1,11 @@
 ---
 name: code-comment-standard
-description: Use when writing or editing source comments or DocC (/// or //) in any context — worktask stages, direct edits, reviews, remediation. Compact source comment standard — comment the non-obvious WHY and contract, never the WHAT, history, or provenance.
-version: 0.1.0
+description: Use ALWAYS before writing or editing a source or doc comment, in any language or context (worktask stages, direct edits, reviews, compaction). Binding rules: a write-time gate (no comment by default), keep and delete lists, self-check.
+version: 0.2.0
 ---
 
 # Code Comment Standard
 
-> corpflow code-comment-standard: comment the non-obvious WHY and the contract only — never the WHAT, the history, or design provenance. Budgets: function doc 1–3 lines (one is the norm, only when the name isn't clear); var/const doc ≤1 sentence, only when needed; inline // = one short line per non-obvious literal; #Preview blocks are never commented; density well below 1:1 and ≤40% of a change's added lines (gated by dv-comment-density-gate.sh). Never write: multi-paragraph /// essays, before/after narration, Figma/hex provenance, caller enumeration, AC-/REQ- IDs, issue tags, prose restating the signature, QA runbooks, or a justification answering a DR finding. Rationale belongs in the PR / .context/development-N.md.
+> corpflow code-comment-standard (binding; no hook checks it). Gate: no comment by default; write one only when it tells the reader what the code cannot, after trying a better name, a smaller function or a type. State only the contract and the non-obvious WHY. Budgets: doc 1–3 lines; a contract block up to 8 lines for keep-list content only; inline one line. Keep list, never cut: trust boundary, fail-closed choice, known gaps, ordering, thread safety, log privacy, units, ADR refs. Delete list: echo, step narration, feature lists, commented-out code, history, chat or agent context, stale stamps ("currently"), caller lists, AC-/REQ-/issue or design provenance, comments on previews and test doc comments. Keep comments when code moves. Derivations go to the ADR or the PR. Run the self-check.
 
-For the full budgets table, doc-block shapes, and BEFORE→AFTER examples, read `skills/shared/code-documentation.md` (plugin root: `${CLAUDE_PLUGIN_ROOT}` if available, else resolve per `skills/shared/plugin-root-resolution.md`).
+For the full rules and examples, read `skills/shared/code-documentation.md` (plugin root: `${CLAUDE_PLUGIN_ROOT}`, else per `skills/shared/plugin-root-resolution.md`).

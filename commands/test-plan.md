@@ -26,6 +26,8 @@ a requirements file. The plan is written to `.context/test-plan-<slug>.md` (`<sl
 
 ## Examples
 
+<examples>
+
 ```
 /test-plan "<feature or requirement>" | --from-pr <number> | --from-file <path> [--automation] [--platform <p>]
 /test-plan "User authentication with OAuth"
@@ -34,7 +36,11 @@ a requirements file. The plan is written to `.context/test-plan-<slug>.md` (`<sl
 /test-plan "Payment refund flow" --platform backend
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 ```markdown
 # Test Plan: User Authentication
@@ -135,3 +141,5 @@ journeys are `Priority: Critical`.
 
 - Mock OAuth provider for CI, test database with seed data, E2E automation setup
 ```
+
+</output_format>

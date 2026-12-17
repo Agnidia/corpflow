@@ -120,6 +120,40 @@ class DiagnosticsTests(unittest.TestCase):
         data = diagnostics.capture_diagnostics(command("x"), self.root, "DV")
         self.assertIsNone(data["instruction_fingerprint"])
 
+    def test_read_dedupe_denials_are_counted_per_stage_and_summed_across_attempts(self):
+        deny = json.dumps({"type": "user", "message": {"content": [
+            {"type": "tool_result", "tool_use_id": "r", "is_error": True, "content": [{"type": "text",
+             "text": "read-dedupe: .context/planning-0.md (whole) was already read at 2026-12-12T09:00:00Z"}]}]}})
+        first = diagnostics.capture_diagnostics("\n".join([deny, command("read-dedupe: not a denial")]), self.root, "AR")
+        self.assertEqual(first["read_repeat_denied_count"], 1)
+        self.assertEqual(diagnostics.capture_diagnostics(command("ok"), self.root, "AR")["read_repeat_denied_count"], 0)
+        self.assertIsNone(diagnostics.capture_diagnostics("", self.root, "AR")["read_repeat_denied_count"])
+        self.assertEqual(diagnostics.merge_diagnostics(first, first)["read_repeat_denied_count"], 2)
+
+    def test_model_split_persisted_reads_and_new_denials_are_counted(self):
+        def evt(kind, blocks):
+            return json.dumps({"type": kind, "message": {"content": blocks}})
+        stream = "\n".join([
+            evt("assistant", [{"type": "tool_use", "id": "a", "name": "Read",
+                               "input": {"file_path": "/cfg/projects/x/tool-results/b1.txt"}}]),
+            evt("user", [{"type": "tool_result", "tool_use_id": "a", "is_error": True, "content":
+                          "read-dedupe: this saved output holds a whole stage document or the ledger."}]),
+            evt("user", [{"type": "tool_result", "tool_use_id": "b", "is_error": True, "content":
+                          "sibling-model-gate: apple-developer:macos-developer runs on its frontmatter model"}]),
+            json.dumps({"type": "result", "modelUsage": {
+                "claude-opus-5-5": {"costUSD": 2.2}, "claude-sonnet-5-5": {"costUSD": 1.27}}}),
+        ])
+        data = diagnostics.capture_diagnostics(stream, self.root, "DV")
+        self.assertEqual(data["model_cost_usd"], {"opus": 2.2, "sonnet": 1.27})
+        self.assertEqual(data["persisted_output_reads"], 1)
+        self.assertEqual(data["whole_read_denied_count"], 1)
+        self.assertEqual(data["sibling_model_denied_count"], 1)
+        self.assertEqual(data["read_repeat_denied_count"], 0)
+        merged = diagnostics.merge_diagnostics(data, data)
+        self.assertEqual(merged["model_cost_usd"], {"opus": 4.4, "sonnet": 2.54})
+        self.assertEqual(merged["persisted_output_reads"], 2)
+        self.assertIsNone(diagnostics.capture_diagnostics(command("ok"), self.root, "DV")["model_cost_usd"])
+
     def test_repeated_environment_failures_across_attempts_are_aggregated(self):
         first = diagnostics.capture_diagnostics(command("Permission denied", 1), self.root, "DV")
         second = diagnostics.capture_diagnostics(command("Permission denied", 1), self.root, "DV")

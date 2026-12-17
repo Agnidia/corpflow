@@ -35,12 +35,16 @@ Categorize for filtering; repeat the marker for multiple tags. Unknown tags are 
 
 Canonical block, here in Python:
 
+<example_of_test_tag_header_block>
+
 ```python
 # @test-required
 # @test-tag: smoke
 # @depends-on: SessionStore
 def test_login_roundtrip_stores_session(): ...
 ```
+
+</example_of_test_tag_header_block>
 
 ## Native tag equivalents
 
@@ -118,6 +122,8 @@ Exception: under `test_mode=scoped` the parser also adds tests for any module to
 
 ## Examples
 
+<examples>
+
 ### Backend-only diff with good markers
 
 Diff `Sources/Networking/RetryPolicy.swift`, with markers `RetryPolicyTests` → `@depends-on: RetryPolicy`, `NetworkClientTests` → `@depends-on: NetworkClient` only (it calls RetryPolicy, unmarked), `AuthFlowTests` → none, `AppLaunchTests` → `@test-required`.
@@ -143,6 +149,8 @@ DV warns to `.context/logs/test-selection-warnings.md`:
 > No `@test-required` or `@depends-on:` markers found in <N> test files. Selected Tests is empty. Either tag tests, set `metadata.always_required_tests`, or use `test_mode: scoped|full`.
 
 DR (`agents/technical-lead.md`) reads that log during review and surfaces non-empty warning files in `developer-review-N.md § Findings`; silent test drops escalate to DV through DR's normal feedback channel.
+
+</examples>
 
 ## Warning log schema
 
@@ -278,12 +286,16 @@ Forward pointer from a production source file to its covering tests.
 | `@related-tests:` | no | Comma-separated relative paths | Cross-dependency test files also exercising this source |
 | `@test-coverage:` | yes | Free text (single line) | What the tests verify |
 
+<example_of_source_file_footer>
+
 ```swift
 // MARK: - Test Info
 // @test-file: Tests/Services/PaymentServiceTests.swift
 // @related-tests: Tests/Integration/PaymentFlowTests.swift, Tests/Services/NetworkClientTests.swift
 // @test-coverage: Unit tests for charge(), refund(), and validateCard(). Integration tests for end-to-end payment flow.
 ```
+
+</example_of_source_file_footer>
 
 ### Test File Footer
 
@@ -294,11 +306,15 @@ Back pointer from a test file to its source and relevant documentation.
 | `@source-file:` | yes | Relative path from project root | Production source file this test exercises |
 | `@doc-refs:` | no | Comma-separated URLs | Platform/framework docs or other relevant links |
 
+<example_of_test_file_footer>
+
 ```swift
 // MARK: - Source Info
 // @source-file: Sources/Services/PaymentService.swift
 // @doc-refs: https://developer.apple.com/documentation/storekit, https://stripe.com/docs/api
 ```
+
+</example_of_test_file_footer>
 
 Optional fields may be omitted; decoration is language-native (§ Platform Variants) — `# region Test Info` in Python, `// #region Source Info` in TypeScript.
 

@@ -198,7 +198,8 @@ UNIVERSAL_ANCHORS='elicitation-sweep'
 # headings carry spaces); the `*` row applies to every stage. Placeholders: `<N>` is a run
 # number, `<Platform>` a platform name; every other character is literal.
 #   *   rework-<N>, re-review   rework and second-pass review sections the DR gate reads.
-#       design-preview, test-strategy   PL-written, but any stage may carry them.
+#       design-preview, test-strategy, exact-output-contract   PL-written, but any stage may
+#       carry them.
 #   AR  the two H2s agents/software-architector.md mandates.
 #   TL  agents/team-lead.md logs a rejected TC under coordination-N.md § Blockers.
 #   DV  verification-command and decisions are contract-mandated; the title-case two are
@@ -208,7 +209,7 @@ UNIVERSAL_ANCHORS='elicitation-sweep'
 #   RE, IR, ST   legacy wrappers and the retrospective's self-improvement note.
 # Title-case entries sit on their owning stage's row, so another stage writing one is
 # unexpected there.
-_STAGE_OPTIONAL='*|rework-<N>|re-review|design-preview|test-strategy
+_STAGE_OPTIONAL='*|rework-<N>|re-review|design-preview|test-strategy|exact-output-contract
 AR|<Platform> App Architecture|Test Architecture
 TL|Blockers
 DV|verification-command|acceptance-commands|decisions|Blockers|DV Completion Checklist

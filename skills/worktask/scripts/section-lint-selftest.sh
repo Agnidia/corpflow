@@ -26,6 +26,9 @@ self_test() {
     printf 'c%.0s' $(seq 1 800); printf '\n'; } > "$td/leaf.md"
   # fixture 6: frontmatter only, no headings
   printf -- '---\nname: a\ndescription: b\n---\npreamble only\n' > "$td/plain.md"
+  # fixture 7: a tag-only line outside a fence does not count; inside a fence it does
+  { printf -- '## tagged\n<%s>\n' "$(printf 'x%.0s' $(seq 1 1100))"; } > "$td/tag.md"
+  { printf -- '## fenced tag\n```xml\n<%s>\n```\n' "$(printf 'x%.0s' $(seq 1 1100))"; } > "$td/fencedtag.md"
 
   lint "$td/ok.md" "$td/plain.md" >/dev/null \
     || { echo "section-lint self-test: FAIL (ok/plain fixtures flagged)" >&2; exit 2; }
@@ -41,6 +44,12 @@ self_test() {
   _SELFTEST_PASSED=$((_SELFTEST_PASSED + 1))
   lint "$td/leaf.md" | grep -q '2 sections' \
     || { echo "section-lint self-test: FAIL (leaf split not applied)" >&2; exit 2; }
+  _SELFTEST_PASSED=$((_SELFTEST_PASSED + 1))
+  lint "$td/tag.md" >/dev/null \
+    || { echo "section-lint self-test: FAIL (tag-only line counted)" >&2; exit 2; }
+  _SELFTEST_PASSED=$((_SELFTEST_PASSED + 1))
+  lint "$td/fencedtag.md" >/dev/null \
+    && { echo "section-lint self-test: FAIL (tag line inside a fence exempted)" >&2; exit 2; }
   _SELFTEST_PASSED=$((_SELFTEST_PASSED + 1))
   echo "section-lint self-test: ALL PASS ($_SELFTEST_PASSED passed, 0 failed)"
 }

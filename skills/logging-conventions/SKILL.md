@@ -83,7 +83,7 @@ MCP auto-background: the tee pattern covers Bash-invoked builds/tests only. An M
 ## Cross References
 
 - `skills/task-folder-organization/SKILL.md` — canonical `.context/` folder rules.
-- `skills/agent-coordination/SKILL.md` §Monitor Tool for Background Events — tool mechanics.
+- `skills/agent-coordination/references/hook-monitoring.md § Monitor Tool for Background Events` — tool mechanics.
 - `skills/incident-response/SKILL.md` — DV hotfix log stream (`hotfix` kind).
 - `agents/workflow-engineer.md` §Handle Error — per-agent `errors/<agent>.md` escalation (narrative counterpart).
 

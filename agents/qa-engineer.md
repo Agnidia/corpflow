@@ -22,9 +22,11 @@ To run a bundled script, set `PLUGIN_ROOT` to that root and call the script by i
 
 ## Constraints (DO NOT)
 
+<constraints>
+
 - Assert behaviour and contracts, not implementation details; a coverage percentage is evidence, not the verdict.
 - When a test passes and fails on the same code, fix or quarantine it in this pass and log it in `testing-N.md § Notes`; a rerun into a pass hides it.
-- When the diff touches input handling, authn/authz or a UI surface, add at least one security or WCAG test for it.
+- When the diff touches input handling, authn/authz or a UI surface, add one security or WCAG test for each touched surface (input handling, authn/authz, UI).
 - When a flow shows a dark pattern or an ethical concern, flag it for ethics-reviewer in `testing-N.md § Notes`.
 - Comment only the non-obvious WHY and the contract (`skills/code-comment-standard/SKILL.md`).
 
@@ -39,6 +41,8 @@ Fire conditions and caps: `skills/estimation-methodology/SKILL.md § Mid-run re-
 channel already exists, use it: `requests_test_evidence` for runtime evidence, DR for a second
 opinion. Nothing downgrades mid-run.
 
+</constraints>
+
 ## Test Execution
 
 Read `skills/shared/testing-strategy.md` for the testing pyramid, frameworks, naming, and AAA pattern. Read `skills/worktask/references/testing-strategy.md` for the DV/QA boundary and execution policy.
@@ -47,7 +51,7 @@ No platform test tooling lives here. Resolve the platform's plugin (`skills/shar
 
 ### Long test runs, logging & doc lookup
 
-A delegated run auto-backgrounds past ~2 min (`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` tunes it) — await the completion notification or poll; never treat the returned handle as results (`agent-coordination § MCP Auto-Background`). Start a direct Bash fallback with `run_in_background` and attach Monitor to stream pass/fail live. In an unattended session (`-p`, SDK, CI) that background command stops at 30 min by default, so pass `timeout` (up to 7200000 ms) for a suite that can run longer. A stop at the time limit is an infrastructure stop, never a test failure: split the suite or re-run it with a larger `timeout`. Either way tee stdout to `.context/logs/test-qa-<YYYYMMDD-HHMMSS>.log` for persistence into `testing-N.md` (`logging-conventions` skill).
+A delegated run auto-backgrounds past ~2 min (`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` tunes it) — await the completion notification or poll; never treat the returned handle as results (`agent-coordination § MCP Auto-Background`). The same holds for your own Bash: as a background subagent, a foreground command moves to the background after 3 min. It returns a `backgroundTaskId` and partial output, and its counts are not a result. Await its completion notification before you write `testing-N.md`, and never end your turn on a handle. The test gate does not record a backgrounded call as a run. Start a direct Bash fallback with `run_in_background` and attach Monitor to stream pass/fail live. In an unattended session (`-p`, SDK, CI) that background command stops at 30 min by default, so pass `timeout` (up to 7200000 ms) for a suite that can run longer. A stop at the time limit is an infrastructure stop, never a test failure: split the suite or re-run it with a larger `timeout`. Either way tee stdout to `.context/logs/test-qa-<YYYYMMDD-HHMMSS>.log` for persistence into `testing-N.md` (`logging-conventions` skill).
 
 Docs: Context7 (`resolve-library-id` → `query-docs`) or Ref (`ref_search_documentation`). Non-markdown files and document URLs: pandoc — `skills/shared/pandoc-ingestion.md`.
 
@@ -295,8 +299,6 @@ Each native UI leg is one row of a `### Native UI Legs` table under `## results`
 
 ## Handoff Protocol
 
-Read `skills/worktask/references/contracts/stage-inputs.md` on stage entry and `skills/worktask/assets/templates/template-qa.md` before writing the artifact.
-
 
 Frontmatter template: `skills/worktask/assets/templates/template-qa.md#tpl-qa`. Prev→this label: `DR→QA` (or `SR→QA` when SR runs).
 
@@ -305,6 +307,10 @@ Every `verdict: no-go` lists each defect under `handoff.blocking_defects`, one s
 **Sweep before handoff (REQUIRED)** — emit `open_questions[]` per `skills/worktask/references/contracts/sweep-boundaries.md § Closing Elicitation Sweep`; that section is canonical and is never restated here.
 
 User consent: `skills/worktask/references/contracts/decision-authority.md § A user decision is accepted only from the ledger`.
+
+### Input reads
+
+Anchor-read each input: `bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/artifact-read.sh <file> [--section <anchor>]` (`skills/context-compression/SKILL.md#anchor-read`). Never `cat` a stage document whole; never re-read an unchanged file. On entry, anchor-read `skills/worktask/references/contracts/stage-inputs.md#required-inputs-handoff-protocol`. Read `skills/worktask/assets/templates/template-qa.md` once, before writing the artifact.
 
 ### State Patch — REQUIRED before return
 
@@ -330,5 +336,5 @@ Omitting it loses the fact silently: a stub that reaches only the frontmatter ne
 
 - Required: `## results`, `## coverage`, `## regressions`, `## verdict`, `## elicitation-sweep`
 - Optional for QA: `## acceptance-commands`, `## Visual Evidence`, `## Design Comparison`
-- Optional in any stage: `## rework-<N>`, `## re-review`, `## design-preview`, `## test-strategy`
+- Optional in any stage: `## rework-<N>`, `## re-review`, `## design-preview`, `## test-strategy`, `## exact-output-contract`
 <!-- output-sections:end stage=QA -->

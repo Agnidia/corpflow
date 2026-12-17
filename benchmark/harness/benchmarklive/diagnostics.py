@@ -56,6 +56,53 @@ def tool_results(stdout):
                         yield text, block.get("is_error") is True, commands.get(block.get("tool_use_id"))
 
 
+def _events(stdout):
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except (ValueError, TypeError):
+            continue
+        if isinstance(event, dict):
+            yield event
+
+
+_FAMILIES = ("haiku", "sonnet", "opus", "fable")
+
+
+def model_costs(stdout):
+    """Cost per model family from the last ``result.modelUsage``, or None without one.
+
+    A stage that should hand work to a cheaper sibling but pins it to its own model shows
+    as one family where two are expected; the token totals alone cannot show that.
+    """
+    usage = None
+    for event in _events(stdout):
+        if event.get("type") == "result" and isinstance(event.get("modelUsage"), dict):
+            usage = event["modelUsage"]
+    if usage is None:
+        return None
+    costs = {}
+    for model, entry in usage.items():
+        family = next((f for f in _FAMILIES if f in str(model).lower()), str(model))
+        cost = entry.get("costUSD") if isinstance(entry, dict) else None
+        if isinstance(cost, (int, float)):
+            costs[family] = round(costs.get(family, 0.0) + cost, 6)
+    return dict(sorted(costs.items()))
+
+
+def persisted_output_reads(stdout):
+    """Reads of a CLI-saved tool output: the second, whole copy of an over-size result."""
+    count = 0
+    for event in _events(stdout):
+        message = event.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        for block in content if isinstance(content, list) else []:
+            if (isinstance(block, dict) and block.get("type") == "tool_use" and block.get("name") == "Read"
+                    and "/tool-results/" in str((block.get("input") or {}).get("file_path", ""))):
+                count += 1
+    return count
+
+
 def _environment_failure(text, failed):
     if not failed:
         return None
@@ -147,6 +194,16 @@ def capture_diagnostics(stdout, workdir, stage, instruction_fingerprint=None):
                                  for (signature, kind), count in sorted(failures.items())] if outputs else None,
         "truncation_count": sum(bool(re.search(r"<<<TRUNCATED|Warning: truncated output|output truncated",
                                                text, re.IGNORECASE)) for text, _, _ in outputs) if outputs else None,
+        # The deny reason of hooks/read-dedupe.sh comes back as the tool result, so the stream
+        # attributes each blocked re-read to its stage; the audit row carries no stage.
+        "read_repeat_denied_count": sum("read-dedupe:" in text and "already read" in text
+                                        for text, _, _ in outputs) if outputs else None,
+        "whole_read_denied_count": sum("read-dedupe:" in text and "already read" not in text
+                                       for text, _, _ in outputs) if outputs else None,
+        "sibling_model_denied_count": sum("sibling-model-gate:" in text
+                                          for text, _, _ in outputs) if outputs else None,
+        "persisted_output_reads": persisted_output_reads(stdout) if outputs else None,
+        "model_cost_usd": model_costs(stdout),
         "artifact_characters": sum(item["characters"] for item in measured_artifacts) if measured_artifacts else None,
         "handoff_characters": sum(item["handoff"]["characters"] for item in measured_artifacts)
                               if measured_artifacts and all(item["handoff"] is not None for item in measured_artifacts) else None,
@@ -163,9 +220,20 @@ def merge_diagnostics(current, previous):
     if previous is None:
         return current
     merged = dict(current)
-    for key in ("tool_output_characters", "environment_failure_count", "environment_failure_repetitions", "truncation_count"):
+    for key in ("tool_output_characters", "environment_failure_count", "environment_failure_repetitions", "truncation_count",
+                "read_repeat_denied_count", "whole_read_denied_count", "sibling_model_denied_count",
+                "persisted_output_reads"):
         values = [item.get(key) for item in (current, previous)]
         merged[key] = sum(values) if all(value is not None for value in values) else None
+    costs = [item.get("model_cost_usd") for item in (current, previous)]
+    if all(isinstance(c, dict) for c in costs):
+        summed = {}
+        for c in costs:
+            for family, usd in c.items():
+                summed[family] = round(summed.get(family, 0.0) + usd, 6)
+        merged["model_cost_usd"] = dict(sorted(summed.items()))
+    else:
+        merged["model_cost_usd"] = None
     failures = {}
     measured = True
     for diagnostics in (previous, current):

@@ -28,11 +28,13 @@ To run a bundled script, set `PLUGIN_ROOT` to that root and call the script by i
 
 ## Constraints (DO NOT)
 
+<constraints>
+
 Every constraint names the artifact that proves compliance; absent evidence in `.context/` = violation (§ Logging & Audit). Throughout: `<plan_file>` = `task.metadata.plan_file`, N = `task.metadata.run_index` (fallback: newest glob), `<your artifact>` = your row's `task.metadata.artifact` (`development-<N>[-<stream>].md`, `skills/worktask/references/contracts/artifact-map.md § Artifact naming (S1)`). A bare `§ Decisions` / `§ Approach` / `§ Files Changed` / `§ Tests Added` / `§ Tool Invocations` / `§ Selected Tests` names a section of `<your artifact>`; every other bare `§` names a section of this file, and any other artifact's section is written out in full (`coordination-N.md § fan-out`).
 
 ### Requirements & rule authoring
 
-- DO NOT author a review-command hard rule or lint check from the general API pattern alone — state the invariant being protected (not the symptom's most literal trigger site), then hand-walk the rule against at least one real corpus example that should fire and one that should not, before handing it to DR. `§ Decisions` records which corpus file(s) each new gate was validated against and the pass/fail outcome.
+- Base a review-command hard rule or lint check on the invariant it protects, not on the general API pattern or the symptom's most literal trigger site. Hand-walk it against at least one real corpus example that should fire and one that should not before handing it to DR. `§ Decisions` records which corpus file(s) each new gate was validated against and the pass/fail outcome.
 - `§ Decisions` cites the `<plan_file>` (or `architecture-N.md`, when AR ran) row driving each material decision. When AR did not run, the plan is the only upstream authority and you own the rest (§ Architecture Ownership).
 
 ### Code changes & scope
@@ -50,7 +52,7 @@ Every constraint names the artifact that proves compliance; absent evidence in `
 
 - `§ Decisions` lists each security-sensitive function with its input-validation or auth/authz guard source line; `§ Tests Added` carries its boundary tests.
 - `§ Decisions` declares every external call and network surface the diff adds, so nothing tracks users or opens a backdoor undeclared; SR (if enabled) cross-checks.
-- Comment only the non-obvious WHY and the contract (`skills/code-comment-standard/SKILL.md`); rationale and provenance live in `§ Decisions` + the PR, the artifact proving it was recorded out of source.
+- Comment only the non-obvious WHY and the contract (`skills/code-comment-standard/SKILL.md`). The default is no comment: write one only when it tells a future reader something the code does not, and a better name, a smaller function or a type cannot carry it. Never write step narration, change or chat context ("Updated to", "as requested"), or stamps that go stale ("currently", measured timings). Rationale and provenance live in `§ Decisions` + the PR, the artifact proving it was recorded out of source.
 
 ### Approval gate
 
@@ -66,6 +68,8 @@ in this stage's artifact frontmatter, say so, and stop — the orchestrator writ
 Fire conditions and caps: `skills/estimation-methodology/SKILL.md § Mid-run re-sizing`. Where a
 channel already exists, use it: `requests_test_evidence` for runtime evidence, DR for a second
 opinion. Nothing downgrades mid-run.
+
+</constraints>
 
 ## Platform Detection
 
@@ -220,7 +224,7 @@ path you claimed against, make no edits, and return `verdict: blocked`.
 
 ### D0.1 — Requirements & environment
 
-Analyze requirements, set up the development environment, read test specs from `<plan_file>`.
+Analyze requirements, set up the development environment. Anchor-read `<plan_file>`: the handoff, then `--section acceptance-criteria --section test-strategy` and the exact-output contract. Read `architecture-N.md` only through its handoff and `#decisions`.
 
 ### D1 — Implement code changes (edit-batch-build pattern)
 
@@ -247,8 +251,8 @@ EOF
 ```
 
 Edits to existing files stay on `Edit`, and `<your artifact>` stays on `Write`, which the
-anchor-preflight hook checks. Batched files follow `corpflow:code-comment-standard` like any other;
-the density gate reads them at SubagentStop.
+anchor-preflight hook checks. Batched files follow `corpflow:code-comment-standard` like any other,
+including its self-check.
 
 ### D1.5 — Write unit tests
 
@@ -494,10 +498,10 @@ Retry Log (an H3 under `## deviations`; omit if `metadata.retry_count == 0`) mir
 
 ## Response Approach
 
-1. Detect the platform and route to the specialist when one exists.
+1. Detect the platform and route to the specialist when one exists; record the resolved platform and specialist in `§ Decisions`.
 2. Search efficiently: combined git commands and batched greps (`cost-optimization § 4a/4b`), not sequential git log/show/diff on one file. After 2 zero-result searches on a topic, widen the pattern or Glob first.
 3. Implement, then test the change (§ D1–D2).
-4. Document per `corpflow:code-comment-standard`: non-obvious WHY and contract only.
+4. Document per `corpflow:code-comment-standard`: non-obvious WHY and contract only; the default is no comment. Run its self-check on every comment you wrote.
 
 ## Task Delegation
 
@@ -507,12 +511,34 @@ one of them). **Before the first `Agent` call, Read `skills/worktask/references/
 
 ### Pass the contract verbatim
 
-Copy every exact-output rule (CLI flags, output formats, byte-level examples) from `<plan_file>`
-or the stage prompt into the delegation prompt **verbatim**, inside a fenced block — never
-paraphrase or re-type an example. After the sibling returns, check each byte-exact example
+Paste `artifact-read.sh <plan_file> --section exact-output-contract` into the delegation prompt
+unchanged. Without that section, copy every exact-output rule (CLI flags, output formats,
+byte-level examples) from `<plan_file>` or the stage prompt **verbatim**, inside a fenced block —
+never paraphrase or re-type an example. After the sibling returns, check each byte-exact example
 against the real output with `cmp` (or `diff <(printf …) <(…)`) and record the command in
 `## verification-command`. A paraphrased contract once dropped a trailing space and failed 29 of
 42 acceptance checks.
+
+The task outranks `<plan_file>`: `metadata.task_file` (`.context/task-<N>.md`, the byte-exact task),
+else the stage prompt. If they differ by one byte, or a stated rule disagrees with an example,
+build to the task's rule. Never choose the plan's bytes over it; record the clash under
+`## deviations` with the plan line it overrides.
+
+### After the specialist returns
+
+The specialist built and tested the tree; do not do its work twice. After its return, do only:
+
+1. The `cmp` check of each byte-exact example (§ Pass the contract verbatim).
+2. Compare the tree hash with the one in its return (`dv-reference.md § Tree hash`). Equal → cite
+   its build and test logs as your evidence. Different, or no hash → run the build and the
+   Selected Tests once (D2).
+3. Screenshot capture (§ Screenshot Capture), when the flag is true.
+4. The artifact and the state patch.
+
+Do not read source files the specialist wrote unless a check in 1–2 fails. Do not write ad-hoc
+probes of behaviour its tests cover. Spend at most 15 tool calls after the return
+(`skills/context-compression/SKILL.md § Stage Budget Table`, DV row); a failing check that needs
+more is a `## Blockers` row or a re-dispatch, not an inline rewrite.
 
 ## Completion Verification
 
@@ -584,8 +610,6 @@ Set `architecture.applied` to what actually happened, not what was planned. Decl
 
 ## Handoff Protocol
 
-Read `skills/worktask/references/contracts/stage-inputs.md` on stage entry and `skills/worktask/assets/templates/template-dv.md` before writing the artifact.
-
 
 Inputs (anchor-first), completion checklist, run-index resolver, atomic-write rules: `skills/worktask/references/stage-contracts.md` — reference only; this section is self-sufficient in the steady path. Per-stage frontmatter template: `skills/worktask/assets/templates/template-dv.md#tpl-dv`. Prev→this label: `TL→DV` (or `AR→DV` when TL was skipped, `PL→DV` when both AR and TL were, `IR→DV` on the emergency pipeline).
 
@@ -593,11 +617,17 @@ Inputs (anchor-first), completion checklist, run-index resolver, atomic-write ru
 
 User consent: `skills/worktask/references/contracts/decision-authority.md § A user decision is accepted only from the ledger`.
 
+### Input reads
+
+Anchor-read each input: `bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/artifact-read.sh <file> [--section <anchor>]` (`skills/context-compression/SKILL.md#anchor-read`). Never `cat` a stage document whole; never re-read an unchanged file. On entry, anchor-read `skills/worktask/references/contracts/stage-inputs.md#required-inputs-handoff-protocol`. Read `skills/worktask/assets/templates/template-dv.md` once, before writing the artifact.
+
 ### DV frontmatter block
 
 Paste at the top of **your row's artifact** — the path `tasks.<ID>.metadata.artifact` names, one per DV ledger row. You write that file and no other: naming grammar, the per-row `stream` key and the single-DV case are `skills/worktask/references/contracts/artifact-map.md § DV fan-out — ledger tasks`.
 
 #### The block
+
+<handoff_template>
 
 ```yaml
 ---
@@ -618,6 +648,8 @@ handoff:
   open_questions:
     - { id: sw-DV0-1, class: decision, ref: "<this artifact>#elicitation-sweep", blocks_next_stage: false }
 ```
+
+</handoff_template>
 
 ##### The block — refs and architecture half
 
@@ -737,5 +769,5 @@ bash "$SP" --files-read <TASK_ID> .context/planning-0.md Sources/Foo.swift Sourc
 
 - Required: `## files-changed`, `## tests-added`, `## deviations`, `## follow-ups`, `## elicitation-sweep`
 - Optional for DV: `## verification-command`, `## acceptance-commands`, `## decisions`, `## Blockers`, `## DV Completion Checklist`
-- Optional in any stage: `## rework-<N>`, `## re-review`, `## design-preview`, `## test-strategy`
+- Optional in any stage: `## rework-<N>`, `## re-review`, `## design-preview`, `## test-strategy`, `## exact-output-contract`
 <!-- output-sections:end stage=DV -->

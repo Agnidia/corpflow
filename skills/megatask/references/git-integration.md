@@ -59,7 +59,8 @@ worktree when resuming from background.
 
 | Event | Action |
 |-------|--------|
-| PR created | `ExitWorktree` then `git worktree remove {path}` (branch persists on remote) |
+| PR created | `ExitWorktree` then `git worktree remove {path}` (branch persists on remote). A refused exit (live agent in the tree, or unsaved work with nobody to answer) keeps the tree: log `cleanup deferred`, never auto-pass `discard_changes` |
+| Sandbox on | `git worktree add`/`move`/`remove` fail read-only inside the Bash sandbox: run `init-worktree.sh` and cleanup unsandboxed |
 | Uncommitted changes | Warn user, preserve worktree |
 | Failed issue | Preserve worktree for debugging |
 | Milestone complete | `git worktree prune` to remove all stale entries |

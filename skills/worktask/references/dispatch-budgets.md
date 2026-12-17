@@ -7,6 +7,8 @@ Procedure routing: [orchestration](orchestration.md).
 <!-- canonical-body:start -->
 #### Step 4.7
 
+<example_of_dv_checkpoint_resume>
+
 ```typescript
     // 4.7. DV checkpoint resume, per DV row — a budget-exhausted run left a partial artifact
     //      at that row's artifact path (+ `## Blockers`) and completed sub-batches at
@@ -14,7 +16,11 @@ Procedure routing: [orchestration](orchestration.md).
     //      forward so the re-run resumes from next_batch instead of redoing applied work.
 ```
 
+</example_of_dv_checkpoint_resume>
+
 ##### Step 4.7 — resume injection
+
+<example_of_resume_injection>
 
 ```typescript
     if (full.metadata.stage === "DV") {
@@ -30,7 +36,11 @@ Procedure routing: [orchestration](orchestration.md).
           "\n\n" + full.description;
 ```
 
+</example_of_resume_injection>
+
 ##### Step 4.7 — resume audit
+
+<example_of_resume_audit>
 
 ```typescript
         // …continued: step 4.7 body — keyed by the row, so sibling DV rows resume independently
@@ -42,10 +52,14 @@ Procedure routing: [orchestration](orchestration.md).
     }
 ```
 
+</example_of_resume_audit>
+
 ##### Step 4.7 — turn-budget banner
 
 Every loop-dispatched row, any stage. `turnBudget` reads the dispatched agent's `maxTurns`
 (default 50) and checkpoints at `floor(0.8 × cap)`: `skills/worktask/references/return-yield.md § Turn budget — the cap`.
+
+<example_of_turn_budget_banner>
 
 ```typescript
     // …continued: step 4.7 body. The first [7] banner: after WORKSPACE_ROOT=, before 4.8a/4.8b.
@@ -57,11 +71,15 @@ Every loop-dispatched row, any stage. `turnBudget` reads the dispatched agent's 
                               source: tb.source } });
 ```
 
+</example_of_turn_budget_banner>
+
 ##### Step 4.7 — portability banner
 
 Every loop-dispatched row, any stage, no host-OS gate: a stage agent that assumes GNU bash on Linux
 loses turns to shell errors it cannot see coming. Splice it right after the TURN BUDGET line, the
 same way.
+
+<example_of_portability_banner>
 
 ```typescript
     // …continued: step 4.7 body, after the turn-budget banner.
@@ -69,12 +87,16 @@ same way.
       "absent; unquoted $var does not word-split — quote every expansion.";
 ```
 
+</example_of_portability_banner>
+
 #### Step 4.7a
 
 AR writes design outputs — an OpenAPI contract, a schema, a generated header — into the shared
 checkout, untracked. DV then forks its worktree from `task.metadata.base_ref`, a committed ref, so
 those files would be absent at the path every architecture reference cites. No stage can fix it: AR
 holds no git grant, DV is inside the broken tree, FN runs last.
+
+<example_of_ar_contract_landing>
 
 ```typescript
     // 4.7a. AR contract landing — runs when the NEXT stage is DV and AR left untracked or
@@ -84,7 +106,11 @@ holds no git grant, DV is inside the broken tree, FN runs last.
     //       actor holding git that is not itself inside the tree under repair.
 ```
 
+</example_of_ar_contract_landing>
+
 ##### Step 4.7a — the stray set
+
+<example_of_stray_set>
 
 ```typescript
     if (full.metadata.stage === "DV" && state.tasks?.AR0?.status === "completed") {
@@ -100,7 +126,11 @@ holds no git grant, DV is inside the broken tree, FN runs last.
         .filter(f => f.worktreeDirty || (f.untracked && !landed.has(f.path)));
 ```
 
+</example_of_stray_set>
+
 ##### Step 4.7a — landing and audit
+
+<example_of_landing_and_audit>
 
 ```typescript
       // …continued: step 4.7a body
@@ -113,6 +143,8 @@ holds no git grant, DV is inside the broken tree, FN runs last.
       }
     }
 ```
+
+</example_of_landing_and_audit>
 
 ##### Step 4.7a — why the orchestrator, and not a stash
 

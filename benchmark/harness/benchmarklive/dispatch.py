@@ -515,6 +515,15 @@ def _measure_arm(arm_cwd: str, plugin_root: str, dispatched: int,
     return app
 
 
+def _run_task_file(prompts_dir: str, stages: list) -> Optional[str]:
+    """The prompt file ``_run_goal`` reads the goal from, seeded whole as the task text."""
+    for code in ["PL"] + list(stages):
+        path = os.path.join(prompts_dir, f"{code.lower()}.txt")
+        if os.path.isfile(path):
+            return path
+    return None
+
+
 def _run_goal(prompts_dir: str, stages: list) -> str:
     """The seeded ``facts.goal``: the PL prompt's task, else the first run stage's."""
     for code in ["PL"] + list(stages):
@@ -683,7 +692,8 @@ def _dispatch(workdir: str, budget: float, record_path: str, benchmark_dir: str,
             outcome = ledger_seed.seed_run(
                 with_spec.cwd, (str(provider_adapter.snapshot)
                                 if provider_adapter is not None else plugin_root), run_id,
-                _run_goal(prompts, stages), runner=seed_runner)
+                _run_goal(prompts, stages), runner=seed_runner,
+                task_file=_run_task_file(prompts, stages))
         except ledger_seed.LedgerSeedError as exc:
             warn(f"live run refused: {exc}; nothing was dispatched")
             return 1

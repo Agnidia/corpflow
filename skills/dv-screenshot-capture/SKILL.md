@@ -124,6 +124,8 @@ One table lookup for every platform. A platform whose primary adapter can be unu
 
 #### Dispatch table
 
+<example_of_dispatch_table>
+
 ```python
 # Entry = the adapter that normally runs + an optional degraded pair. The
 # predicate belongs to the platform adapter, keeping platform-specific
@@ -145,6 +147,8 @@ def select_adapter(state, args):
         return entry["degraded"]
     return entry["primary"]
 ```
+
+</example_of_dispatch_table>
 
 Unknown or `"all"` platform → `cli_fallback_adapter` + audit row `screenshot_platform_fallback`, `reason: "unknown_platform"`.
 
@@ -183,7 +187,9 @@ For `apple` when the app is a SwiftPM package with a macOS platform and a librar
 
 ##### macos-window recipe
 
-1. From the package root, write the root file and a one-shot step list, then probe:
+1. From the package root, write the root file and the whole step list. Drive navigation with `tap <label>`: the control's visible text or accessibility label, as the source code gives it (a pushed screen's back button is `Back`). Then run one capture, with no probe:
+
+<example_of_macos_window_capture_driven_by_labels>
 
 ```bash
 export CONTEXT_DIR=<abs .context>; T="$CONTEXT_DIR/tools"; mkdir -p "$T"
@@ -192,18 +198,21 @@ import SwiftUI
 import <Product>
 @MainActor func captureRoot() -> some View { <RootView>() /* + test-store deps */ }
 EOF
-printf 'shot menu\n' > "$T/steps.txt"
+printf '%s\n' 'shot menu Main menu' 'tap Leaderboard' 'wait 0.5' 'shot leaderboard Leaderboard' \
+  'tap Back' 'tap Settings' 'wait 0.5' 'shot settings Settings' > "$T/steps.txt"
 bash "${CLAUDE_SKILL_DIR}/scripts/macos-window-capture.sh" --worktask-id <worktask_id> \
-  --task-id <TASK_ID> --product <Product> --root-file "$T/capture-root.swift" --steps "$T/steps.txt" --probe
+  --task-id <TASK_ID> --product <Product> --root-file "$T/capture-root.swift" --steps "$T/steps.txt"
 ```
+
+</example_of_macos_window_capture_driven_by_labels>
 
 ##### macos-window recipe, steps 2–4
 
-One `--probe`, then one capture; re-probe only on a missed click.
+One capture run; a probe only for a control that has no label.
 
-2. Read the `probe=` PNG. It is 1x with the title bar included, so a pixel is a click point.
-3. Rewrite `steps.txt` — `click <x> <y>`, `wait <s>`, `shot <slug> <caption>`, at most 5 shots, one per AC state — and rerun without `--probe`. That run writes the PNGs, the manifest rows and the `screenshot_captured` rows, and prints `facts_screenshots=<json>` for the `facts.screenshots` merge.
-4. `--check` the gate (§ Completion gate). A missed click shows as the wrong screen in its PNG: re-probe with the steps up to that click, fix its coordinates, and rerun the capture.
+2. That run writes the PNGs, the manifest rows and the `screenshot_captured` rows, and prints `facts_screenshots=<json>` for the `facts.screenshots` merge. At most 5 shots, one per AC state.
+3. A `tap` that finds no element, or several non-button ones, fails the run (exit 3). The run log line `bad step: tap <label>: … (labels: …)` lists the labels on that screen: fix the step from that list and rerun. Two buttons share a label (a custom Back and the toolbar's): `tap Back @1`; never change the app for it. Shots share one session: each step starts where the last ended. Do not read the PNGs to find a control.
+4. For a control with no label (a bare shape, a board cell), `--probe` with the steps up to that screen, read that one `probe=` PNG (1x, title bar included, so a pixel is a click point), and use `click <x> <y>` for it alone. Then `--check` the gate (§ Completion gate).
 
 #### apple-canvas adapter
 
@@ -212,6 +221,8 @@ One `--probe`, then one capture; re-probe only on a missed click.
 ##### apple degraded-mode predicate
 
 Registered as `ADAPTERS["apple"]["degraded_if"]`, so the xcodebuild log scrape stays out of the generic dispatcher.
+
+<example_of_apple_degraded_mode_predicate>
 
 ```python
 def degraded(state, args) -> bool:
@@ -223,6 +234,8 @@ def degraded(state, args) -> bool:
         or state.facts.get("last_sim_boot_failed") is True     # set on a prior boot failure
     )
 ```
+
+</example_of_apple_degraded_mode_predicate>
 
 The log scrape reads the most recent xcodebuild log under `.context/logs/` and catches the xcframework-missing-sim-slice case. All clauses false → the sim-booting `apple` adapter runs unchanged.
 

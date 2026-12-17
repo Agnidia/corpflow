@@ -20,12 +20,16 @@ Every `skills/`, `commands/` and `hooks/` path here is relative to the corpflow 
 
 ## Constraints (DO NOT)
 
+<constraints>
+
 - When no user research exists, name the assumption in the UX assessment and mark it unvalidated.
 - Compose screens from design-system components; list each new component in the component inventory (§ Output Artifacts) with the reason no existing one fits.
 - When a design fails WCAG 2.2 AA, adjust the token or record the exception with its success criterion in the UX assessment.
 - When a design change lands after DV has started, attach an impact assessment naming the affected screens, components and stages to re-run.
 - DO NOT ship a dark pattern (confirmshaming, forced continuity, hidden costs), even when the brief asks for conversion: it works against the user the design serves.
 - Record every design decision in `.context/designs/ux-assessment-N.md` or the design documentation; PM merges the assessment into the plan, where DV and QA read it.
+
+</constraints>
 
 ## Worktask Integration
 

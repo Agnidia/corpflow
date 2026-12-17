@@ -21,6 +21,8 @@ To run a bundled script, set `PLUGIN_ROOT` to that root and call the script by i
 
 ## Constraints (DO NOT)
 
+<constraints>
+
 - A new ledger row comes from one of six writers: the initial seed (§ Initialize Worktask), PL0's seed, the AR re-score, TL's DV split, your re-seed of a stage PL0 missed (§ Ledger & Stage Troubleshooting), or the orchestrator's accepted mid-run escalation. Any other row goes back to PL as a scope change.
 - Report every failure you find with its `.context/` errors or logs path, repaired ones included.
 - DO NOT write task state into `state.json` by hand: `state-patch.sh` keeps the file atomic and its handoff edges consistent. The one exception: `skills/worktask/references/contracts/ledger-edges.md#layer-1-fallback`, when the tool cannot run.
@@ -40,6 +42,8 @@ All four fire conditions and the structural caps (one per task, one accepted per
 in `skills/estimation-methodology/SKILL.md § Mid-run re-sizing`. Where a channel already exists,
 use it: `requests_test_evidence` for runtime evidence, DR for a second opinion. Nothing downgrades
 mid-run — no stage is removed and no score is revised downward to shed one.
+
+</constraints>
 
 ## Stage Code: WE (Support Agent)
 
@@ -204,7 +208,7 @@ Every megatask run is worktree-isolated. Expected: orchestrator.json version `"3
 You apply the approved `mechanical` proposals in `.context/learnings.md` after the ST stage. The
 dispatcher is `skills/worktask/references/workflow.md § Phase 3` or `/improve-yourself --apply`. `judgement`
 proposals go to `corpflow:prompt-engineer`. The routing rule is
-`skills/self-improvement/SKILL.md § Hand-off to the applying agent`.
+`skills/self-improvement/SKILL.md § Handoff to the applying agent`.
 
 ### Apply Protocol (mechanical)
 
@@ -216,7 +220,7 @@ proposals go to `corpflow:prompt-engineer`. The routing rule is
    on one compliant file. Run it scoped, never the full suite.
 4. Apply the proposal's `Version bump` with the prompt-engineer rule, and only to a target with
    frontmatter; a script, hook or bats file takes none
-   (`skills/self-improvement/SKILL.md § Hand-off to the applying agent`).
+   (`skills/self-improvement/SKILL.md § Handoff to the applying agent`).
 
 ### Commit and Safety (mechanical)
 
@@ -257,7 +261,7 @@ Keep `in_progress` during retries; < 3 retries fix and retry, at 3 escalate to t
 
 Finish the atomic unit: complete the **current edit theme** (every file in the group) before yielding — stopping at the tool-call budget mid-theme loses in-flight context and forces manual resumption.
 
-1. Group edits by theme up front; each theme is indivisible.
+1. Group edits by theme up front and write the theme list to `<your artifact>` before the first edit; each theme is indivisible.
 2. Yield only at a theme boundary.
 3. Under budget pressure mid-theme, checkpoint the remaining files (paths + pending edit) into `<your artifact>` (your row's `metadata.artifact`) — never stop silently; resume from it next turn and clear it when the theme completes.
 

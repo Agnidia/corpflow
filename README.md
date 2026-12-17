@@ -1,12 +1,12 @@
 # Company Worktask Plugin
 
 [![OS](https://img.shields.io/badge/OS-macOS%20%7C%20Linux-2f81f7)](#requirements)
-[![Claude Code](https://img.shields.io/badge/Claude%20Code-2.1.316%2B-d97757)](#requirements)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-2.1.341%2B-d97757)](#requirements)
 [![Codex](https://img.shields.io/badge/Codex-0.156.1%20verified-10a37f)](#requirements)
 
 A staged worktask system for Claude Code and Codex — **9 stages standard, 11 with `--secure`** — with a durable state ledger, worktree-isolated execution behind two human approval gates (plan + finalization), stage transitions, and structured task management.
 
-**Plugin 4.1.4 · Requires Claude Code 2.1.316+ · Verified with Codex CLI 0.156.1**
+**Plugin 4.2.0 · Requires Claude Code 2.1.341+ · Verified with Codex CLI 0.156.1**
 
 ## Features
 
@@ -58,7 +58,7 @@ Tools listed below are organized by status (required, optional, platform-specifi
 | Tool | Status | Needed for | Degradation | macOS | Linux |
 |------|--------|-----------|-------------|-------|-------|
 | **bash 3.2+** | Required | Plugin scripts run on bash; 3.2 is the declared floor on macOS | No worktask will start | Installed by default | `apt-get install bash` or `dnf install bash` |
-| **Claude Code 2.1.316+ or Codex CLI 0.156.1+** | Required | Host runtime for commands/skills, subagents, hooks, and user decisions | No worktask will start | N/A | N/A |
+| **Claude Code 2.1.341+ or Codex CLI 0.156.1+** | Required | Host runtime for commands/skills, subagents, hooks, and user decisions | No worktask will start | N/A | N/A |
 | **git** | Required | Worktask isolation via git worktree; worktask state from branch tracking | No worktask will start | Installed with Xcode CLT | `apt-get install git` or `dnf install git` |
 | **POSIX text toolchain** — `awk`, `sed`, `grep`, `find`, `tr`, `mktemp`, `cut`, `sort`, `comm` | Required | Core shell scripting throughout hooks, skills, tests | No worktask will start | Installed by default (BSD variants) | `apt-get install gawk sed grep findutils coreutils` or `dnf install gawk sed grep findutils coreutils` |
 | **Hash tools** — `md5`, `md5sum`, `sha256sum`, `shasum` | Required | File integrity checks; used unguarded in tests and build | No worktask will start | Stock macOS ships `md5` and `shasum` (Perl-shipped). `sha1sum` and `sha256sum` are not available by default; dual-path code handles this (uses `shasum` instead) | `apt-get install coreutils` or `dnf install coreutils` |
@@ -467,7 +467,7 @@ passed through unchanged — it is deliberately distinct from the plugin-wide `-
 ### Skills (24 total)
 - `agent-coordination` — Multi-agent coordination, handoffs, parallel execution, error escalation
 - `claude-constitution` — Constitutional principles and ethics framework
-- `code-comment-standard` — Compact source-comment standard (WHY/contract only); loadable skill wrapping code-documentation.md
+- `code-comment-standard` — Source-comment rules (contract and non-obvious WHY only; contract blocks for security and concurrency; keep and delete lists; compaction procedure); no hook or gate, the model applies them
 - `context-compression` — Context compression between agent handoffs
 - `cost-optimization` — Token and cost tracking/optimization
 - `cross-plugin-handoff` — Handoff protocol to external plugins; includes the add/replace-a-plugin checklist. Compatible dev plugins are registered in `skills/shared/compatible-plugins.md` (apple-developer, system-developer, android-developer, frontend-developer, backend-developer, ai-engineer)
@@ -503,10 +503,8 @@ Registered in `.claude-plugin/plugin.json`. Several are **gates** — they can b
 | `model-switch-audit.sh` | PostModelSwitch | Records `model_switched` so cost is attributed to the model that ran |
 | `audit-tooluse.sh` | PostToolUse (`Bash`/`Write`/`Edit`) | Appends canonical tool rows to `.context/logs/audit.jsonl`; Bash rows only for ledger patches |
 | `anchor-preflight.sh` | PreToolUse + PostToolUse (`Write`/`Edit`) | Denies an Edit adding an off-list H2 to `.context/<stage>-N.md`; after a write, reports anchor and frontmatter findings for an Edit fix |
-| `comment-standard-context.sh` | PostToolUse (`Write`/`Edit`) | Injects the comment standard once per session on the first source edit |
 | `audit-subagent.sh` | SubagentStop | Writes `subagent_stopped` audit rows |
 | `dv-screenshot-gate.sh` | SubagentStop | **Blocks** DV completion on missing or invalid evidence in a task's `screenshots-<TASK_ID>.md`; no captures passes only on backend/systems or `requires_screenshots=false` |
-| `dv-comment-density-gate.sh` | SubagentStop | **Blocks** DV completion when a change's comment density breaches the standard |
 | `state-merge.sh` | SubagentStop | Merges artifact `handoff:` frontmatter into `.context/state.json` |
 | `megatask-monitor.sh` | SubagentStop | Drives the megatask completion loop (unblock dependents, progress) |
 | `precompact-checkpoint.sh` | PreCompact | Checkpoints `state.json` before auto-compaction |

@@ -190,3 +190,23 @@ SHIM
   assert_success
   [ ! -e "$cwd/.context" ]
 }
+
+# --- subagent compaction ------------------------------------------------------
+
+@test "subagent: a payload's agent_id/agent_type ride on the checkpoint row" {
+  printf '%s' '{"run_index":1,"tasks":{}}' > "$WD/.context/state.json"
+  run bash -c 'printf "%s" "{\"agent_id\":\"agt_dv\",\"agent_type\":\"corpflow:developer\",\"trigger\":\"auto\"}" | env CLAUDE_PROJECT_DIR="$1" bash "$2"' _ "$WD" "$PLUGIN_ROOT/$SCRIPT"
+  assert_success
+  run jq -e '.result == "ok" and .metadata.agent_id == "agt_dv" and .metadata.agent_type == "corpflow:developer"' \
+    "$WD/.context/logs/audit.jsonl"
+  assert_success
+}
+
+@test "subagent: a main-session payload adds no agent keys" {
+  printf '%s' '{"run_index":1,"tasks":{}}' > "$WD/.context/state.json"
+  run bash -c 'printf "%s" "{\"trigger\":\"auto\"}" | env CLAUDE_PROJECT_DIR="$1" bash "$2"' _ "$WD" "$PLUGIN_ROOT/$SCRIPT"
+  assert_success
+  run jq -e '.result == "ok" and (.metadata | has("agent_id") | not) and (.metadata | has("agent_type") | not)' \
+    "$WD/.context/logs/audit.jsonl"
+  assert_success
+}

@@ -2,7 +2,7 @@
 name: prompt-audit
 description: Audit agents, commands, and skills for prompt quality, consistency, and best practices; run for periodic health checks, before a release, or after adding assets
 argument-hint: '[--agents|--commands|--skills] [--report] [--fix] [--severity warning|error]'
-allowed-tools: Read, Glob, Grep, Write, Edit
+allowed-tools: Read, Glob, Grep, Write, Edit, Bash(bash ${CLAUDE_PLUGIN_ROOT}/skills/shared/scripts/example-tags-lint.sh *)
 related:
   - agents/prompt-engineer.md
   - commands/optimize-agent.md
@@ -34,6 +34,8 @@ With no scope flag, all three asset classes are audited.
 
 ## Examples
 
+<examples>
+
 ```
 /prompt-audit [--agents|--commands|--skills] [--report] [--fix] [--severity warning|error]
 
@@ -44,7 +46,11 @@ With no scope flag, all three asset classes are audited.
 /prompt-audit --severity error
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 Report skeleton — sections in this order:
 
@@ -91,6 +97,8 @@ Continuing the same order, after Consistency Checks:
 - Skill-manifest findings share the same numbered Critical/Warnings lists and the same `<file>:<line>` locators; the Summary carries a Skills row.
 - Model-Conditioned Findings are a view, not a second list: every row there is also a numbered entry under Critical or Warnings, shown next to the asset's resolved model (`skills/worktask/references/stage-codes.md § Agent Model Matrix`), which the numbered lists do not carry.
 
+</output_format>
+
 ## Audit Rules
 
 ### Agent Rules
@@ -120,7 +128,7 @@ Continuing the same order, after Consistency Checks:
 
 ### Body Rules (agents, commands, skills)
 
-Normative source: `agents/prompt-engineer.md § Prompt-body doctrine`. All seven run on every asset
+Normative source: `agents/prompt-engineer.md § Prompt-body doctrine`. All eight run on every asset
 class; a `SKILL.md` body is audited here, its frontmatter under § Frontmatter Parsing Convention.
 
 #### Body rule 1 — disclosure (information hierarchy)
@@ -228,6 +236,13 @@ inflation finding whose Fix line downgrades it to the plain imperative.
 
 `--fix` leaves this rule alone, as it does `## Constraints (DO NOT)` blocks: a mechanical
 downgrade cannot tell earned emphasis from inflated.
+
+#### Body rule 8 — example and section tags
+
+Run `bash ${CLAUDE_PLUGIN_ROOT}/skills/shared/scripts/example-tags-lint.sh`. Each line it prints is an error at that
+`file:line`: an unwrapped sample or section, an unbalanced tag, or a poor or contradicting name.
+Fix: `python3 skills/shared/scripts/wrap-examples.py --write` and `wrap-sections.py --write`, then
+rename a poor name by hand per `skills/shared/example-tags.md § Kind and naming`.
 
 ### Planning-Stage Rules
 

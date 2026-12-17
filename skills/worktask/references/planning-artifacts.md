@@ -71,7 +71,11 @@ Every exact-output rule in the goal — CLI flags, output formats, byte-level ex
 trailing spaces — becomes an acceptance criterion whose expected bytes are quoted verbatim in a
 fenced block under `## acceptance-criteria`. Never paraphrase, reflow, trim or re-quote them: DV
 builds and QA checks against those bytes, and a paraphrase drops exactly the whitespace and
-punctuation the rule exists for.
+punctuation the rule exists for. When the ledger has `metadata.task_file`, splice the contract with
+`task-quote.sh` into `## exact-output-contract` (rules and examples together). Criteria then cite
+it and name the rule that applies, never a `printf` of its rows: a re-typed example keeps the
+example's bytes and drops the rule that overrides them. The PL gate (`task-quote.sh --check`) fails
+both. When a rule and an example disagree, the rule wins.
 
 #### Plan content — decisions, not code
 

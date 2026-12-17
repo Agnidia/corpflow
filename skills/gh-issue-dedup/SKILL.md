@@ -24,6 +24,8 @@ the same run.
 
 Written next to `state.json`, in the artifacts shared across runs (never re-seeded):
 
+<example_of_gh_issue_anchor_file>
+
 ```json
 {
   "version": 1,
@@ -35,6 +37,8 @@ Written next to `state.json`, in the artifacts shared across runs (never re-seed
   "last_commented_run_index": 0
 }
 ```
+
+</example_of_gh_issue_anchor_file>
 
 `created_run_index` is the run that opened the issue; `last_commented_run_index` advances with
 each later run's follow-up comment.

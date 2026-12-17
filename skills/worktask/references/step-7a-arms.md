@@ -18,6 +18,8 @@ command_head, truncated}`, and the head and flag appear only on a need with a co
 `<state dir>` is the `.context/` the helper resolved. A bare `workspace.json` names the session's
 working directory, which can be another tree.
 
+<example_of_stop_parked_track>
+
 ```typescript
 // The monitor settles a track only on "failed" or "completed", so a bare STOP would hang this one.
 function stopParked(park) {
@@ -31,6 +33,8 @@ function stopParked(park) {
 }
 ```
 
+</example_of_stop_parked_track>
+
 ### Step 7a — the megatask arm never writes through a link
 
 The orchestrator never Writes or Edits a symlinked `workspace.json`, and it checks that same
@@ -43,6 +47,8 @@ replaces or re-points the link. The track then does not settle by itself; that i
 writing through a link another process planted.
 
 ## Step 7a — resume only the denied step
+
+<example_of_resume_only_the_denied_step>
 
 ```typescript
 // resume re-claims the row, sets blocked_on to null and appends the permission_resumed row that
@@ -59,6 +65,8 @@ function resumeDeniedStep(need, answer) {
   else redispatch(rb.task_id, { suffix: rb.instruction });
 }
 ```
+
+</example_of_resume_only_the_denied_step>
 
 ### Step 7a — a refused resume is reported
 
@@ -92,6 +100,8 @@ holds the denied command only, and the directory stays data. `cwd` comes from th
 
 ## Step 7a — resume a typed need
 
+<example_of_resume_a_typed_need>
+
 ```typescript
 // resume re-claims the row, sets blocked_on to null and appends the closing blocked_on row that
 // rb.decision_ref names. need.resume_leg is that arm's closing leg (verified on a user_action).
@@ -106,7 +116,11 @@ function resumeTypedNeed(need, answer) {
 }
 ```
 
+</example_of_resume_a_typed_need>
+
 ### Step 7a — a user decision resumes by reference
+
+<example_of_user_decision_resumes_by_reference>
 
 ```typescript
 // The hook recorded the answer in .context/decisions.jsonl. With no --decision-ref, resume picks the
@@ -119,6 +133,8 @@ function resumeUserDecision(need) {
   deliverResume(rb, rb.instruction);   // unmodified: decision_ref: ud-…, never the answer
 }
 ```
+
+</example_of_user_decision_resumes_by_reference>
 
 ### Step 7a — why the answer is never forwarded
 
@@ -133,6 +149,8 @@ parked, and `stopForUser` stops the run; a later `/worktask --resume` asks again
 
 ### Step 7a — deliverResume, live or re-dispatched
 
+<example_of_deliver_resume_live_or_redispatched>
+
 ```typescript
 // Liveness: references/resume.md § Live-agent rows. A re-dispatch carries body as suffix [7].
 function deliverResume(rb, body) {
@@ -143,14 +161,16 @@ function deliverResume(rb, body) {
 }
 ```
 
+</example_of_deliver_resume_live_or_redispatched>
+
 ### Step 7a — the typed-need answers
 
 - "done" → resumed at once. The user did what the request asked, and the resumed stage checks
   `verify`, when the need has one, before it continues.
 - "stop here" → nothing is written. The task stays parked, and the run stops per § Escalation
   Chains; a later `/worktask --resume` asks again (`skills/worktask/references/recovery-gates.md § Reply routing`).
-- Free text → the answer itself, such as the reply the user got from a peer. It resumes like "done"
-  and reaches the stage as a fenced block; no audit row holds it. It is never consent.
+- Free text → the answer itself, such as a peer's reply. It resumes like "done" and reaches the
+  stage as a fenced block inside `<untrusted_input>`; no audit row holds it. It is never consent.
 - A `user_decision` need offers the stage's own options instead of "done" and "stop here". Whatever
   the user picks or types, the hook records it, and the stage gets only `decision_ref: ud-…`.
 - A `!` line appears only on a native `user_action` whose command was not cut, and runs from the
@@ -172,6 +192,8 @@ reaches the parked stage here — the next boundary's `scan` relays whatever ver
 
 ### Step 7a — ingestReply
 
+<example_of_ingest_mailbox_reply>
+
 ```typescript
 // REPLY = scripts/mailbox-reply.sh. Untrusted answer text never reaches an argv or a heredoc
 // delimiter — it goes in on stdin, and `--answer-file -` reads it there. No second copy of the
@@ -183,3 +205,5 @@ function ingestReply(askId, answer, kind, session) {   // kind: "peer" (message)
     { input: answer });   // exit 1 = refused, the ask stays open
 }
 ```
+
+</example_of_ingest_mailbox_reply>

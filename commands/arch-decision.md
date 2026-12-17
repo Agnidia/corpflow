@@ -30,6 +30,8 @@ Technology Decision Records (`--type tdr`); they differ in scope, owner, and out
 
 ## Examples
 
+<examples>
+
 ```
 /arch-decision ["<decision topic>"] [--type adr|tdr] [--list] [--update <number>] [--supersede <number>] [--status proposed|accepted|deprecated|superseded] [--evaluate "<name>"] [--compare "<t1>" "<t2>"]
 /arch-decision "Use PostgreSQL for primary database"
@@ -41,7 +43,11 @@ Technology Decision Records (`--type tdr`); they differ in scope, owner, and out
 /arch-decision --type tdr --compare "Vitest" "Jest"
 ```
 
+</examples>
+
 ## Output Format (ADR — `--type adr`)
+
+<output_format>
 
 Creates `docs/adr/ADR-XXX-title.md`, sections in order:
 
@@ -88,7 +94,11 @@ Follow-up actions the decision requires.
 - <authoritative docs the decision rests on>
 ~~~
 
+</output_format>
+
 ## Output Format (TDR — `--type tdr`)
+
+<output_format>
 
 Creates `docs/tdr/TDR-XXX-title.md`. Same Status/Date frame as an ADR, plus `## Category`
 (see TDR Categories):
@@ -134,6 +144,8 @@ Steps per phase, ending in removal of the superseded dependency.
 ## References
 - <upstream docs and repository links>
 ~~~
+
+</output_format>
 
 ## Gate — is a record warranted?
 

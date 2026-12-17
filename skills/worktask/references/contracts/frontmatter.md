@@ -19,6 +19,8 @@ JSON-Schema-style spec:
 
 ### Schema — handoff base
 
+<handoff_template>
+
 ```yaml
 $schema: https://json-schema.org/draft/2020-12/schema
 title: HandoffFrontmatter
@@ -46,7 +48,11 @@ properties:
           whenever the stage has more than one task, so sweep parity charges only this task's stubs.
 ```
 
+</handoff_template>
+
 ### Schema — key_decisions, files_touched, next_stage_focus
+
+<example_of_schema_key_decisions_files_touched_next_stage_focus>
 
 ```yaml
 # …continued: handoff.properties
@@ -68,7 +74,11 @@ properties:
         maxLength: 240
 ```
 
+</example_of_schema_key_decisions_files_touched_next_stage_focus>
+
 ### Schema — open_questions, refs, constraints
+
+<example_of_schema_open_questions_refs_constraints>
 
 ```yaml
 # …continued: handoff.properties
@@ -83,10 +93,14 @@ constraints:
   total_tokens: { max: 200, estimate: whitespace-words-times-1.33 }
 ```
 
+</example_of_schema_open_questions_refs_constraints>
+
 The token estimate is a size proxy, not exact Codex or Claude tokenization.
 The validator preserves capped sweep-stub and test-evidence exclusions from the discretionary budget.
 
 ### Schema — acted_on_msg_id
+
+<example_of_schema_acted_on_msg_id>
 
 ```yaml
 # …continued: handoff.properties, beside open_questions
@@ -100,7 +114,11 @@ The validator preserves capped sweep-stub and test-evidence exclusions from the 
           reached this dispatch. Checked at the boundary by ack-check.sh, not by the harness.
 ```
 
+</example_of_schema_acted_on_msg_id>
+
 ### Schema — decisions_applied
+
+<example_of_schema_decisions_applied>
 
 ```yaml
 # …continued: handoff.properties, beside acted_on_msg_id
@@ -112,6 +130,8 @@ The validator preserves capped sweep-stub and test-evidence exclusions from the 
           `state-patch.sh --verify-decision <ud-id> --task-id <own id> --expect-answer <applied>`
           exited 0 for it. Absent: the stage applied no user decision.
 ```
+
+</example_of_schema_decisions_applied>
 
 The item grammar is the ledger's row id, `ud-<YYYYMMDDTHHMMSSZ>-<n>`, where `n` is the row's 1-based
 line number (`UD_ID_RE` in `hooks/lib/user-decision-lib.sh`). The acceptance rule is

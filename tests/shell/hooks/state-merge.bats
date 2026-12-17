@@ -381,12 +381,12 @@ EOF
     [ "$status" -eq 0 ] || fail "$s exited $status: $output"
   }
 
-  for h in test-execution-gate audit-tooluse test-execution-promote anchor-preflight comment-standard-context; do
+  for h in test-execution-gate audit-tooluse test-execution-promote anchor-preflight; do
     _fire "hooks/$h.sh" "$tool"
   done
   _fire hooks/model-switch-gate.sh "$sw"
   _fire hooks/model-switch-audit.sh "$sw"
-  for h in audit-subagent dv-screenshot-gate dv-comment-density-gate state-merge megatask-monitor; do
+  for h in audit-subagent dv-screenshot-gate state-merge megatask-monitor; do
     _fire "hooks/$h.sh" "$stop"
   done
   _fire hooks/agent-stop.sh "$stop" --stage DV

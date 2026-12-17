@@ -4,9 +4,9 @@
 #
 # Every executable script under hooks/ and skills/**/scripts/
 # must have a dedicated .bats driving it. This is the standing guard against the
-# class of gap that motivated this worktask: dv-comment-density-gate.sh,
-# comment-standard-context.sh and the three capture adapters all shipped wired
-# into plugin.json with zero tests, and nothing in the suite noticed.
+# class of gap that motivated this worktask: two hooks and the three capture
+# adapters all shipped wired into plugin.json with zero tests, and nothing in
+# the suite noticed.
 #
 # It is a PROXY, not a coverage measurement: it proves a dedicated test file
 # exists and is non-trivial, not that the script's branches are exercised.

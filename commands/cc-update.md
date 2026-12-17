@@ -52,6 +52,8 @@ them on; `--worktask-impact-only` only narrows the output.
 
 ## Examples
 
+<examples>
+
 ```
 /cc-update <version> [--notes <url|text>] [--scope agents|commands|skills|all] [--agent <name>] [--command <name>] [--dry-run] [--memory-only] [--bump-min] [--force] [--worktask-impact-only]
 /cc-update 2.1.77 --notes https://github.com/anthropics/claude-code/releases/tag/v2.1.77
@@ -60,10 +62,14 @@ them on; `--worktask-impact-only` only narrows the output.
 /cc-update 2.1.77 --agent developer            # one file; --command prompt-audit for a command
 /cc-update 2.1.77 --scope agents --notes "New Elicitation hook; agents inherit model"
 /cc-update 2.1.70 --force                      # older than the recorded min version
-/cc-update 2.1.260 --dry-run --notes "claude agents run gains --idle-timeout <s>"   # ledger preview
+/cc-update 2.1.260 --dry-run --notes "claude -p gains --idle-timeout <s>"   # ledger preview
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 One markdown report, `# Claude Code Update Report — v<VERSION>`, sections in this order: Release
 Summary, Feature Extraction, Worktask Efficiency Impact, Communication Surfaces, Ledger Field
@@ -117,6 +123,8 @@ explicitly rather than truncating silently. Update only:
    Never self-commit inside a worktask; FN (or the user, in compressed worktasks) owns the commit.
 5. Sibling follow-ups (only when the CORPFLOW.md template changed): one line per sibling plugin
    `CORPFLOW.md`, naming the template anchor to mirror.
+
+</output_format>
 
 ## Version Source
 
@@ -287,7 +295,7 @@ Changelog entries are categorized by keyword and routed to the file types below.
 | Category | Keywords | Affected files |
 |----------|----------|----------------|
 | **Comms** | the keywords in § Communication Surfaces Watch | the owning files named there |
-| **Ledger** | new `claude agents run` flag, new frontmatter key, new `Agent()` param, `claude agents --json` key, `--json-schema`, `--permission-mode` value | the files in § Ledger Field Review |
+| **Ledger** | new `claude -p` or `claude agents` flag, new frontmatter key, new `Agent()` param, `claude agents --json` key, `--json-schema`, `--permission-mode` value | the files in § Ledger Field Review |
 | **Commands** | slash command, /clear, /reload-plugins, Tool(param:value) permission syntax | worktask + relevant command files, agent-coordination |
 | **Security** | auto mode, destructive git block, commit --amend guard, IaC destroy block, trigger delivery can't auto-approve, auth-stub tools headless, --restricted, TOCTOU, path traversal | git-conventions, resume reference, security-review-process `references/claude-code-hardening.md` |
 

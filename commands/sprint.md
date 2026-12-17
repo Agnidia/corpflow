@@ -27,6 +27,8 @@ Plan sprint with capacity analysis, task breakdown, and resource allocation.
 
 ## Examples
 
+<examples>
+
 ```
 /sprint [<sprint name or number>] [--capacity <points>] [--from-backlog <file>] [--duration 1|2|3|4] [--export]
 /sprint
@@ -35,7 +37,11 @@ Plan sprint with capacity analysis, task breakdown, and resource allocation.
 /sprint --capacity 30 --export
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 Emit in this order: overview, goals, capacity, backlog, daily breakdown, dependencies, risks, definition of done, ceremonies, notes. Point estimates are Min/Max pairs throughout — commit to Min, stretch to Max.
 
@@ -117,6 +123,8 @@ mid-sprint backlog refinement 1h, review 1h, retrospective 1h.
 ## Notes
 Who leads which workstream, who is pairing, who absorbs bugs and tech debt.
 ```
+
+</output_format>
 
 ## Capacity Guidelines
 

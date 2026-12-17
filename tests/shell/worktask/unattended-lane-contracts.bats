@@ -148,7 +148,7 @@ section() {
   row=$(printf '%s\n' "$output" | grep -F 'the check cannot run here')
   [[ "$row" == *'release it'* && "$row" == *'`unverified`'* ]] || fail "no unverified release arm: $row"
   assert_output --partial "best-effort"
-  assert_output --partial "bounded by \`agent-coordination § Stall Timeout\`"
+  assert_output --partial "bounded by \`agent-coordination/references/hook-monitoring.md § Stall Timeout\`"
   run section "$MEGA" "### Monitoring Loop"
   assert_output --partial "assign freed,
    unheld tracks"
@@ -161,7 +161,7 @@ section() {
   assert_output --partial 'Only the literal `"disabled"` turns CI off'
   run grep -c -F 'ci: { type: string, enum: [enabled, disabled]' "$(contract_source "$PLUGIN_ROOT/$HANDOFF")"
   assert_output "1"
-  run grep -c -F 'skipped when `metadata.ci` is `"disabled"`' "$PLUGIN_ROOT/$COORD"
+  run grep -c -F 'skipped when `metadata.ci` is `"disabled"`' "$PLUGIN_ROOT/skills/agent-coordination/references/hook-monitoring.md"
   assert_output "1"
   run section "$PM" "##### CI wait"
   assert_output --partial "skip \`gh run watch\`"

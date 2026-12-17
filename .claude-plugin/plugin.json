@@ -1,7 +1,7 @@
 {
   "name": "corpflow",
   "description": "Staged worktask pipeline (PL→AR→TL→DV→DR→SR→QA→DC→RE→FN→ST) with a durable state ledger, cross-plugin delegation, and /megatask dependency-DAG orchestration of many worktasks across a GitHub milestone.",
-  "version": "4.1.4",
+  "version": "4.2.0",
   "author": {
     "name": "Agnidia",
     "email": "support@agnidia.com"
@@ -22,6 +22,35 @@
     "release-engineering",
     "incident-response",
     "self-improvement"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.341"
+  },
+  "optionalDependencies": [
+    {
+      "name": "apple-developer",
+      "marketplace": "apple-developer"
+    },
+    {
+      "name": "android-developer",
+      "marketplace": "android-developer"
+    },
+    {
+      "name": "frontend-developer",
+      "marketplace": "frontend-developer"
+    },
+    {
+      "name": "backend-developer",
+      "marketplace": "backend-developer"
+    },
+    {
+      "name": "system-developer",
+      "marketplace": "system-developer"
+    },
+    {
+      "name": "ai-engineer",
+      "marketplace": "ai-engineer"
+    }
   ],
   "hooks": {
     "PreToolUse": [
@@ -45,6 +74,26 @@
               "--event",
               "pre"
             ]
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/read-dedupe.sh",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/sibling-model-gate.sh",
+            "timeout": 10
           }
         ]
       },
@@ -85,16 +134,6 @@
               "--event",
               "post"
             ],
-            "continueOnBlock": true
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/comment-standard-context.sh",
             "continueOnBlock": true
           }
         ]
@@ -164,10 +203,6 @@
           {
             "type": "command",
             "command": "${CLAUDE_PLUGIN_ROOT}/hooks/dv-screenshot-gate.sh"
-          },
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/dv-comment-density-gate.sh"
           },
           {
             "type": "command",

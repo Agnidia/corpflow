@@ -5,6 +5,8 @@ Read when executing or checking typed dc re fn. Read linked modules only when th
 <!-- canonical-body:start -->
 ### DCHandoff
 
+<example_of_dc_handoff_schema>
+
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -20,7 +22,11 @@ Read when executing or checking typed dc re fn. Read linked modules only when th
 }
 ```
 
+</example_of_dc_handoff_schema>
+
 ### REHandoff
+
+<example_of_re_handoff_schema>
 
 ```json
 {
@@ -38,7 +44,11 @@ Read when executing or checking typed dc re fn. Read linked modules only when th
 }
 ```
 
+</example_of_re_handoff_schema>
+
 ### FNHandoff
+
+<example_of_fn_handoff_schema>
 
 ```json
 {
@@ -56,3 +66,5 @@ Read when executing or checking typed dc re fn. Read linked modules only when th
   }
 }
 ```
+
+</example_of_fn_handoff_schema>

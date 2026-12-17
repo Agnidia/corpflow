@@ -26,6 +26,8 @@ Generate release notes from completed work, git history, or worktask artifacts.
 
 ## Examples
 
+<examples>
+
 ```
 /docs-release-notes [--version <v>] [--from <tag>] [--to <tag|HEAD>] [--from-commits] [--from-worktask] [--format markdown|slack] [--audience internal|external|all]
 /docs-release-notes
@@ -34,7 +36,11 @@ Generate release notes from completed work, git history, or worktask artifacts.
 /docs-release-notes --from v2.0.0 --to HEAD --from-worktask --format slack
 ```
 
+</examples>
+
 ## Output Format
+
+<output_format>
 
 Markdown by default. `--audience all` emits the external notes first, then the internal notes, separated by `---`.
 
@@ -82,3 +88,5 @@ cc @engineering @product
 ```
 
 Highlights mirror the external Highlights section, trimmed to three bullets.
+
+</output_format>
