@@ -183,8 +183,8 @@ under `## elicitation-sweep`. Resolve questions existing artifacts answer; cost 
 - **blocks_next_stage**: false   <!-- true only if the next stage would build on a guess -->
 - **rationale**: <one line, ≤160 chars>
 - **options** (2–4, exactly one recommended):
-  - `<label ≤24>` — <detail ≤120>  *(recommended)*
-  - `<label ≤24>` — <detail ≤120>
+  - { label: "<≤24 chars>", detail: "<≤120 chars>", recommended: true }
+  - { label: "<≤24 chars>", detail: "<≤120 chars>" }
 ```
 
 #### Rules

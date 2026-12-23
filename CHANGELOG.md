@@ -11,6 +11,7 @@ Haiku stages run at the effort they are stamped with. Haiku 5.5 takes every leve
 - `effort-route.sh`: haiku routes like every other model. In-process it takes the `Agent` call's `effort` (`agent-param`). With `CORPFLOW_HEADLESS_ROUTE=on` it goes headless (`dispatch-flag`), so a haiku stage such as DC now runs headless under that opt-in.
 - `effort-ladder.sh`: a resolver bump on `haiku` is no longer capped at `high`. The cap stays for pinned model ids.
 - The effort ceiling cache (Step 6.5b-cap) also reads haiku stages.
+- `skills/cross-plugin-handoff/templates/CORPFLOW.md`: question options use `{ label: …, detail: … }`. `handoff-harness.sh` counts `label:` entries, so a `decision` question in the old bullet form failed the stage.
 
 ### Changed
 
