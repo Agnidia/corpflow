@@ -148,7 +148,7 @@ All three are warn-and-continue, never a hard gate. See `skills/megatask/SKILL.m
 |---|---|---|
 | Total spawns | `issue_count × ~9–11 stages` + nested-delegation spawns | no cap |
 | Max chain depth | megatask spends one level on the per-issue orchestrator, so DV → platform-router → Tier-2 lands at **4** | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` (3) |
-| Peak concurrent | `parallel_tracks × (orchestrator + stage agent + nested children)` | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` (20) |
+| Peak concurrent | `parallel_tracks × (orchestrator + stage agent + nested children)` | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` (64; 32 at ≤4 GB) |
 
 Over-cap depth ⇒ name both remediations: raise the env var, or flatten Tier-2 dispatch
 (`skills/megatask/SKILL.md § Depth remediations`).
@@ -190,7 +190,7 @@ ceilings it respects: `skills/megatask/SKILL.md § Track Derivation`.
 ```
 parallel_tracks = min( count(currently-ready issues), 5 )      # ready = blocked_by empty/all-merged
 parallel_tracks = reduce_by_disk_capacity(parallel_tracks)     # each worktree duplicates the tree
-parallel_tracks = reduce_by_concurrency_cap(parallel_tracks)   # CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS (20)
+parallel_tracks = reduce_by_concurrency_cap(parallel_tracks)   # CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS (64; 32 at ≤4 GB)
 # single explicit issue ( /megatask --issues 12 )  ⇒  1
 ```
 

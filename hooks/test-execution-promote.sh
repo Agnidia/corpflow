@@ -102,6 +102,11 @@ evidence_bundle_basename() {
 # run. On that event the error text therefore counts as output. `is_interrupt`
 # is the one failure kept inert: a cancelled call produced no evidence at all.
 #
+# "Non-empty" means a string leaf with text, never the key count: a command
+# moved to the background reaches PostToolUse as an empty success
+# (`{"stdout":"","stderr":"",...}`, with or without `backgroundTaskId`), and
+# its serialised keys alone would otherwise promote it as `output:<n>B`.
+#
 # Ladder, most specific first — the whole reason a token is carried rather than
 # a boolean is that a reader of a later denial can tell at a glance how strong
 # the cited run's evidence was:
@@ -148,8 +153,9 @@ tool_evidence_token() {
     | (if ($r | type) == "object" then (($r.error? // false) or ($r.is_error? // false))
        else false end) as $rflag
     | (if $r == null then false
-       elif ($r | type) as $t | $t == "string" or $t == "array" or $t == "object"
-       then ($r | length) > 0
+       elif ($r | type) == "string" then ($r | length) > 0
+       elif ($r | type) as $t | $t == "array" or $t == "object"
+       then ([$r | .. | strings | select(test("\\S"))] | length) > 0
        else true end) as $rhas
     | ((.is_interrupt // false)
        or (if ($r | type) == "object" then ($r.is_interrupt? // false) else false end))

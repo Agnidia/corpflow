@@ -1,7 +1,7 @@
 {
   "name": "corpflow",
   "description": "Staged worktask pipeline (PL→AR→TL→DV→DR→SR→QA→DC→RE→FN→ST) with a durable state ledger, cross-plugin delegation, and /megatask dependency-DAG orchestration of many worktasks across a GitHub milestone.",
-  "version": "4.2.0",
+  "version": "4.2.1",
   "author": {
     "name": "Agnidia",
     "email": "support@agnidia.com"
@@ -24,7 +24,7 @@
     "self-improvement"
   ],
   "engines": {
-    "claude-code": ">=2.1.341"
+    "claude-code": ">=2.1.357"
   },
   "optionalDependencies": [
     {

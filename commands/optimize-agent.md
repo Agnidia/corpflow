@@ -144,7 +144,7 @@ Runs on every agent regardless of `--focus`; findings block on the Must Apply ti
 | Field | Audit Rule | Severity |
 |-------|------------|----------|
 | `name` | Globally unique and must not contain `:` — CC rejects the file (`:` is reserved for call-site namespacing, `corpflow:developer`). CC keys agents by this field, so generic stems (`developer`, `qa-engineer`, `incident-responder`) silently overwrite across plugins: cross-check `apple-developer:`, `security-scanning:`, `debugging-toolkit:` stems, prefer `<plugin>-<role>`. | P0 (`:`) / P1 (collision) |
-| `description` | ≤250 characters, measured with `awk -F'description: ' '/^description:/{print length($2)}'`; report exact count, suggest a 240-char rewrite for headroom. | P0 |
+| `description` | ≤250 characters, measured with `awk '/^description:/{sub(/^description: /, ""); print length}'`; report exact count, suggest a 240-char rewrite for headroom. | P0 |
 
 #### Frontmatter audit — model and effort (P0)
 

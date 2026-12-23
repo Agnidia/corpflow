@@ -100,6 +100,14 @@ count_files() { find "$RUNS" -type f -name "$1" 2>/dev/null | wc -l | tr -d ' ';
   [ "$(count_files '*')" = "0" ]
 }
 
+@test "an object response with only empty strings discards — a moved command is not a result" {
+  # CC 2.1.349/2.1.352 hand PostToolUse an empty success for a command moved to the background.
+  gate_run './run-tests.sh'
+  post_run './run-tests.sh' '{"stdout":"","stderr":"  ","interrupted":false}'
+  assert_success
+  [ "$(count_files '*')" = "0" ]
+}
+
 @test "an error flag discards the marker" {
   gate_run './run-tests.sh'
   post_run './run-tests.sh' '{"error":"scheme not found"}'

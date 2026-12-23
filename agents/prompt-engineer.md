@@ -189,7 +189,7 @@ cheapest part of what it costs.
 
 No-op pruning has a second rung. An instruction can be worse than inert: it can collide with
 how the asset's model already behaves. "Double-check your answer" on an `opus` asset is the
-canonical case — Opus 5.5 decides for itself how much to think, effort moves that more reliably
+canonical case — Opus 5.6, like 5.5, decides for itself how much to think, effort moves that more reliably
 than prompt text, and the line adds thinking and latency with no documented gain
 (`skills/shared/model-prompting.md § The verification line is narrower than it looks`).
 

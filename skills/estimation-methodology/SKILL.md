@@ -293,13 +293,13 @@ Token bands by task type. Est. AI Cost is `scripts/estimate-calc.py` at the defa
 retry and complexity multipliers: the low end at the cheaper model of the mix, the high end at the
 dearer (mixed = sonnet to opus).
 
-| Task Type | Typical Tokens | Model Mix | Est. AI Cost |
+| Task Type | Typical Tokens | Model Mix | Est. AI Cost (USD) |
 |-----------|----------------|-----------|--------------|
-| Trivial | 5,000-10,000 | haiku/sonnet | $0.01-0.04 |
-| Simple | 15,000-30,000 | sonnet | $0.05-0.11 |
-| Standard | 60,000-120,000 | mixed | $0.22-0.86 |
-| Complex | 150,000-300,000 | mixed | $0.54-2.16 |
-| Large | 300,000+ | mixed | $1.08+ |
+| Trivial | 5,000-10,000 | haiku/sonnet | 0.01-0.04 |
+| Simple | 15,000-30,000 | sonnet | 0.05-0.11 |
+| Standard | 60,000-120,000 | mixed | 0.22-0.86 |
+| Complex | 150,000-300,000 | mixed | 0.54-2.16 |
+| Large | 300,000+ | mixed | 1.08+ |
 
 ### AI Budget Planning Formula
 

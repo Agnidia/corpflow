@@ -116,7 +116,7 @@ Runs on every command regardless of `--focus`.
 
 | Field | Audit Rule | Severity |
 |-------|------------|----------|
-| `$ARGUMENTS` substitution | Body references `$ARGUMENTS` → `argument-hint` is non-empty. Body has no `$ARGUMENTS` but hint is set → suggest removing the hint. Unmatched `$1`/`$2` placeholders survive verbatim in bodies (not silently stripped), so positional forms are safe to audit literally. | P2 |
+| `$ARGUMENTS` substitution | Body references `$ARGUMENTS` → `argument-hint` is non-empty. Body has no `$ARGUMENTS` but hint is set → suggest removing the hint. A positional `$N` is one digit and is replaced by that argument whenever the command gets one: `$2` in an `awk` or shell snippet becomes the second argument. Only an `$N` that no argument fills survives verbatim, and one written after one or two capitals (`ID$1`) stays as written. Flag every literal `$N` in a body that is not a placeholder; use `$ARGUMENTS[N]` for real positional arguments, including ones past the ninth. | P2 |
 | Option-to-example coverage | Every `--option` in § Options appears at least once in § Examples; flag each one missing as "missing example for `--<flag>`". | P2 |
 | Output-format consistency | Output samples must match the schema declared in prose — e.g. flag a command claiming "JSON output via `--format json`" whose Output Format shows only Markdown. | P2 |
 | Related links | `related:` entries and paths cited in the body must resolve. Flag dead links. | P2 |

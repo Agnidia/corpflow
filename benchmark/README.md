@@ -481,7 +481,7 @@ pins read straight from `STAGE_TABLE`:
 
 ```json
 "era": {"harness": "python-2", "prompt_contract": "scripted-cli-v2",
-        "model_pins": {"PL": "claude-opus-5-5", "DC": "claude-haiku-5-5", …}}
+        "model_pins": {"PL": "claude-opus-5-6", "DC": "claude-haiku-5-5", …}}
 ```
 
 `bench-analyze` compares the analyzed record's era against the previous live
@@ -554,6 +554,14 @@ change invalidates comparisons just as surely as a model repin.
   write it into `planning-0.md` as byte-exact acceptance criteria, as a production `/worktask`
   would from the user's goal. The contract text and `CLI_CONTRACT_DIGEST` are unchanged; the
   WITHOUT arm's prompt is unchanged. Bumped because the graded task text one arm sees changed.
+- **Opus 5.6 + Sonnet 5.6 pins** — the five Opus stages (PL, AR, DV, DR, SR) repinned from
+  `claude-opus-5-5` to `claude-opus-5-6`, and the four Sonnet stages (TL, QA, FN, ST) from
+  `claude-sonnet-5-5` to `claude-sonnet-5-6`, the models the `opus` and `sonnet` aliases
+  resolve to from Claude Code 2.1.354. List prices are unchanged. Runs from this change on are
+  **not comparable** to any earlier record: the December 2026 runs are the last 5.5 baseline,
+  and a new WITHOUT/WITH pair is needed before WITH deltas mean anything. The pairing gate
+  refuses mixed pairs through `era.model_pins`; no entry in `results/history.json` is edited.
+  `DC` stays on `claude-haiku-5-5`.
 
 The first three predate era stamping, so records from before it must be compared
 by hand against this list.

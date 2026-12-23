@@ -56,7 +56,7 @@ MODEL_RATES_PER_M: dict[str, dict[str, float]] = {
     "haiku": {"input": 0.10, "output": 0.50},
     "sonnet": {"input": 2.0, "output": 10.0},
     "opus": {"input": 4.0, "output": 20.0},
-    "fable": {"input": 10.0, "output": 50.0},
+    "fable": {"input": 8.0, "output": 40.0},
 }
 
 # Input share of Base Tokens when the caller does not supply both sides
@@ -380,7 +380,7 @@ def _self_test() -> None:
     cost2 = ai_cost(50_000, "haiku", "high", "novel")
     check("ai_cost haiku 50k high novel", round(cost2, 6), 0.027)
 
-    # --- ai_cost: opus prices at the Opus 5.5 rates ---
+    # --- ai_cost: opus prices at the Opus 5.6 rates (same as 5.5) ---
     # 80k in / 20k out: (0.08 * 4 + 0.02 * 20) * 1.2 = 0.864
     check("ai_cost opus 100k", round(ai_cost(100_000, "opus"), 6), 0.864)
 

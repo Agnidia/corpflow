@@ -160,7 +160,8 @@ their own `SKILL.md` are listed in `skills[]`.
 - A plugin may declare `"."` as a `skills` path, meaning the plugin root itself.
 - A sibling may declare `engines["claude-code"]` (a semver range) in its `plugin.json`. Keep it at or below corpflow's minimum, or the sibling drops out on builds that still load corpflow. `optionalDependencies` entries use the `dependencies` shape: `"name"`, `"name@marketplace"` or `{name, marketplace, version}`.
 - A skill, command or agent whose frontmatter is over 64 KB does not load, and `/status` names the file. A plugin's `agent` setting is deprecated and warns at startup and in `claude plugin validate`.
-- `claude plugin validate` warns on files in `bin/`, which claude.ai refuses, and `--strict` fails on them. `claude plugin list --json` rows carry `requiredByOrganization`, and `claude plugin install --json` results carry `unsetOptionCount`, `commandPrinted` and `commandFailed`.
+- `claude plugin validate` reports files in `bin/` as a note, not a warning, from CC 2.1.346, so `--strict` no longer fails on them (claude.ai still refuses them). From 2.1.353, `--strict` fails a `commands`, `outputStyles` or `workflows` entry in `plugin.json` whose extension never loads, and from 2.1.349 it warns on a marketplace entry whose `hooks` is a file path or an array, which never loads. `claude plugin list --json` rows carry `requiredByOrganization`, and `claude plugin install --json` results carry `unsetOptionCount`, `commandPrinted` and `commandFailed`.
+- An organization can move users from a sibling plugin to a vetted copy with the managed `pluginRedirects` setting (CC 2.1.352). The copy keeps the enabled state and non-secret options, so `resolve-sibling-root.sh` may then resolve a different marketplace for the same plugin name.
 - The `archive` source installs from a zip over HTTPS and accepts an optional SHA-256 pin. Pin the
   hash for any non-first-party marketplace entry.
 

@@ -1,12 +1,12 @@
 # Company Worktask Plugin
 
 [![OS](https://img.shields.io/badge/OS-macOS%20%7C%20Linux-2f81f7)](#requirements)
-[![Claude Code](https://img.shields.io/badge/Claude%20Code-2.1.341%2B-d97757)](#requirements)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-2.1.357%2B-d97757)](#requirements)
 [![Codex](https://img.shields.io/badge/Codex-0.156.1%20verified-10a37f)](#requirements)
 
 A staged worktask system for Claude Code and Codex — **9 stages standard, 11 with `--secure`** — with a durable state ledger, worktree-isolated execution behind two human approval gates (plan + finalization), stage transitions, and structured task management.
 
-**Plugin 4.2.0 · Requires Claude Code 2.1.341+ · Verified with Codex CLI 0.156.1**
+**Plugin 4.2.1 · Requires Claude Code 2.1.357+ · Verified with Codex CLI 0.156.1**
 
 ## Features
 
@@ -44,7 +44,7 @@ lock, the atomic write, and the disk guard.
 - **Metadata support**: routing, gates, and dispatch config per task
 
 > corpflow does **not** use Claude Code's `TaskCreate`/`TaskUpdate`/`TaskGet`/`TaskList` tools.
-> No current model (Opus 5.5, Sonnet 5.5, Haiku 5.5 or Fable 5.x) is offered them, so the ledger is the one
+> No current model (Opus 5.6, Sonnet 5.6, the 5.5 models or Fable 5.x) is offered them, so the ledger is the one
 > mechanism that works on every stage. See `skills/worktask/references/state-ledger.md`.
 
 ## Installation
@@ -58,7 +58,7 @@ Tools listed below are organized by status (required, optional, platform-specifi
 | Tool | Status | Needed for | Degradation | macOS | Linux |
 |------|--------|-----------|-------------|-------|-------|
 | **bash 3.2+** | Required | Plugin scripts run on bash; 3.2 is the declared floor on macOS | No worktask will start | Installed by default | `apt-get install bash` or `dnf install bash` |
-| **Claude Code 2.1.341+ or Codex CLI 0.156.1+** | Required | Host runtime for commands/skills, subagents, hooks, and user decisions | No worktask will start | N/A | N/A |
+| **Claude Code 2.1.357+ or Codex CLI 0.156.1+** | Required | Host runtime for commands/skills, subagents, hooks, and user decisions | No worktask will start | N/A | N/A |
 | **git** | Required | Worktask isolation via git worktree; worktask state from branch tracking | No worktask will start | Installed with Xcode CLT | `apt-get install git` or `dnf install git` |
 | **POSIX text toolchain** — `awk`, `sed`, `grep`, `find`, `tr`, `mktemp`, `cut`, `sort`, `comm` | Required | Core shell scripting throughout hooks, skills, tests | No worktask will start | Installed by default (BSD variants) | `apt-get install gawk sed grep findutils coreutils` or `dnf install gawk sed grep findutils coreutils` |
 | **Hash tools** — `md5`, `md5sum`, `sha256sum`, `shasum` | Required | File integrity checks; used unguarded in tests and build | No worktask will start | Stock macOS ships `md5` and `shasum` (Perl-shipped). `sha1sum` and `sha256sum` are not available by default; dual-path code handles this (uses `shasum` instead) | `apt-get install coreutils` or `dnf install coreutils` |

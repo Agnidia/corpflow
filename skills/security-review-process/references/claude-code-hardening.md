@@ -18,6 +18,7 @@ mid-pattern file rules like `Read(secrets-*/config.json)`.
 - `Write(path)`/`NotebookEdit(path)`/`Glob(path)` rules trigger a startup warning — those tools take no path predicate the way Edit/Read do; recommend `Edit(path)`/`Read(path)`.
 - A `!`-prefixed deny or ask rule applies only within the settings source that wrote it; a bare `!` negation is ignored.
 - A permission rule containing a NUL byte matches nothing.
+- Deny and ask rules can name one parameter of an MCP tool in settings files, such as `mcp__github__create_pull_request(repo:acme*)` (CC 2.1.352). Claude is told when a rule it saves cannot work, such as a `Write(path)` deny rule.
 
 ### Bash matching
 
@@ -28,9 +29,16 @@ mid-pattern file rules like `Read(secrets-*/config.json)`.
 
 ### Bash matching — prefixes and new prompts
 
+- Bash allow rules such as `Bash(rm *)` or `Bash(sed *)` no longer cover the command when `xargs` runs it: it asks, or is refused in `claude -p` (CC 2.1.347, breaking). Since 2.1.348, `-p` and `dontAsk` runs the program directly when a rule allows it but not through `xargs`. A stage brief should not rely on `xargs` under an allow rule.
+- `rm` of the home folder, the whole disk or a top-level system folder is refused on macOS, Linux and WSL, even in a script (2.1.347). A `find` that uses both `-prune` and `-delete` is refused (2.1.353).
+- `git status`, `git diff` and `git log` ask first below a home folder that is a repository, and in auto mode outside a trusted folder inside the repository (2.1.349; 2.1.352 names the command that trusts it).
+
 - Deny and ask rules hold through an environment-variable prefix with an expanded value (`TZ="$HOME" rm -rf build`), a bare assignment before the command under sandbox auto-allow, and a command or path named by a variable set on `declare`, `typeset`, `export` or `readonly`. These prompt instead of auto-approving: variable names zsh reads differently from bash, read-only commands (`rg`, `git grep`) whose arguments the shell still expands as wildcards, more forms of `ps`, and `pyright`.
 
 ### Permission rules — enforcement notes
+
+- Auto mode sees the block rules from `permissions.deny`, `autoMode.soft_deny` and `autoMode.hard_deny` on every provider (CC 2.1.353). It checks Claude's edits to scripts that `PreToolUse` and `PermissionRequest` hooks run (2.1.346), and ignores approvals from hooks of skills, commands and agents; settings and plugin hooks can still approve (2.1.345).
+- Auto mode blocks a recursive delete that its safety check flags even when an ask rule covers it (2.1.352).
 
 - Review explicit MCP server wildcards: a tools list does not admit neighboring servers with similar names.
 - PreToolUse and PermissionRequest `updatedInput` is validated against the tool schema.
