@@ -127,7 +127,7 @@ const route = routed ? JSON.parse(routed.stdout)
 
 ###### Step 6 — the effort argument and the route row
 
-A refused route escalates before launch. `agent-param` passes the stamped effort; `none` (Haiku) passes no effort.
+A refused route escalates before launch. `agent-param` passes the stamped effort; `frontmatter` passes none.
 Audit every surface; the headless spawn fills `session_id`.
 
 <example_of_audit_every_surface>

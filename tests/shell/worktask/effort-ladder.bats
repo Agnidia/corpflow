@@ -21,7 +21,7 @@ ladder() { # <shell body>
 @test "the library defines its three constants" {
   run ladder "printf '%s|%s|%s' \"\$EFFORT_ENUM\" \"\$EFFORT_CAPPED_CEILING\" \"\$EFFORT_FULL_LADDER_RE\""
   assert_success
-  assert_output 'low medium high xhigh max|high|^(opus|sonnet|fable)$'
+  assert_output 'low medium high xhigh max|high|^(opus|sonnet|haiku|fable)$'
 }
 
 @test "executing the library directly is refused" {
@@ -78,7 +78,7 @@ ladder() { # <shell body>
     printf '%s %s %s' \"\$(effort_plus_one high)\" \"\$(effort_rank max)\" \
       \"\$(effort_for_resolver high haiku)\""
   assert_success
-  assert_output "xhigh 4 high"
+  assert_output "xhigh 4 xhigh"
 }
 
 @test "effort_rank orders the ladder ascending" {
@@ -89,7 +89,7 @@ ladder() { # <shell body>
 
 # --- the tier/model clamp ----------------------------------------------------
 #
-# xhigh runs on Opus 5.6/5.5, Sonnet 5.6/5.5 and Fable 5.x; a pinned id outside those runs it at the
+# xhigh runs on Opus 5.6/5.5, Sonnet 5.6/5.5, Haiku 5.5 and Fable 5.x; a pinned id outside those runs it at the
 # highest level it supports, with no error. The clamp is what keeps a resolver from running two
 # rungs below what its audit row claims.
 
@@ -113,15 +113,16 @@ ladder() { # <shell body>
   assert_output "xhigh max max"
 }
 
-@test "haiku at high clamps to high instead of dispatching an evaporating xhigh" {
-  run ladder 'effort_for_resolver high haiku'
+@test "haiku (Haiku 5.5) carries xhigh and max uncapped" {
+  run ladder 'printf "%s %s %s" "$(effort_for_resolver high haiku)" \
+    "$(effort_for_resolver xhigh haiku)" "$(effort_for_resolver max haiku)"'
   assert_success
-  assert_output "high"
+  assert_output "xhigh max max"
 }
 
-@test "the clamp lowers only — a haiku stage below the ceiling still gets its bump" {
-  run ladder 'printf "%s %s" "$(effort_for_resolver low haiku)" \
-    "$(effort_for_resolver medium haiku)"'
+@test "the clamp lowers only — a pinned id below the ceiling still gets its bump" {
+  run ladder 'printf "%s %s" "$(effort_for_resolver low claude-haiku-4-5)" \
+    "$(effort_for_resolver medium claude-haiku-4-5)"'
   assert_success
   assert_output "medium high"
 }
@@ -360,7 +361,7 @@ EOF
 }
 
 @test "the uncapped aliases are the ones model-selection.md says carry xhigh" {
-  run grep -qF '`xhigh` runs on **Opus 5.6/5.5, Sonnet 5.6/5.5 and Fable 5.x** (the `opus`, `sonnet` and `fable`' "$PLUGIN_ROOT/$MODEL_SELECTION"
+  run grep -qF '`xhigh` runs on **Opus 5.6/5.5, Sonnet 5.6/5.5, Haiku 5.5 and Fable 5.x** (all four alias' "$PLUGIN_ROOT/$MODEL_SELECTION"
   assert_success
   run grep -qF 'targets), so those aliases all carry it' "$PLUGIN_ROOT/$MODEL_SELECTION"
   assert_success

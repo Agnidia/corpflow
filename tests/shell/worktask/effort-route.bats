@@ -25,7 +25,7 @@ field() { jq -r --arg k "$1" '.[$k]' <<< "$output"; }
 
 @test "default: any tier on a full-ladder model -> inproc/agent-param" {
   local m t
-  for m in opus sonnet fable; do
+  for m in opus sonnet haiku fable; do
     for t in low medium high xhigh max; do
       route developer "$m" "$t"
       assert_success
@@ -53,31 +53,17 @@ field() { jq -r --arg k "$1" '.[$k]' <<< "$output"; }
   [ "$(field requested)" = "xhigh" ]
 }
 
-# --- haiku: no effort parameter at all ------------------------------------------
-
-@test "haiku ignores effort -> inproc/none/model_ignores_effort" {
-  route technical-writer haiku xhigh
-  assert_success
-  [ "$(field route)" = "inproc" ]
-  [ "$(field effort_transport)" = "none" ]
-  [ "$(field reason)" = "model_ignores_effort" ]
-}
-
-@test "haiku wins over the headless opt-in" {
-  route_on technical-writer haiku low
-  assert_success
-  [ "$(field route)" = "inproc" ]
-  [ "$(field effort_transport)" = "none" ]
-}
-
 # --- CORPFLOW_HEADLESS_ROUTE=on: the opt-in headless surface ---------------------
 
-@test "opt-in: a non-haiku dispatch routes headless/dispatch-flag" {
-  route_on developer opus high
-  assert_success
-  [ "$(field route)" = "headless" ]
-  [ "$(field effort_transport)" = "dispatch-flag" ]
-  [ "$(field reason)" = "headless_opt_in" ]
+@test "opt-in: every model routes headless/dispatch-flag" {
+  local m
+  for m in opus sonnet haiku fable; do
+    route_on developer "$m" high
+    assert_success
+    [ "$(field route)" = "headless" ]
+    [ "$(field effort_transport)" = "dispatch-flag" ]
+    [ "$(field reason)" = "headless_opt_in" ]
+  done
 }
 
 @test "any value other than on keeps the default" {

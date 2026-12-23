@@ -28,8 +28,7 @@ as at Step A.4.
    `metadata: { decided, declined, model_resolved, effort_requested, effort_resolved,
    effort_transport, decisions: [{question, answer, rationale}] }`). `effort_requested` is the
    computed tier on every surface. `effort_resolved` is the tier the session ran at under
-   `agent-param` and `dispatch-flag` (from hook rows), and `"requested, not applied"` under
-   `none`.
+   `agent-param`, `dispatch-flag` and `frontmatter` (from hook rows).
 5. Fall through to § Step C.0 with whatever remains: every `escalate` item, everything the
    delegate declined, and everything C.0a's four conditions excluded.
 
@@ -39,9 +38,7 @@ The comparison applies under `effort_transport` `agent-param` and `dispatch-flag
 `effort_requested` != `effort_resolved` means the tier evaporated in transit — a managed or user
 `maxEffortLevel` below the requested tier runs the session at the cap with no error
 (`model-selection.md § Effort frontmatter and caps`). Recorded, not enforced: the answer
-stands, it just was not reached at the tier asked for. Under
-`none` the request never left the orchestrator, so `effort_resolved` reads
-`"requested, not applied"` and the pair says nothing about the session.
+stands, it just was not reached at the tier asked for.
 
 ##### Step C.0a stamps no approval carrier
 

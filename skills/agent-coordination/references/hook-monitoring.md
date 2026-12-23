@@ -264,7 +264,7 @@ Hyphenated matchers exact-match rather than substring-match, so a matcher meant 
 
 ### Hook Effort Visibility
 
-Hook payloads include `effort.level` (`low|medium|high|xhigh|max`), so audit/cost hooks can attribute spend to the effort tier without parsing model metadata. corpflow hooks read the payload only and write `"unknown"` when it has no `effort`. `$CLAUDE_EFFORT` is not a substitute: a haiku subagent's payload omits `effort` while the env var still holds the tier the `Agent` call requested. Tier model: `skills/shared/model-selection.md`.
+Hook payloads include `effort.level` (`low|medium|high|xhigh|max`), so audit/cost hooks can attribute spend to the effort tier without parsing model metadata. corpflow hooks read the payload only and write `"unknown"` when it has no `effort`. `$CLAUDE_EFFORT` is not a substitute: on a model without effort levels (Haiku 4.5) the payload omits `effort` while the env var can still hold the tier the `Agent` call requested. Tier model: `skills/shared/model-selection.md`.
 
 ### Error, config & compatibility semantics
 

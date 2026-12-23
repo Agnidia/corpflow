@@ -80,7 +80,7 @@ mode in the global, us and eu regions.
 ## Effort Levels
 
 `low` ○, `medium` ◐, `high` ●, `xhigh` ⬣, `max` ⬛. Default effort is `high` on API-key, Bedrock,
-Vertex, Foundry, Team and Enterprise plans; Pro keeps `medium` on older models, and Opus 5.6 and Sonnet 5.6 start at `medium` everywhere (a level saved for 5.5 does not carry over). "ultrathink" runs
+Vertex, Foundry, Team and Enterprise plans; Pro keeps `medium` on older models, and Opus 5.6, Sonnet 5.6 and Haiku 5.5 start at `medium` everywhere (a level saved for 5.5 does not carry over). "ultrathink" runs
 its turn at `xhigh` on the 5.x models (`CLAUDE_CODE_DISABLE_ULTRATHINK` turns it off), and `/effort auto` resets. `/effort` stores its default per model, a saved
 level never carries onto a newly released model, and an explicit level set anywhere (`-p`, Agent
 SDK, `effortLevel` in project/managed/`--settings`) beats a model's launch default. None of that
@@ -88,12 +88,12 @@ is under the pipeline's control, so every stage passes `effort` explicitly.
 
 ### xhigh routing
 
-`xhigh` runs on **Opus 5.6/5.5, Sonnet 5.6/5.5 and Fable 5.x** (the `opus`, `sonnet` and `fable`
+`xhigh` runs on **Opus 5.6/5.5, Sonnet 5.6/5.5, Haiku 5.5 and Fable 5.x** (all four alias
 targets), so those aliases all carry it, and `max` too. A pinned id outside those runs `xhigh` at
 the highest level it supports, with no error: Claude Code falls back to the highest level the
-model supports at or below the one set. `haiku` is not on Claude Code's effort list, so
-`effort-ladder.sh` caps a resolver bump on it, or on a pinned id, at `high`. `fable` carries the
-credit gate above.
+model supports at or below the one set. `effort-ladder.sh` caps a resolver bump on a pinned id
+at `high`. A provider that resolves `haiku` to Haiku 4.5 runs it with no effort level, and the
+hook row then reads `"unknown"`. `fable` carries the credit gate above.
 
 ### Thinking off above high
 
@@ -151,9 +151,8 @@ omit it — the same exposure as `CLAUDE_CODE_SUBAGENT_MODEL`.
 
 A managed or user `maxEffortLevel` (top-level, or per model under `modelSettings`) still clamps
 the resolved tier on top of either source, silently and with no error. A tier the target model
-does not support falls back downward to the highest one it does (§ xhigh routing above); Haiku
-is not on Claude Code's effort list at all, so its frontmatter `effort:` (and any resolver bump)
-never applies. `metadata.effort` keeps the requested tier regardless of any of this, so read the
+does not support falls back downward to the highest one it does (§ xhigh routing above).
+`metadata.effort` keeps the requested tier regardless of any of this, so read the
 hook-reported `effort.level` — never a stage's own frontmatter or request — before trusting what
 tier it actually ran at. Hook and OpenTelemetry `effort` values show the level in force, not a
 level picked mid-task. An admin effort cap makes Claude Code lower the tier and retry; Step

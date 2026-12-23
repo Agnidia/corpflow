@@ -31,7 +31,7 @@ A managed `availableModels` allowlist also constrains subagent overrides, and `e
 
 #### Effort route and transport
 
-The route decision lives in `skills/worktask/scripts/effort-route.sh` (architecture-1.md ADR-3). The default is in-process, with the tier on the `Agent` tool's `effort` parameter. This CLI surface is the opt-in: `CORPFLOW_HEADLESS_ROUTE=on` sends every non-haiku stage headless. `--effort` outranks the agent's own `effort:` frontmatter here too. `effort_transport` names the surface that applied the tier: `agent-param` (in-process, including the fallback after a headless `warn`), `dispatch-flag` (this CLI surface), `frontmatter` (no `effort` passed: an unstamped row) or `none` (haiku). `skills/worktask/references/workflow.md § Step C.0a` is the one canonical table.
+The route decision lives in `skills/worktask/scripts/effort-route.sh` (architecture-1.md ADR-3). The default is in-process, with the tier on the `Agent` tool's `effort` parameter. This CLI surface is the opt-in: `CORPFLOW_HEADLESS_ROUTE=on` sends every stage headless. `--effort` outranks the agent's own `effort:` frontmatter here too. `effort_transport` names the surface that applied the tier: `agent-param` (in-process, including the fallback after a headless `warn`), `dispatch-flag` (this CLI surface) or `frontmatter` (no `effort` passed: an unstamped row). `skills/worktask/references/workflow.md § Step C.0a` is the one canonical table.
 
 ### Translation table — permission, workspace & MCP
 
@@ -58,7 +58,7 @@ Explicit arguments override ledger values; otherwise the child inherits runtime 
 A configured compaction window also pins the child environment, so an inherited window cannot defeat the task setting.
 Environment overrides apply only to the child, including a resumed child. No parent or sibling environment changes.
 
-Pass the complete metadata object to `effort-route.sh --dispatch-controls`. Configured controls require `CORPFLOW_HEADLESS_ROUTE=on`, including haiku stages.
+Pass the complete metadata object to `effort-route.sh --dispatch-controls`. Configured controls require `CORPFLOW_HEADLESS_ROUTE=on`.
 Configured controls forbid an in-process fallback. Codex routes without an equivalent transport must refuse before spawning.
 
 #### Runtime compaction precedence

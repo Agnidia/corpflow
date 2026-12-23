@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [4.2.2] — 2026-12-23
+
+Haiku stages run at the effort they are stamped with. Haiku 5.5 takes every level from `low` to `max`, but the router treated it as a model that ignores effort. Checked on Claude Code 2.1.357: the `SubagentStop` payload of a haiku subagent shows the tier from its frontmatter and from the `Agent` call, `xhigh` included. The version is a PATCH.
+
+### Fixed
+
+- `effort-route.sh`: haiku routes like every other model. In-process it takes the `Agent` call's `effort` (`agent-param`). With `CORPFLOW_HEADLESS_ROUTE=on` it goes headless (`dispatch-flag`), so a haiku stage such as DC now runs headless under that opt-in.
+- `effort-ladder.sh`: a resolver bump on `haiku` is no longer capped at `high`. The cap stays for pinned model ids.
+- The effort ceiling cache (Step 6.5b-cap) also reads haiku stages.
+
+### Changed
+
+- The `none` transport, its `model_ignores_effort` reason and the `"requested, not applied"` literal are gone, because only haiku produced them. Rows in older ledgers keep them.
+- Nested calls still pass no `effort` to a haiku target. The reason is corrected: its work is mechanical, so it keeps its own tier.
+- Model, resolver, sweep and headless docs follow. On a provider that resolves `haiku` to Haiku 4.5, the hook row reads `"unknown"`.
+
 ## [4.2.1] — 2026-12-23
 
 Claude Code 2.1.345–2.1.357 integration (2.1.342–2.1.344 were not published). The `opus` and `sonnet` aliases now resolve to Opus 5.6 and Sonnet 5.6, and the benchmark and eval defaults follow them. Min Claude Code moves to 2.1.357. The version is a PATCH: no new agent, tool, hook or ledger field.

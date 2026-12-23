@@ -380,9 +380,7 @@ exit 1'
   assert_failure 3
   assert_output --partial '"fallback_reason":"side_effects_present"'
   assert_output --partial '"result":"error"'
-  # ad4: "requested, not applied" is reserved for the "none" transport — a dead child that
-  # left side effects behind never vouched for a tier either, so this stays null/no_hook_rows.
-  refute_output --partial '"requested, not applied"'
+  # A dead child that left side effects behind never vouched for a tier.
   assert_output --partial '"effort_resolved":null'
   assert_output --partial '"effort_resolved_reason":"no_hook_rows"'
 }

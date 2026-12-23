@@ -128,7 +128,6 @@ The audit row's `effort_transport` names the surface:
 | in-process (the default, and the fallback after a headless `warn`) | the `Agent` tool's `effort` parameter | `agent-param` |
 | headless `claude -p --agent` (opt-in) | the `--effort <tier>` flag | `dispatch-flag` |
 | in-process with no stamped tier | the agent's own frontmatter; the call passes no `effort` | `frontmatter` |
-| in-process on haiku, which ignores effort | nothing — the call passes no `effort` | `none` |
 
 ###### Audit every dispatch surface
 
@@ -143,8 +142,7 @@ this section is not a special case, it is the one place the shared contract is s
 
 ###### Observe the applied tier
 
-Only `none` records the unapplied literal: the row's `effort_resolved` is
-`"requested, not applied"`, never a tier the session did not run at. Under `agent-param`, the
+Under `agent-param` and `frontmatter`, the
 tier comes from the stage subagent's own `hook:audit-subagent` or `agent-stop` row
 (`metadata.effort`, hook-reported). A managed `maxEffortLevel` can still cap the parameter, so
 the hook row decides, not the request.

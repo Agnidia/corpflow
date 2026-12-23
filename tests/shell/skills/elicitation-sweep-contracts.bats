@@ -1838,7 +1838,6 @@ resolver_body() {
   assert_output --partial "effort_transport"
   assert_output --partial '`agent-param`'
   assert_output --partial "dispatch-flag"
-  assert_output --partial '`none`'
 }
 
 @test "an unstamped effort skips the resolver instead of defaulting a tier" {
@@ -1860,28 +1859,23 @@ resolver_body() {
 AUDIT_FIXTURE="tests/fixtures/worktask/audit.resolver-effort.jsonl"
 
 @test "the resolver-effort fixture has one row per transport, pairing with C.0a's prose" {
-  local none_resolved dispatch_resolved frontmatter_resolved agent_param_resolved c0a
-  none_resolved=$(jq -r 'select(.metadata.effort_transport == "none") | .metadata.effort_resolved' \
-    "$PLUGIN_ROOT/$AUDIT_FIXTURE")
+  local dispatch_resolved frontmatter_resolved agent_param_resolved c0a
   dispatch_resolved=$(jq -r 'select(.metadata.effort_transport == "dispatch-flag") | .metadata.effort_resolved' \
     "$PLUGIN_ROOT/$AUDIT_FIXTURE")
   frontmatter_resolved=$(jq -r 'select(.metadata.effort_transport == "frontmatter") | .metadata.effort_resolved' \
     "$PLUGIN_ROOT/$AUDIT_FIXTURE")
   agent_param_resolved=$(jq -r 'select(.metadata.effort_transport == "agent-param") | .metadata.effort_resolved' \
     "$PLUGIN_ROOT/$AUDIT_FIXTURE")
-  [ "$none_resolved" = "requested, not applied" ]
   [[ "$agent_param_resolved" =~ ^(low|medium|high|xhigh|max)$ ]]
   [[ "$dispatch_resolved" =~ ^(low|medium|high|xhigh|max)$ ]]
   [[ "$frontmatter_resolved" =~ ^(low|medium|high|xhigh|max)$ ]]
 
-  # Every literal above must be the one C.0a documents, not a fixture-only string.
+  # Every transport above must be one C.0a documents, not a fixture-only string.
   c0a=$(sed -n '/^#### Step C.0a/,/^#### Step C.0 —/p' "$(contract_source "$PLUGIN_ROOT/$WORKTASK_CMD")")
-  grep -qF "$none_resolved" <<< "$c0a"
   grep -qF '`dispatch-flag`' <<< "$c0a"
   grep -qF '`agent-param`' <<< "$c0a"
   # A bare `frontmatter` substring passes on almost any prose (it also occurs inside
   # "frontmatter tier", "agent's own frontmatter", etc.) — require the backtick-quoted
   # table-cell form the other two transports are also checked against.
   grep -qF '`frontmatter`' <<< "$c0a"
-  grep -qF '`none`' <<< "$c0a"
 }

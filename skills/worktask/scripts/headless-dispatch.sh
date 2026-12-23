@@ -537,9 +537,8 @@ SIDE_EFFECTS=0
 if [ "$EXIT_CODE" -ne 0 ]; then
   if [ "$SIDE_EFFECTS" -eq 1 ]; then
     printf >&2 'headless-dispatch.sh: side effects present after a failed child; no fallback\n'
-    # "requested, not applied" is reserved for the "none" transport (ADR-4) — a dead child
-    # left work behind but never vouched for a tier, so this stays null/no_hook_rows like any
-    # other unobserved dispatch-flag row, never that literal.
+    # A dead child left work behind but never vouched for a tier, so this stays
+    # null/no_hook_rows like any other unobserved dispatch-flag row.
     emit_result "error" "dispatch-flag" "null" "side_effects_present" null null null \
       "no_hook_rows"
     exit 3

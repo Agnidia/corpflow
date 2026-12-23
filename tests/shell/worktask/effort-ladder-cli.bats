@@ -16,7 +16,7 @@ CLI="skills/worktask/scripts/effort-ladder-cli.sh"
 }
 
 @test "for-resolver clamps a capped model at the ceiling" {
-  run bash "$PLUGIN_ROOT/$CLI" for-resolver high haiku
+  run bash "$PLUGIN_ROOT/$CLI" for-resolver high claude-haiku-4-5
   assert_success
   assert_output "high"
 }

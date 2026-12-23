@@ -69,10 +69,9 @@ Its structural guard rejects unbroken prose over 1,024 Unicode characters; valid
     //      Call scripts/effort-route.sh with the bumped tier, exactly as Step 6 does. The
     //      default is in-process with Agent({ effort: <bumped tier> }) — "agent-param"; only
     //      CORPFLOW_HEADLESS_ROUTE=on sends it headless via
-    //      scripts/headless-dispatch.sh. Audit effort_transport (agent-param|dispatch-flag|
-    //      none) from the route's own output. "agent-param" takes effort_resolved
-    //      from the subagent's hook row (metadata.effort), else null + "no_hook_rows". Only
-    //      "none" (haiku) records "requested, not applied". Never swap in a different agent.
+    //      scripts/headless-dispatch.sh. Audit effort_transport (agent-param|dispatch-flag)
+    //      from the route's own output. Both take effort_resolved from the hook row
+    //      (metadata.effort), else null + "no_hook_rows". Never swap in a different agent.
 ```
 
 </example_of_route_the_resolver_tier>
