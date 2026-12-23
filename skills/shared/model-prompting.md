@@ -27,9 +27,9 @@ be re-tiered, and a block right for `sonnet` is wrong for `opus` — the sonnet 
 work and requires a check before reporting done; the opus block has the model explore before
 acting and never stop early.
 
-## opus — Claude Opus 5.5
+## opus — Claude Opus 5.6
 
-Anchors are on [Prompting Claude Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5).
+Anchors are on [Prompting Claude Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5). The `opus` alias resolves to Opus 5.6 from Claude Code 2.1.354, and [Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6) is a delta over the 5.5 guide: it keeps the 5.5 prompts and changes them only where a listed behaviour shows. The anchors below therefore still hold (§ Version sensitivity).
 
 | Behaviour to counter | Anchor |
 |---|---|
@@ -82,9 +82,9 @@ The rule does not reach a completion criterion that names an artifact — "the s
 exists on disk", "`git status` is clean" (`agents/prompt-engineer.md § Completion criteria`). Keep
 the artifact gates; drop the re-reads.
 
-## sonnet — Claude Sonnet 5.5
+## sonnet — Claude Sonnet 5.6
 
-Anchors are on [Prompting Claude Sonnet 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5).
+Anchors are on [Prompting Claude Sonnet 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5). The `sonnet` alias resolves to Sonnet 5.6 from Claude Code 2.1.354, and [Prompting Claude Sonnet 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6) is a delta guide in the same way (§ Version sensitivity).
 
 | Behaviour to counter | Anchor |
 |---|---|
@@ -166,6 +166,13 @@ of the 5.1 page's `#leave-room-for-long-outputs-at-xhigh-and-max-effort`; the `m
 belongs to Claude Code (`model-selection.md § Output headroom at xhigh and max`). The live
 consumer is the `--auto=[decision]` pass (`skills/worktask/references/orchestration.md § Auto-Decision Delegation
 (decision_gate)`).
+
+The `opus` and `sonnet` blocks carry the 5.5 guides' anchors while the aliases resolve to the 5.6
+models. Both 5.6 guides are deltas: they tell an integrator to run the 5.5 prompts first and add a
+line only where its behaviour shows. No 5.6 delta is in a block yet. The candidates for this
+pipeline are Opus 5.6 `#unnecessary-check-ins` and `#writing-style` (drop grammar-dropping style
+rules), and Sonnet 5.6 `#questions-and-changes` and `#final-reports`. Adopt one only after a live
+run shows the behaviour, through `/prompt-audit`, not as part of a model repin.
 
 ## haiku
 

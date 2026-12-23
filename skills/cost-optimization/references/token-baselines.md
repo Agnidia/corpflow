@@ -79,7 +79,7 @@ Prompt-cache TTL knobs: `skills/cost-optimization/SKILL.md § Finer-grained TTL 
 
 ### Canonical elsewhere
 
-Model defaults and aliases, per-model effort defaults, 1M credit gates, fast mode and the lean system prompt, and managed `availableModels`/`enforceAvailableModels` allowlists: `skills/shared/model-selection.md`. Spawn ceilings (depth 3, 20 concurrent, no per-session total-spawn cap: `skills/agent-coordination/SKILL.md § No total cap; concurrency is the one that bites`), `--max-budget-usd` halting *running* subagents, and `workflowSizeGuideline` fan-out sizing: `skills/agent-coordination/SKILL.md`.
+Model defaults and aliases, per-model effort defaults, 1M credit gates, fast mode and the lean system prompt, and managed `availableModels`/`enforceAvailableModels` allowlists: `skills/shared/model-selection.md`. Spawn ceilings (depth 3, 64 concurrent (32 at ≤4 GB), no per-session total-spawn cap: `skills/agent-coordination/SKILL.md § No total cap; concurrency is the one that bites`), `--max-budget-usd` halting *running* subagents, and `workflowSizeGuideline` fan-out sizing: `skills/agent-coordination/SKILL.md`.
 
 ## Calendar Month Billing
 

@@ -231,7 +231,7 @@ item, the emitting stage's own `<CODE><N>` for one marked `blocks_next_stage`
 
 ### Concurrency budget
 
-> 20 subagents may run concurrently by default (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`) — a cap distinct from spawn total and depth. Subagents are background-by-default, so live population ≈ `parallel_tracks × (1 orchestrator + 1 stage agent + its nested children)`; at `parallel_tracks = 5` with routine Tier-2 delegation that approaches the cap. Track derivation bounds itself against this ceiling; raise the env var only when disk and rate budgets also allow it.
+> 64 subagents may run concurrently by default, 32 on a machine with 4 GB of memory or less (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`) — a cap distinct from spawn total and depth. Subagents are background-by-default, so live population ≈ `parallel_tracks × (1 orchestrator + 1 stage agent + its nested children)`; at `parallel_tracks = 5` with routine Tier-2 delegation that stays under 64 but can reach 32. Spawns over the cap queue until a running agent finishes. Track derivation bounds itself against this ceiling; raise the env var only when disk and rate budgets also allow it.
 
 ### Nesting-depth budget
 

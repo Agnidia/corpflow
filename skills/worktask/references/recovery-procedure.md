@@ -40,6 +40,8 @@ Related: [Mid-stage yield](recovery-liveness.md#mid-stage-yield) · [Pending com
 
    Resumed subagents keep tool list, system-prompt prefix, `SubagentStart` hook context, preloaded skills (cache prefix survives), and nested background results in parent transcript. A `--bg` session receiving a message before idle timeout is not retired mid-turn.
 
+   From CC 2.1.349–2.1.354 a reattach also finds more of the agent intact. Ctrl+C at an idle prompt no longer stops background agents for good, so they resume on request and after `claude --resume`. An agent you stopped does not restart after an app restart, and a subagent stopped by Claude continues when asked again. A session killed mid-reply is told that a command or edit may already have run, and a cloud session shut down mid-call is told the call's outcome is unknown, so a replayed step is checked before it repeats. A subagent resumed after a usage limit is told files may have changed. A background subagent with its own worktree no longer edits the main checkout when it is resumed before it changed anything. Re-dispatch is still right when `claude agents --json` shows no row for the agent.
+
 ### Step 0 notes — proactive detection
 
    To ask "is anything wedged?" without resuming, run `skills/worktask/scripts/stale-check.sh` — it

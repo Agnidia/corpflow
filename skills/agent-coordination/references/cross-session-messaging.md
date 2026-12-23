@@ -14,6 +14,10 @@ A `--restricted` session opens no messaging socket, so it is unreachable by desi
 
 A session launched without the `SendMessage` tool, as Claude Desktop launches some, is not told to message other sessions, so expect no outbound message from it. The same holds for a subagent or a resumed session when a host, a permission rule or a `--tools` list removed `SendMessage`: it is not told to continue or message subagents with it. A cloud session tells Claude about background agents that finished just before a worker restart, so a completion there survives the restart. After a restart it also names the stopped background agents Claude can resume by id.
 
+### Subagent messaging fixes (CC 2.1.348–2.1.354)
+
+Messaging an earlier subagent after `/branch`, or after a session was copied to another account, no longer fails with "No transcript found for agent ID" (CC 2.1.348). A subagent's result is no longer lost after another agent messages it on Bedrock, Vertex, Foundry or with telemetry off (2.1.352). A subagent can now stop the background agents it started (2.1.349). The `claude agents` reply box no longer closes on a re-sort and sends the rest of a reply to another session (2.1.354).
+
 ### Authority does not relay
 
 Receivers refuse relayed permission requests, and auto mode blocks them outright — across machines as on one. A reattach may nudge a parked agent (re-prompt, supply an awaited answer) but never authorize: permission escalations and the PL gate stay operator-owned.

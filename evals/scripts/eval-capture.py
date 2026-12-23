@@ -64,7 +64,7 @@ CREDENTIAL_ENV = "ANTHROPIC_API_KEY"
 # `model:` and runs on the caller's session default, which varies by account and
 # moves with Claude Code releases. Captures compare only within one id, so moving
 # it re-baselines the evals/findings/ series; pass --model to measure another model.
-DEFAULT_MODEL = "claude-sonnet-5-5"
+DEFAULT_MODEL = "claude-sonnet-5-6"
 DEFAULT_TIMEOUT = 300.0
 DEFAULT_RETRIES = 2
 RETRY_BACKOFF_S = 20.0

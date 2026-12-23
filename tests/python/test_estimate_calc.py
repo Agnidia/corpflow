@@ -49,13 +49,13 @@ class AiCostArithmetic(unittest.TestCase):
         # 40k in / 10k out: (0.04*0.1 + 0.01*0.5) * (1+0.5) * 2.0 = 0.027
         self.assertAlmostEqual(est.ai_cost(50_000, "haiku", "high", "novel"), 0.027, places=6)
 
-    def test_opus_prices_at_opus_5_5(self):
+    def test_opus_prices_at_opus_5_6(self):
         # 80k in / 20k out: (0.08*4 + 0.02*20) * 1.2 = 0.864
         self.assertAlmostEqual(est.ai_cost(100_000, "opus"), 0.864, places=6)
 
     def test_fable_is_priced(self):
-        # (0.08*10 + 0.02*50) * 1.2 = 2.16
-        self.assertAlmostEqual(est.ai_cost(100_000, "fable"), 2.16, places=6)
+        # (0.08*8 + 0.02*40) * 1.2 = 1.728
+        self.assertAlmostEqual(est.ai_cost(100_000, "fable"), 1.728, places=6)
 
     def test_supplied_split_replaces_default(self):
         # (0.09*2 + 0.01*10) * 1.1 = 0.308

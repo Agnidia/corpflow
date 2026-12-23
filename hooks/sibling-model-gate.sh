@@ -11,7 +11,8 @@
 # whose plugin is not corpflow; only an explicit `model`. Equal or lower tiers pass. The
 # target's frontmatter is read from the root resolve-sibling-root.sh prints. An unresolvable
 # root, a missing agent file, a frontmatter with no `model:`, an unknown model name or a
-# missing jq passes (fail open). A deny writes a `sibling_model_denied` row to audit.jsonl.
+# missing jq passes (fail open). A deny writes a `sibling_model_denied` row to audit.jsonl,
+# with the caller's `session_model` when the payload carries `model` (CC 2.1.345+).
 #
 # Exit: always 0; a deny is the PreToolUse JSON decision on stdout.
 set -u
@@ -44,10 +45,10 @@ resolve_root() {
 
 # decide <payload> <ctx> — the hook body, split out so --self-test drives it directly.
 decide() {
-  local payload="$1" ctx="$2" fields tool st want plugin agent root file have rw rh now
+  local payload="$1" ctx="$2" fields tool st want session plugin agent root file have rw rh now
   fields=$(printf '%s' "$payload" | jq -r '[.tool_name // "", .tool_input.subagent_type // "",
-      .tool_input.model // ""] | map(gsub("[\u001f\n]"; " ")) | join("\u001f")' 2> /dev/null) || return 0
-  IFS=$'\037' read -r tool st want <<< "$fields"
+      .tool_input.model // "", (.model // "" | tostring)] | map(gsub("[\u001f\n]"; " ")) | join("\u001f")' 2> /dev/null) || return 0
+  IFS=$'\037' read -r tool st want session <<< "$fields"
   case "$tool" in Agent | Task) ;; *) return 0 ;; esac
   [ -n "$want" ] || return 0
   case "$st" in corpflow:* | *[!A-Za-z0-9_.:-]* | "") return 0 ;; *:*) ;; *) return 0 ;; esac
@@ -67,9 +68,10 @@ decide() {
     '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $reason}}'
   if [ -d "$ctx/logs" ] && [ ! -L "$ctx/logs/audit.jsonl" ]; then
     now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-    jq -nc --arg ts "$now" --arg subject "$st" --arg want "$want" --arg have "$have" \
+    jq -nc --arg ts "$now" --arg subject "$st" --arg want "$want" --arg have "$have" --arg session "$session" \
       '{ts: $ts, actor: "hook:sibling-model-gate", action: "sibling_model_denied", subject: $subject,
-        result: "denied", metadata: {model_requested: $want, frontmatter_model: $have}}' \
+        result: "denied", metadata: ({model_requested: $want, frontmatter_model: $have}
+          + (if $session == "" then {} else {session_model: $session} end))}' \
       >> "$ctx/logs/audit.jsonl" 2> /dev/null
   fi
   return 0
@@ -107,6 +109,15 @@ if [ "${1:-}" = --self-test ]; then
   check other-tool allow '{"tool_name":"Bash","tool_input":{"command":"ls"}}'
   if ! grep -q '"action":"sibling_model_denied"' "$T/.context/logs/audit.jsonl"; then
     echo "sibling-model-gate: self-test FAIL (no sibling_model_denied audit row) ($pass passed)"; exit 1
+  fi
+  pass=$((pass + 1))
+  check session-model-carried deny \
+    '{"tool_name":"Agent","model":"claude-opus-5-6","tool_input":{"subagent_type":"sib:dev","model":"opus","prompt":"x"}}'
+  if ! tail -n 1 "$T/.context/logs/audit.jsonl" | jq -e '.metadata.session_model == "claude-opus-5-6"' > /dev/null; then
+    echo "sibling-model-gate: self-test FAIL (deny row lacks session_model) ($pass passed)"; exit 1
+  fi
+  if grep -q '"session_model"' <(head -n 1 "$T/.context/logs/audit.jsonl"); then
+    echo "sibling-model-gate: self-test FAIL (session_model set without a payload model) ($pass passed)"; exit 1
   fi
   pass=$((pass + 1))
   echo "sibling-model-gate: self-test OK ($pass checks)"

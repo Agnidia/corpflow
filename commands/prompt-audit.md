@@ -17,7 +17,8 @@ Audit agents, commands, and skill manifests against § Audit Rules and report ea
 Claude Code's built-in `/doctor prompt-audit` (also `/checkup prompt-audit`) is a complementary
 check, not a replacement: it leads with stale paths, stale commands and contradicting instruction
 files and flags patterns written for older models, while § Audit Rules check this plugin's own
-doctrine.
+doctrine. From Claude Code 2.1.354 it also checks saved memories and finds writing-style rules,
+such as "sacrifice grammar", that make Claude's writing worse.
 
 ## Options
 
@@ -174,7 +175,7 @@ file cites, not the auditor's judgement.
 
 Run against the asset body (kept out of a table so the `|` alternations copy verbatim):
 
-- `opus` — an instruction to re-check or deliberate more; effort, not prompt text, is Opus 5.5's
+- `opus` — an instruction to re-check or deliberate more; effort, not prompt text, is Opus 5.6's
   lever on thinking (`skills/shared/model-prompting.md § The verification line is narrower than it
   looks`):
 
@@ -217,7 +218,7 @@ Skip either and the rule manufactures findings:
 #### Body rule 6 — scope explicitness
 
 On an agent whose resolved model is `sonnet`, flag an instruction that names one item where the
-asset's own scope covers a set, with no statement of which. Sonnet 5.5 sets its scope from effort
+asset's own scope covers a set, with no statement of which. Sonnet 5.6, like 5.5, sets its scope from effort
 and instructions (`#steer-initiative-and-scope`, cited in `skills/shared/model-prompting.md
 § sonnet`): at `low` and `medium` it can stop and check in before a multipart task is done, and it
 adds work nobody asked for at any level, so "add a verdict line to the finding" leaves the stopping
