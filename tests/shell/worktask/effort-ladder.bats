@@ -89,7 +89,7 @@ ladder() { # <shell body>
 
 # --- the tier/model clamp ----------------------------------------------------
 #
-# xhigh runs on Opus 5.5, Sonnet 5.5 and Fable 5.x; a pinned id outside those runs it at the
+# xhigh runs on Opus 5.6/5.5, Sonnet 5.6/5.5 and Fable 5.x; a pinned id outside those runs it at the
 # highest level it supports, with no error. The clamp is what keeps a resolver from running two
 # rungs below what its audit row claims.
 
@@ -106,7 +106,7 @@ ladder() { # <shell body>
   assert_output "max"
 }
 
-@test "sonnet (Sonnet 5.5) carries xhigh and max uncapped" {
+@test "sonnet (Sonnet 5.6) carries xhigh and max uncapped" {
   run ladder 'printf "%s %s %s" "$(effort_for_resolver high sonnet)" \
     "$(effort_for_resolver xhigh sonnet)" "$(effort_for_resolver max sonnet)"'
   assert_success
@@ -360,7 +360,7 @@ EOF
 }
 
 @test "the uncapped aliases are the ones model-selection.md says carry xhigh" {
-  run grep -qF '`xhigh` runs on **Opus 5.5, Sonnet 5.5 and Fable 5.x** (the `opus`, `sonnet` and `fable`' "$PLUGIN_ROOT/$MODEL_SELECTION"
+  run grep -qF '`xhigh` runs on **Opus 5.6/5.5, Sonnet 5.6/5.5 and Fable 5.x** (the `opus`, `sonnet` and `fable`' "$PLUGIN_ROOT/$MODEL_SELECTION"
   assert_success
   run grep -qF 'targets), so those aliases all carry it' "$PLUGIN_ROOT/$MODEL_SELECTION"
   assert_success

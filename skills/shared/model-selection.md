@@ -15,8 +15,8 @@ Standard API rates, USD per million tokens, for the model each alias resolves to
 | Alias | Model | Input $/Mtok | Output $/Mtok | Cache read $/Mtok | Relative cost | Use For |
 | --- | --- | --- | --- | --- | --- | --- |
 | **haiku** | Haiku 5.5 | 0.10 | 0.50 | 0.01 | 1x (baseline) | Formatting, routing, checklists, status checks |
-| **sonnet** | Sonnet 5.5 | 2.00 | 10.00 | 0.10 | 20x haiku | Implementation, analysis, test design, coordination |
-| **opus** | Opus 5.5 | 4.00 | 20.00 | 0.20 | 40x haiku | Architecture decisions, review gates, complex reasoning, meta-optimization |
+| **sonnet** | Sonnet 5.6 | 2.00 | 10.00 | 0.10 | 20x haiku | Implementation, analysis, test design, coordination |
+| **opus** | Opus 5.6 | 4.00 | 20.00 | 0.20 | 40x haiku | Architecture decisions, review gates, complex reasoning, meta-optimization |
 | **fable** | Fable 5.2 | 8.00 | 40.00 | 0.20 | 80x haiku | Operator override only, never a stage default |
 
 Relative cost holds at any input:output mix, since every tier prices output at 5x input. Dollars:
@@ -40,12 +40,12 @@ Re-check the rates against the `claude-api` skill whenever an alias moves to a n
 
 | Alias | Resolves to | Context | Pricing |
 | --- | --- | --- | --- |
-| `opus` | Opus 5.5 (`claude-opus-5-5`), the default Opus and Claude Code's default model outside Foundry | 1M by default, no usage-credit gate | § Cost Tiers; fast mode multiplier on top |
-| `sonnet` | Sonnet 5.5 (`claude-sonnet-5-5`), the default Sonnet on the Anthropic API | native 1M | § Cost Tiers |
+| `opus` | Opus 5.6 (`claude-opus-5-6`, from Claude Code 2.1.354), the default Opus and Claude Code's default model outside Foundry. Enterprise plans stay on Opus 5.5 until an admin turns 5.6 on, the Claude apps gateway stays on 5.5 until an admin lists 5.6, and a new fast-mode session stays on Opus 5.5 where 5.6 cannot run fast. `/model claude-opus-5-5` pins the previous one | 1M by default, no usage-credit gate | § Cost Tiers; fast mode multiplier on top |
+| `sonnet` | Sonnet 5.6 (`claude-sonnet-5-6`, from Claude Code 2.1.354), the default Sonnet on the Anthropic API and Foundry's default model. Same Enterprise and gateway hold-back as `opus`. Sonnet 5.6 refuses a `CLAUDE_CODE_EXTRA_BODY` that sets thinking to `disabled` or `between_tools` | native 1M | § Cost Tiers |
 | `fable` | Fable 5.2 (`claude-fable-5-2`, the default Fable), Mythos-class top reasoning. `/model claude-fable-5-1` pins the previous one. Claude apps gateway sessions can still resolve `fable` and `best` to an earlier Fable | 1M by default (`[1m]` names normalize to the base id) | § Cost Tiers |
 | `haiku` | Haiku 5.5 (`claude-haiku-5-5`), the default Haiku on the Anthropic API | 1M | § Cost Tiers; prompts over 100K bill at the higher Haiku rate |
 
-Opus-tier stages follow the `opus` alias to each new default Opus with no plugin change. `fable` is
+Opus-tier stages follow the `opus` alias to each new default Opus with no plugin change. On Bedrock, Vertex and Foundry a skill or command with `model: opus`, `sonnet` or `haiku` uses the session's version of that family. `fable` is
 a valid operator override, never a plugin default.
 
 ### Workflow-only model override
@@ -72,7 +72,7 @@ Degrade via a session `fallbackModel` (`--fallback-model`) or an `Agent({ model 
 ### Fast mode and the lean system prompt
 
 `/fast` applies to Opus: higher token rate and price multiplier, pinned via `/model`. The `opus`
-(Opus 5.5) and `fable` targets get Claude Code's lean system prompt by default and `sonnet` and
+(Opus 5.6) and `fable` targets get Claude Code's lean system prompt by default and `sonnet` and
 `haiku` do not, so `opus` and `fable` stages carry a small standing input-token saving. Fast
 mode falls back to standard speed on the same model before it switches models. Vertex supports fast
 mode in the global, us and eu regions.
@@ -80,7 +80,7 @@ mode in the global, us and eu regions.
 ## Effort Levels
 
 `low` ○, `medium` ◐, `high` ●, `xhigh` ⬣, `max` ⬛. Default effort is `high` on API-key, Bedrock,
-Vertex, Foundry, Team and Enterprise plans; Pro keeps `medium` on older models. "ultrathink" runs
+Vertex, Foundry, Team and Enterprise plans; Pro keeps `medium` on older models, and Opus 5.6 and Sonnet 5.6 start at `medium` everywhere (a level saved for 5.5 does not carry over). "ultrathink" runs
 its turn at `xhigh` on the 5.x models (`CLAUDE_CODE_DISABLE_ULTRATHINK` turns it off), and `/effort auto` resets. `/effort` stores its default per model, a saved
 level never carries onto a newly released model, and an explicit level set anywhere (`-p`, Agent
 SDK, `effortLevel` in project/managed/`--settings`) beats a model's launch default. None of that
@@ -88,7 +88,7 @@ is under the pipeline's control, so every stage passes `effort` explicitly.
 
 ### xhigh routing
 
-`xhigh` runs on **Opus 5.5, Sonnet 5.5 and Fable 5.x** (the `opus`, `sonnet` and `fable`
+`xhigh` runs on **Opus 5.6/5.5, Sonnet 5.6/5.5 and Fable 5.x** (the `opus`, `sonnet` and `fable`
 targets), so those aliases all carry it, and `max` too. A pinned id outside those runs `xhigh` at
 the highest level it supports, with no error: Claude Code falls back to the highest level the
 model supports at or below the one set. `haiku` is not on Claude Code's effort list, so
@@ -97,7 +97,7 @@ credit gate above.
 
 ### Thinking off above high
 
-Opus 5.5 and the Fable models cannot have thinking turned off: `alwaysThinkingEnabled: false`,
+Opus 5.6, Opus 5.5 and the Fable models cannot have thinking turned off: `alwaysThinkingEnabled: false`,
 `MAX_THINKING_TOKENS=0` and the session toggle have no effect there, so `opus` and `fable` run
 `xhigh`/`max` as asked. When a model Claude Code does not know rejects `xhigh` with thinking
 off, the request fails with `Effort 'xhigh' isn't available with thinking turned off`.
@@ -105,7 +105,7 @@ off, the request fails with `Effort 'xhigh' isn't available with thinking turned
 ### Output headroom at xhigh and max
 
 Thinking counts toward a request's output limit even when its text is not returned, and at
-`xhigh`/`max` Opus 5.5 and Fable 5.x think longer per turn. Claude Code sets that limit, not the
+`xhigh`/`max` Opus 5.6/5.5 and Fable 5.x think longer per turn. Claude Code sets that limit, not the
 plugin: a `CLAUDE_CODE_MAX_OUTPUT_TOKENS` lowered below the model's default can cut an
 `xhigh` stage's reply off. The prompt-side half for Fable is in
 `skills/shared/model-prompting.md § fable — the block`.
@@ -211,8 +211,8 @@ to the session model, and an `ANTHROPIC_DEFAULT_SONNET_MODEL` pin to a 5.5 model
 
 ## Context-Window Accounting
 
-`/context` percentages are computed against the full 1M window on models that have one (Opus 5.5,
-Sonnet 5.5, Fable 5.x). The 1M window is the default on Bedrock, Vertex, Foundry, the Claude apps
+`/context` percentages are computed against the full 1M window on models that have one (Opus 5.6/5.5,
+Sonnet 5.6/5.5, Fable 5.x). The 1M window is the default on Bedrock, Vertex, Foundry, the Claude apps
 gateway and a custom `ANTHROPIC_BASE_URL`, with no `[1m]` suffix; `CLAUDE_CODE_DISABLE_1M_CONTEXT=1`
 keeps 200K, and `/autocompact 200k` (saved per model) suits a gateway that stops at 200K. How the extended window changes stage handoff budgets, plus the fable
 without-credits caveat: `skills/context-compression/SKILL.md`.

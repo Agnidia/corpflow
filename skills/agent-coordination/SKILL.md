@@ -445,11 +445,11 @@ Either of two caps can refuse a dispatch; they are counted and raised separately
 | Ceiling | Default | Env override | Counts |
 |---------|---------|--------------|--------|
 | Nesting depth | 3 | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` | Levels below the session root; `=1` disables nesting |
-| Concurrently running | 20 | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | Agents alive *right now*, at every depth |
+| Concurrently running | 64 (32 at ≤4 GB memory) | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | Agents alive *right now*, at every depth |
 
 ###### No total cap; concurrency is the one that bites
 
-There is no per-session total-spawn cap, so `/megatask` batch size is bounded by concurrency, disk and rate budget alone. Concurrency is the easy ceiling to hit: background dispatch keeps stage agents alive at the same time, each nested Tier-2 specialist counts while it runs, and `/megatask` runs `parallel_tracks` orchestrators each with a live stage agent and its children. Project peak concurrency, not the total, at the R1 gate.
+There is no per-session total-spawn cap, so `/megatask` batch size is bounded by concurrency, disk and rate budget alone. Concurrency is the easy ceiling to hit: background dispatch keeps stage agents alive at the same time, each nested Tier-2 specialist counts while it runs, and `/megatask` runs `parallel_tracks` orchestrators each with a live stage agent and its children. Project peak concurrency, not the total, at the R1 gate. A request over the cap queues: Claude starts the rest as running agents finish, so an over-cap fan-out runs slower but does not stop partway.
 
 ###### Bash memory ceiling (Linux)
 

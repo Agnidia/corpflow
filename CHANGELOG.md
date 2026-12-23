@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [4.2.1] — 2026-12-23
+
+Claude Code 2.1.345–2.1.357 integration (2.1.342–2.1.344 were not published). The `opus` and `sonnet` aliases now resolve to Opus 5.6 and Sonnet 5.6, and the benchmark and eval defaults follow them. Min Claude Code moves to 2.1.357. The version is a PATCH: no new agent, tool, hook or ledger field.
+
+### Changed
+
+- Model docs (`skills/shared/model-selection.md`, `model-prompting.md`, `resolver-effort.md`, `context-compression`): `opus` → `claude-opus-5-6`, `sonnet` → `claude-sonnet-5-6`, list prices unchanged. Covers the Enterprise and gateway hold-back on 5.5, fast mode staying on Opus 5.5, effort starting at `medium` on 5.6, and Sonnet 5.6 refusing thinking `disabled`/`between_tools`. The prompting blocks keep the 5.5 anchors: the 5.6 guides are deltas, and their candidate lines are listed, not adopted.
+- Benchmark: `MODEL_PINS` opus/sonnet → 5.6. Runs from here on cannot be paired with the December 2026 (5.5) baseline (`benchmark/README.md`). Eval defaults: `eval-capture.py` → `claude-sonnet-5-6`, `judge-traces.py` → `claude-opus-5-6`.
+- The concurrent-subagent ceiling is 64 (32 at ≤4 GB), and over-cap spawns queue (`agent-coordination`, `/megatask`, `token-baselines.md`).
+- `headless-dispatch.md`: `earlier_results` in `-p` JSON, the `structured_output` and `--json-schema` fixes, `-p` exit 1 when a skill or command cannot build its prompt, the managed-hook stderr warning, and full session IDs for `claude stop|attach|logs|respawn|rm`.
+- `hooks/sibling-model-gate.sh`: a deny row records the caller's `session_model` when the hook payload carries `model` (CC 2.1.345).
+- `agents/project-manager.md`: the FN check details a clean run never reads (`base-sanity` and `pr-body` failures, issue resolution, degraded visual evidence, recurring-defect escalation) move to `skills/worktask/references/fn-preflight-checks.md`, so `## Worktask Integration` is under 200 lines.
+- Hook, comms, reattach, security and plugin-contract references document the band (`hook-monitoring.md`, `cross-session-messaging.md`, `recovery-procedure.md`, `claude-code-hardening.md`, `plugin-contract.md`).
+
+### Fixed
+
+- `hooks/test-execution-promote.sh`: an object response with no text in its string leaves no longer promotes as `output:<n>B`. A command moved to the background reaches PostToolUse as such an empty success (CC 2.1.349/2.1.352).
+- `/optimize-agent`: the description-length `awk` used `$2`, which the command's second argument replaced. `/optimize-command` now flags literal `$N` in bodies. The estimation skill's cost column drops `$` prices that a skill argument could replace.
+- `estimate-calc.py`: Fable rates now match `model-selection.md` (8/40, was 10/50). Its test was failing before this change.
+
 ## [4.2.0] — 2026-12-16
 
 Code samples, handoff blocks and five section types sit in XML tags, so a model reads where each block starts and ends and whether to copy it, avoid it, produce its shape or read it as data. The version is a MINOR: a new repo-wide tag convention, three new tools and a fatal lint. It folds the held 4.1.5.
