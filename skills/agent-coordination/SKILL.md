@@ -477,7 +477,7 @@ A nested `Agent` call without `effort` runs at the target's own `effort:` frontm
 | RE → platform release engineer | the brief's `effort` |
 | Consults: TL → technical-lead, AR → platform architect, PM → designer or ethics | none: the target's own tier |
 
-Pass no `effort` to a haiku target, or when the brief has no `effort:` line.
+Pass no `effort` to a haiku target (its work is mechanical; it keeps its own tier), or when the brief has no `effort:` line.
 
 Effort follows the caller; the model does not. Pass no `model` on any of these calls: the target runs on its frontmatter `model:`. `hooks/sibling-model-gate.sh` denies a sibling call whose `model` outranks it.
 
