@@ -415,13 +415,17 @@ cmd_render() {
   LEDGER_DIGEST=$(bash "$LDS" --state "$STATE") || digest_rc=$?
   [[ "$digest_rc" -eq 0 ]] || die2 "ledger-digest.sh failed for $STATE (exit $digest_rc)"
 
-  local STAGE MODEL AGENT EFFORT
+  local STAGE MODEL AGENT EFFORT SPECIALISTS
   STAGE=$(jq -r --arg id "$TASK_ID" '.tasks[$id].metadata.stage // empty' "$STATE")
   [[ "$STAGE" =~ ^[A-Z]{2}$ ]] || die2 "tasks.$TASK_ID.metadata.stage is missing or malformed"
   MODEL=$(jq -r --arg id "$TASK_ID" '.tasks[$id].metadata.model // empty' "$STATE")
   [[ "$MODEL" =~ ^[a-z][a-z0-9_-]*$ ]] || die2 "tasks.$TASK_ID.metadata.model is missing or malformed"
   AGENT=$(jq -r --arg id "$TASK_ID" '.tasks[$id].metadata.agent // empty' "$STATE")
   EFFORT=$(jq -r --arg id "$TASK_ID" '.tasks[$id].metadata.effort // empty' "$STATE")
+  # The selected pairs, so the stage can pick each specialist's discipline block.
+  SPECIALISTS=$(jq -r --arg id "$TASK_ID" '.tasks[$id].metadata.specialists | objects | to_entries
+    | map([.key, (.value.model | strings | "model=" + .), (.value.effort | strings | "effort=" + .)]
+        | select(length > 1) | join(" ")) | join(", ")' "$STATE")
   if [[ -n "$EFFORT" ]]; then
     # shellcheck source=effort-ladder.sh
     . "$PROOT/skills/worktask/scripts/effort-ladder.sh" || die2 "failed to source effort-ladder.sh"
@@ -669,6 +673,7 @@ cmd_render() {
   if [[ -n "$AGENT" ]]; then emit "agent: ${AGENT}"; fi
   emit "model: ${MODEL}"
   if [[ -n "$EFFORT" ]]; then emit "effort: ${EFFORT}"; fi
+  if [[ -n "$SPECIALISTS" ]]; then emit "specialists: ${SPECIALISTS}"; fi
   emit "artifact: ${ARTIFACT}"
   if [[ -n "$SUBJECT" ]]; then emit "subject: ${SUBJECT}"; fi
   emit "ref: ${PLAN_BASENAME}#requirements"

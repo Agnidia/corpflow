@@ -105,8 +105,8 @@ Empty set ⇒ no-op, fall through to § Step C.0 unchanged.
    `metadata.effort` play no part.
 2. Append `auto_decision_dispatched` (`subject:"<CODE><N>"`, `metadata: { questions: <count>,
    agent: <subagent_type>, model_requested: <model>, effort_requested: <effort> }`), with the
-   values the call passes. `hooks/sibling-model-gate.sh` lets a sibling agent run above its
-   frontmatter model only while this row is open, so write it before the call.
+   values the call passes. `hooks/sibling-model-gate.sh` leaves a sibling agent on the
+   delegate's model only while this row is open, so write it before the call.
 3. Dispatch the emitting stage's own agent on that model and effort: one dispatch per
    boundary over the whole set (≤4 by the per-stage cap), never one per item.
 

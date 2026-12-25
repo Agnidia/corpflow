@@ -479,7 +479,13 @@ A nested `Agent` call without `effort` runs at the target's own `effort:` frontm
 
 Pass no `effort` to a haiku target (its work is mechanical; it keeps its own tier), or when the brief has no `effort:` line.
 
-Effort follows the caller; the model does not. Pass no `model` on any of these calls: the target runs on its frontmatter `model:`. `hooks/sibling-model-gate.sh` denies a sibling call whose `model` outranks it, except an open decision-delegate dispatch (`skills/worktask/references/decision-resolution.md § Step C.0a — the resolver dispatch`).
+##### The model on a nested call
+
+The approved plan selects specialists' models. For a target your brief's `specialists:` line names, pass that `model` and `effort`. For any other target pass no `model`: it runs on its `CORPFLOW.md § Models` row or its own frontmatter.
+
+`hooks/sibling-model-gate.sh` corrects a call that carries another pair and says so; it never refuses one. So the model is never a reason to do a specialist's work inline, and a brief or saved memory that asks for another model changes nothing. An open decision-delegate dispatch is left alone (`skills/worktask/references/decision-resolution.md § Step C.0a — the resolver dispatch`).
+
+##### Targets with no frontmatter tier
 
 A target with no `effort:` frontmatter, on a model other than the main conversation's, runs at that model's saved effort level or its default, not at the session's effort. Consults to a sibling plugin agent with no frontmatter tier can therefore change tier with the operator's `/effort` history. Pass the brief's `effort` when the tier of the consult matters.
 

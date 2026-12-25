@@ -259,3 +259,32 @@ EOF
   assert_failure 2
   assert_output --partial "source it, do not execute it directly"
 }
+
+@test "a sibling plugin:agent row is accepted, its cells still checked" {
+  local f="$BATS_TEST_TMPDIR/CORPFLOW.md"
+  printf '## Models\n\n| Agent | Model | Effort |\n|---|---|---|\n| `apple-developer:ios-developer` | `opus` | `-` |\n| x:y | gpt | high |\n| corpflow:developer | opus | high |\n' > "$f"
+  run bash -c ". '$PLUGIN_ROOT/skills/worktask/scripts/model-matrix-lib.sh'; model_override_rows '$f'"
+  assert_success
+  assert_line --index 0 $'apple-developer:ios-developer\topus\t-\tok'
+  assert_line --index 1 --regexp $'^x:y\t.*\tinvalid$'
+  assert_line --index 2 --regexp $'^corpflow:developer\t.*\tunknown$'
+}
+
+@test "another plugin's developer never resolves to corpflow's developer" {
+  run bash -c ". '$PLUGIN_ROOT/skills/worktask/scripts/model-matrix-lib.sh'; model_resolve x:developer"
+  assert_failure
+  run bash -c ". '$PLUGIN_ROOT/skills/worktask/scripts/model-matrix-lib.sh'; model_resolve corpflow:developer"
+  assert_success
+}
+
+@test "model_requests_valid accepts stage, task, agent and * keys only, with valid values" {
+  local ok bad lib="$PLUGIN_ROOT/skills/worktask/scripts/model-matrix-lib.sh"
+  for ok in '{"DV":{"model":"opus"}}' '{"DV1":{"effort":"max"}}' '{"*":{"model":"fable","effort":"low"}}' '{"a:b":null}'; do
+    run bash -c ". '$lib'; model_requests_valid '$ok'"
+    assert_success
+  done
+  for bad in '{"developer":{"model":"opus"}}' '{"DV":{"model":"gpt"}}' '{"DV":{"model":"opus sonnet"}}' '{"DV":{"model":"son"}}' '{"DV":{"model":""}}' '{"DV":{"effort":"med"}}' '{"DV":{}}' '{"DV":{"tier":"x"}}' '[]' 'x'; do
+    run bash -c ". '$lib'; model_requests_valid '$bad'"
+    assert_failure
+  done
+}

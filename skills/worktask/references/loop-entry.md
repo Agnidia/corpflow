@@ -17,8 +17,9 @@ Before entering this loop, verify:
 
 **Signal 2 (plan gate)**: `PL0.metadata.plan_gate` (default `"checkpoint"`).
 - `"checkpoint"` (default): require both PL0 `completed` and an `approval_received` audit line with
-  `subject:"PL<run_index>"` in `.context/logs/audit.jsonl` before loop entry. Line absent → stop and
-  return to `workflow.md § Step A.5` to fulfil the gate.
+  `subject:"PL<run_index>"` in `.context/logs/audit.jsonl`, and `tasks.PL0.metadata.approved` set,
+  before loop entry. Either absent → stop and return to `workflow.md § Step A.5` to fulfil the gate.
+  A model change after approval unsets the carrier and leaves the old line, so the line alone proves nothing.
 - `"bypass"` (`--auto=[plan]` / `--emergency`, or stamped per-issue by the `/megatask` batch orchestrator): PL0 `completed` alone suffices, no approval line — except for Signal 2b escalated items, whose `approval_received` row is still required.
 
 ##### Signal 2b (decision gate)

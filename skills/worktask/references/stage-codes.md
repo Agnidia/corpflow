@@ -86,7 +86,8 @@ without `--cascade` (an explicit id is the user's instruction), but warns.
 
 The orchestrator passes both `model` and `effort` when spawning a stage agent, and stamps both
 onto `tasks.<ID>.metadata`. Two-hop join: § Primary/Support Stages resolve a code to its agent,
-§ Agent Model Matrix resolves that agent to its pair. PL0 does the join itself via
+§ Agent Model Matrix resolves that agent to its pair. The user's request for this run outranks both
+(`planning-sizing.md § Propagation fields — final selection`). PL0 does the join itself via
 `model-matrix.sh --resolve <agent>` and pastes the pair into `--task-create`'s `--metadata`;
 `--task-create` reads neither table. The same call resolves PL0's own pair (`/worktask` Step 4)
 and any stage row AR adds. § Secure overrides can then replace the pair.
@@ -100,7 +101,7 @@ Under `--secure` or `--full`, a row here replaces its stage's resolved model and
 outright, so a pair a project raised through `CORPFLOW.md § Models` is lowered back to this row
 if this row is lower. A stage with no row keeps its resolved pair. PL0 stamps the override
 through its default-writer rows (`skills/worktask/references/pl0-procedure.md § Default writer
-rules`) with a plain `--task-meta` write, no `--raise-only`. DC is here because a secure run's
+rules`) with `model_source: "sizing"`, not raise-only; a user request beats it. DC is here because a secure run's
 DC turns option-gate findings into typed corrections, which needs more judgement than its
 default tier.
 
@@ -225,7 +226,7 @@ N inherits from PL0's `planning-N.md`: `skills/worktask/references/pl0-procedure
 
 Read when PL0 selects a DV agent for plugin infrastructure changes.
 
-The DV0 default `corpflow:developer` routes platform app-code. Route DV to `metadata.agent: "corpflow:workflow-engineer"` (model `opus`, error_file `.context/errors/workflow-engineer.md`) when the change touches executed worktask-infrastructure in the plugin tree: `**/*.sh`, `**/*.bats`, `hooks/**`, and the JSON those scripts read. The anchor is that tree, not the extension — a product repo's shell or CI script is platform code and keeps the default route (bash → `system-developer` via `corpflow:developer`). Platform/app code stays `corpflow:developer` or its platform variant; a mixed worktask splits DV sub-tasks by scope and routes each independently.
+The DV0 default `corpflow:developer` routes platform app-code. Route DV to `metadata.agent: "corpflow:workflow-engineer"` (model `opus` with `model_source: "sizing"`, unless `CORPFLOW.md § Models` sets that agent; error_file `.context/errors/workflow-engineer.md`) when the change touches executed worktask-infrastructure in the plugin tree: `**/*.sh`, `**/*.bats`, `hooks/**`, and the JSON those scripts read. The anchor is that tree, not the extension — a product repo's shell or CI script is platform code and keeps the default route (bash → `system-developer` via `corpflow:developer`). Platform/app code stays `corpflow:developer` or its platform variant; a mixed worktask splits DV sub-tasks by scope and routes each independently.
 
 ###### Markdown routes by role, never by directory
 

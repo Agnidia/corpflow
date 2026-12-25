@@ -268,3 +268,19 @@ EOF2
   assert_output ""
   [[ "$stderr" == *"instruction catalogue could not be resolved"* ]]
 }
+
+@test "brief: the approved specialist pairs follow the effort line, and are absent when none are set" {
+  cat > "$WD/.context/state.json" << EOF
+{"worktask_id":"bc","plan_file":".context/planning-0.md","run_index":0,
+ "tasks":{"DV0":{"metadata":{"stage":"DV","model":"opus","effort":"high","run_index":0,"workspace_path":"$WD",
+   "specialists":{"apple-developer:macos-developer":{"model":"opus","effort":"high","source":"user-request"},
+                  "x:y":{"model":null,"effort":"low","source":"agent-default"}}}}}}
+EOF
+  run --separate-stderr bash "$PLUGIN_ROOT/$SCRIPT" DV0 --state "$WD/.context/state.json" --orch-root "$WD"
+  assert_success
+  assert_line 'specialists: apple-developer:macos-developer model=opus effort=high, x:y effort=low'
+  jq 'del(.tasks.DV0.metadata.specialists)' "$WD/.context/state.json" > "$WD/.context/none.json"
+  run --separate-stderr bash "$PLUGIN_ROOT/$SCRIPT" DV0 --state "$WD/.context/none.json" --orch-root "$WD"
+  assert_success
+  refute_output --partial 'specialists: '
+}

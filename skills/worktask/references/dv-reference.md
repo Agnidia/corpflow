@@ -97,9 +97,13 @@ Your plugin root is <ROOT>. Read <ROOT>/CORPFLOW.md and follow it; resolve every
 ```
 
 Exit 1 → dispatch nothing to that plugin; take `agents/developer.md § Plugin unavailable` with the stderr line as `reason`.
-Pass `effort` = the `effort:` line of your brief on every such call; without it the target runs at its own frontmatter tier (`skills/agent-coordination/SKILL.md § Effort on nested delegation`).
-Pass no `model`. Follow the line with `[4b]`, the model discipline block for the specialist's
-frontmatter `model:` (`skills/cross-plugin-handoff/SKILL.md § Model discipline block`).
+
+#### Model and effort on the call
+
+Pass `model` and `effort` from your brief's `specialists:` line for a target it names (pass only the fields it gives), else no `model`.
+Follow the line with `[4b]`, the model discipline block for that model, or for the specialist's
+frontmatter `model:` when none is named (`skills/cross-plugin-handoff/SKILL.md § Model discipline block`).
+For any other target, pass `effort` = the `effort:` line of your brief; without it the target runs at its own frontmatter tier (`skills/agent-coordination/SKILL.md § Effort on nested delegation`).
 
 #### Why the line is required
 

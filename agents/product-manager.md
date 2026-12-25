@@ -153,6 +153,7 @@ Stage inclusion: `skills/estimation-methodology/SKILL.md#stage-inclusion-criteri
 - `test_mode`: use `skills/estimation-methodology/SKILL.md#default-test_mode-by-score`. Test metadata: `skills/worktask/references/planning-tests.md#test-strategy-definition`.
 - `requires_screenshots`: you decide; rule, floor and detector role in `skills/worktask/references/planning-tests.md#requires_screenshots--dv-screenshot-capture-gate-required`. Never ask the user about screenshots.
 - `agent`: resolve the stage owner from `skills/worktask/references/stage-codes.md#primary-stages-11-stage`; apply its conditional routing rules.
+- `specialists: ["<plugin:agent>", …]` on DV, QA and SR rows: the sibling agents each is expected to call (`skills/worktask/references/planning-sizing.md#propagation-fields--specialists`). A row with a sizing or secure pair needs `model_source: "sizing"`, or the seed is refused.
 
 #### PL0 runbook — 5. Seed every row in one call
 
@@ -165,7 +166,7 @@ bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/state-patch.sh --task-block A
 
 #### PL0 runbook — 6. Complete
 
-`SP --ledger-meta --set '{"base_ref":…,"requires_screenshots":…}' && SP --task-meta PL0 --set '{"plan_file":"planning-N.md","run_index":N,"test_mode":…,"requires_screenshots":…,"base_ref":…,"fn_gate":…,"decision_gate":…,"skipped_stages":[…],"added_stages":[…]}'` (`fn_gate`/`decision_gate`: PL0's own, else `"checkpoint"`/`"user"`). Then, with `handoff.summary` = the goal: `SP --stage PL --task-id PL0 --prev USER --facts '{"decisions":[…],"open_questions":[{"id":"sw-PL0-1","class":…,"ref":…,"blocks_next_stage":…}]}' --digest` (each question a full sweep stub). Exit 2 refused the whole call (fix the named row), 3 = plan not on disk, 4 "inside the plugin root" = add `--state <project>/.context/state.json`.
+First `SP --select-models`: it applies the user's model request and writes the model table into `## stages`; never do either by hand. Then `SP --ledger-meta --set '{"base_ref":…,"requires_screenshots":…}' && SP --task-meta PL0 --set '{"plan_file":"planning-N.md","run_index":N,"test_mode":…,"requires_screenshots":…,"base_ref":…,"fn_gate":…,"decision_gate":…,"skipped_stages":[…],"added_stages":[…]}'` (`fn_gate`/`decision_gate`: PL0's own, else `"checkpoint"`/`"user"`). Then, with `handoff.summary` = the goal: `SP --stage PL --task-id PL0 --prev USER --facts '{"decisions":[…],"open_questions":[{"id":"sw-PL0-1","class":…,"ref":…,"blocks_next_stage":…}]}' --digest` (each question a full sweep stub). Exit 2 refused the whole call (fix the named row), 3 = plan not on disk, 4 "inside the plugin root" = add `--state <project>/.context/state.json`.
 
 ### Non-PL0 invocations
 

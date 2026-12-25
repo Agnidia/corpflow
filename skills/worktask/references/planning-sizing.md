@@ -40,7 +40,7 @@ The never-overwrite rule protects finished runs' plans; a plan under active revi
 #### Step 4 — state.json reset
 
 4. Reset `state.json` (new run in an existing `.context/`; skipped on a `plan_revision` turn):
-   atomically rewrite `.context/state.json` with `"run_index": N`, `"tasks": {"PL0": {"status": "in_progress"}}`, `metadata.requires_screenshots` = the planner's verdict (the channel `hooks/dv-screenshot-gate.sh` and `attach-visual-evidence.sh` read), `metadata.base_ref` = the detected integration branch (below), and empty `facts.*` (preserving `version`, `worktask_id`, `platform`). Use `skills/worktask/references/contracts/ledger-writes.md#atomic-write`.
+   atomically rewrite `.context/state.json` with `"run_index": N`, `"tasks": {"PL0": {"status": "in_progress"}}`, `metadata.requires_screenshots` = the planner's verdict (the channel `hooks/dv-screenshot-gate.sh` and `attach-visual-evidence.sh` read), `metadata.base_ref` = the detected integration branch (below), and empty `facts.*` (preserving `version`, `worktask_id`, `platform`, `models`, `metadata.model_requests`). Use `skills/worktask/references/contracts/ledger-writes.md#atomic-write`.
 
 ##### Step 4 — plan_file shape
 
@@ -62,8 +62,25 @@ When PL seeds downstream stage tasks via `state-patch.sh --task-create`, stamp e
 |---|---|---|
 | `metadata.model` | `model-matrix.sh --resolve <agent>` | Apply matching Secure overrides; `--task-create` supplies no missing model. |
 | `metadata.effort` | Same resolved pair | Apply Default writer rules below. |
+| `metadata.specialists` | Array of the `plugin:agent` ids the stage is expected to call | § Propagation fields — specialists |
 
-PL0 pastes both values into `--metadata`. Dispatch passes both explicitly; the effort parameter outranks static agent frontmatter.
+PL0 pastes both values into `--metadata`. `--task-create` refuses a pair that differs from the
+resolved one, unless a default writer rule (`model_source: "sizing"`) or the user's recorded request
+explains it. Dispatch passes both explicitly; the effort parameter outranks static agent frontmatter.
+
+##### Propagation fields — specialists
+
+DV: the implementer for the detected platform. QA: its test-generator, and its UI verifier when
+`requires_screenshots`. SR: its security-auditor. Resolve ids through `state.routing`, then
+`skills/shared/routing-matrix.md § Matrix`; leave the key out when no sibling plugin applies.
+
+##### Propagation fields — final selection
+
+After the last `--task-create`, run `bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/state-patch.sh --select-models`.
+It applies the user's request, stamps `model_source`, turns `specialists` into
+`{"<plugin:agent>": {model, effort, source}}`, and writes the model table into `## stages`.
+Never type that table or apply a request yourself: the gate, the ledger and the dispatch hook all
+read what this command wrote. Run it again after any row changes.
 
 ##### Propagation fields — gates
 
@@ -139,9 +156,15 @@ Apply on trigger match; otherwise leave unset and keep PL0's own resolution (abo
 | `effort` | Stage is `DC` & `--secure`/`--full` | `"medium"` |
 | `dangerously_skip_permissions` | never on `PL`/`SR`/`FN` | (refuse) |
 
-`DV`/`DR` effort writes via `--raise-only`. `DC` model/effort writes via a plain `--task-meta`
-(no `--raise-only`), so a secure run can lower a `CORPFLOW.md`-raised `technical-writer` pair — an
-accepted cost that `§ Secure overrides` mirrors. `--raise-only` is opt-in, never a default.
+##### Default writer rules — how to stamp them
+
+Every `model` or `effort` row above also sets `model_source: "sizing"` in the same write. Without it
+`--task-create` refuses the pair, and `--select-models` puts the resolved one back. A user request
+beats these rules.
+
+`DV`/`DR` effort only rises: skip the rule when the resolved tier is already higher (on an existing
+row, `--task-meta --raise-only`). `DC` replaces its pair outright, so a secure run can lower a
+`CORPFLOW.md`-raised `technical-writer` pair — an accepted cost that `§ Secure overrides` mirrors.
 
 ##### Notation
 

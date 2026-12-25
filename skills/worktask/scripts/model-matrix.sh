@@ -30,6 +30,7 @@ usage:
   model-matrix.sh --rows [doc] [agents_dir]
   model-matrix.sh --resolve <agent> [state_path] [corpflow_md_path]
   model-matrix.sh --resolved-json [state_path] [corpflow_md_path]
+  model-matrix.sh --plan-table [state_path]
   (omitted state_path/corpflow_md_path resolve from the CONTEXT_DIR root ladder)
 EOF2
   exit 2
@@ -102,6 +103,15 @@ case "$1" in
         '. + {($a): {model: $m, effort: $e, source: $s}}')
     done <<< "${_mm_rows}"$'\n'"${DECISION_DELEGATE_ROW}"
     printf '%s\n' "$_mm_json"
+    ;;
+  --plan-table)
+    shift
+    _mm_default_paths "${1:-}" ""
+    [ -f "$_mm_state" ] || {
+      printf >&2 'model-matrix.sh: no ledger to read the plan table from\n'
+      exit 2
+    }
+    model_plan_table "$_mm_state"
     ;;
   -h | --help) usage ;;
   *)

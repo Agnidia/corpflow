@@ -215,9 +215,20 @@ because it needs usage credits:
 |-------|-------|--------|
 | `decision-delegate` | `sonnet` | `high` |
 | `developer` | `sonnet` | `-` |
+| `apple-developer:ios-developer` | `opus` | `-` |
 ```
 
-A `-` cell keeps the built-in value. An invalid row is ignored and audited.
+A `-` cell keeps the built-in value. An invalid row is ignored and audited. A `plugin:agent` row sets
+the specialist that a stage calls.
+
+The plan lists the agent, model and effort of every stage and specialist, and where each came from:
+
+1. your request for this worktask, typed at launch or at the plan gate ("use Opus for DV");
+2. `CORPFLOW.md § Models`, project root first, then user scope;
+3. the built-in table, or a specialist's own agent file.
+
+A model or effort change at the gate updates the plan and asks for your approval again. After
+approval every stage runs on exactly those pairs. A saved memory does not count as a request.
 
 ### From source
 

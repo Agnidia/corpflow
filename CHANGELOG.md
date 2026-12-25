@@ -9,6 +9,10 @@ The model and effort that answer auto-decided questions are now a setting: the `
 ### Added
 
 - `CORPFLOW.md § Models` accepts a `decision-delegate` row, project-root or user-scope. `state-patch.sh --resolve-models` stamps it into `state.models`, and `model-matrix.sh --resolve decision-delegate` prints it.
+- The plan lists the agent, model, effort and source of every stage and of the specialists it is expected to call. A model or effort typed at launch or at the plan gate wins over `CORPFLOW.md`, covers the stage's specialists, and is approved again before the run starts. A saved memory does not count as a request.
+- `state-patch.sh --select-models [--request <json>]` stamps `model`, `effort`, `model_source` and `specialists` on each task that has not started and writes the table into the plan. `model-matrix.sh --plan-table` prints it.
+- `/worktask` and `/megatask` may run `model-matrix.sh --plan-table` without a prompt.
+- `CORPFLOW.md § Models` accepts `plugin:agent` rows for sibling specialists.
 - `fable` is valid in any `## Models` override row. The built-in matrix still refuses it, and `--task-meta --raise-only` ranks it above `opus`.
 
 ### Changed
@@ -19,8 +23,8 @@ The model and effort that answer auto-decided questions are now a setting: the `
 - The `none` transport, its `model_ignores_effort` reason and the `"requested, not applied"` literal are gone, because only haiku produced them. Rows in older ledgers keep them.
 - Nested calls still pass no `effort` to a haiku target. The reason is corrected: its work is mechanical, so it keeps its own tier.
 - On a provider that resolves `haiku` to Haiku 4.5, the hook row reads `"unknown"`.
-
-- `hooks/sibling-model-gate.sh` lets a sibling stage agent answer on the delegate's model while an `auto_decision_dispatched` row naming that agent and model is open.
+- `hooks/sibling-model-gate.sh` corrects an `Agent` call to the approved model and effort instead of denying it. A denied specialist call made DV do the work itself on its own, costlier model. The hook grants no permission. It writes `model_selection_applied`, not `sibling_model_denied`, and leaves an open decision-delegate dispatch alone.
+- `--task-create` refuses a model or effort that differs from the resolved pair without a recorded reason. After approval, `--task-meta` refuses to change `model`, `effort`, `model_source` or `specialists`.
 
 ### Removed
 
@@ -28,6 +32,8 @@ The model and effort that answer auto-decided questions are now a setting: the `
 
 ### Fixed
 
+- `hooks/sibling-model-gate.sh` finds the ledger of a `/megatask` track started from the main checkout. It found none there, so it checked nothing.
+- `model-matrix.sh --resolve other-plugin:developer` no longer returns corpflow's own `developer` pair.
 - `effort-route.sh`: haiku routes like every other model. In-process it takes the `Agent` call's `effort` (`agent-param`). With `CORPFLOW_HEADLESS_ROUTE=on` it goes headless (`dispatch-flag`), so a haiku stage such as DC now runs headless under that opt-in.
 - The effort ceiling cache (Step 6.5b-cap) also reads haiku stages.
 - `skills/cross-plugin-handoff/templates/CORPFLOW.md`: question options use `{ label: …, detail: … }`. `handoff-harness.sh` counts `label:` entries, so a `decision` question in the old bullet form failed the stage.

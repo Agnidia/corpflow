@@ -82,7 +82,8 @@ Emit one `routing_override` audit row per overridden alias, `metadata: {alias, d
     `user-override`). PL0 reads this
     map itself: `model-matrix.sh --resolve <agent>` (`product-manager.md`'s dedicated Bash grant)
     checks `state.models` first, then `CORPFLOW.md`, then the matrix, and PL0 pastes the pair into
-    `--task-create`'s `--metadata`; `--task-create` does not fill it from the map. No
+    `--task-create`'s `--metadata`; `--task-create` does not fill it from the map. A `plugin:agent`
+    row is stamped too, with `null` for a `-` cell. No
     `## Models` in either file → all rows `"matrix"`.
 
 ### On validation failure

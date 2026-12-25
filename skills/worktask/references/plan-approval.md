@@ -16,7 +16,9 @@ Read `tasks.PL0.metadata.plan_gate` (default `"checkpoint"`). Resolve the run in
 1. Read `state.json.plan_file` to locate the plan; accept either shape (`skills/worktask/references/contracts/ledger-root.md §
    plan_file shape boundary`).
 2. Present the plan summary: complexity score, stages created (with agents), dependency chain, key
-   decisions, and both inclusion decisions (below).
+   decisions, both inclusion decisions (below), and the model table, printed by
+   `bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/model-matrix.sh --plan-table`. Show it
+   unedited: it lists the agent, model, effort and source for every stage and specialist to come.
 
 ##### Plan gate checkpoint path — the sweep render
 
@@ -29,7 +31,7 @@ Read `tasks.PL0.metadata.plan_gate` (default `"checkpoint"`). Resolve the run in
 ##### Plan gate checkpoint path — the approval call
 
 3. `AskUserQuestion`: *"Here is the generated plan for your worktask. Approve to begin
-   implementation, or describe any changes you want first."* The gate holds until a human answers.
+   implementation, or describe any changes you want first, such as a different model or effort."* The gate holds until a human answers.
    Keep the `/config` idle-timeout opt-in off on hosts running gated worktasks: an idle auto-answer
    would count as an approval the operator never gave.
 
@@ -49,6 +51,25 @@ approval are not:
 Only the user's own answer, or `plan_gate == "bypass"` set before the run, moves past this point.
 Recording `approval_received` on anything else fabricates the one row an operator relies on to know
 a human saw the plan.
+
+##### A model or effort change
+
+An answer that changes a model or effort is a change, even inside an approval ("Approve, but use
+Opus for DV"): the user has not yet seen the pairs that result. No PM re-dispatch is needed.
+
+1. Run `state-patch.sh --select-models --request '<json>'` with the keys of
+   `launch-planning.md § Step 5 — the user's model request` (`"<key>": null` withdraws one). It
+   updates the ledger and the plan file and prints the new table.
+2. Present the gate again with that table, and wait for a new answer.
+
+Exit 2 names the bad key or value: tell the user, and change nothing by hand. A "no task matches"
+notice names a request that applies only if that task is created later: say so at the gate.
+
+##### A model or effort change — after approval
+
+The approved pairs are fixed: `--task-meta` and `--select-models` refuse to change them. If the user
+asks later, finish or stop the running stage, run `state-patch.sh --task-meta PL0 --unset approved`,
+then take the two steps above. Stages that started keep the pair they ran on and are not re-run.
 
 ##### Stage-inclusion decisions in the gate summary
 

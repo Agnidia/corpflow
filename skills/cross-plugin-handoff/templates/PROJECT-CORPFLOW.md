@@ -55,10 +55,22 @@ carry it. Audit rows carry `metadata.source` (`project-override` | `user-overrid
 |-------|-------|--------|
 | `qa-engineer` | `opus` | `-` |
 | `decision-delegate` | `sonnet` | `high` |
+| `apple-developer:ios-developer` | `opus` | `-` |
+
+### Cells and names
 
 An empty or `-` cell inherits that agent's built-in value for the other column alone — a row
-overriding only `Effort` leaves `Model` at the default. Agent is the bare corpflow basename (no
-`plugin:` prefix, backticks optional).
+overriding only `Effort` leaves `Model` at the default. Agent is the bare corpflow basename, or the
+full `plugin:agent` id of another plugin's agent (backticks optional).
+
+### Specialists and one-off changes
+
+A `plugin:agent` row sets the pair a specialist runs on when a stage calls it. Without a row it runs
+on its own agent file's model. A `-` effort follows the calling stage.
+
+The plan lists every selected pair before you approve it. To change one for a single run, say so when
+you start the worktask or at the plan gate ("use Opus for DV"). That request wins over this file and
+covers the stage's specialists.
 
 ### Allowed values
 
@@ -81,7 +93,7 @@ A config typo must never brick a pipeline, and never silently lower a tier:
 |-----------|-----------|---------------|
 | Valid row | overrides that agent | `model_override` |
 | Empty or `-` cell | that cell inherits the built-in value | `model_override` |
-| Name is neither an agent nor `decision-delegate` | row ignored, warning names the agent | `model_override_unknown` |
+| Name matches no agent form above | row ignored, warning names the agent | `model_override_unknown` |
 | Invalid model or effort value | row ignored, warning names the cell | `model_override_unknown` |
 | Heading present, header garbled, or no rows | whole section ignored, `state.models_source` stays `"matrix"` | `model_override_unparsed` |
 | An agent the matrix has no built-in row for and this section does not override either | dispatch falls back to the session model, warning names the agent | `model_unresolved` |
