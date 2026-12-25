@@ -65,8 +65,8 @@ gate is unchanged. A question whose answer invalidates no section needs no tag.
 Under `PL0.metadata.decision_gate == "auto"` (stamped by `--auto=[decision]`), do not hold the gate
 round-trip: build the same list with recommended defaults, return it in the typed handoff's
 `open_questions[]`, and mark PL0 complete. The orchestrator's Step A.4 pre-pass
-(`skills/worktask/references/workflow.md`) re-dispatches this agent as a decision delegate on the Fable model to
-answer them.
+(`skills/worktask/references/workflow.md`) re-dispatches this agent as the decision delegate, on the
+`decision-delegate` model and effort, to answer them.
 
 #### Decision-delegate turn
 

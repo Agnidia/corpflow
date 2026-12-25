@@ -52,8 +52,8 @@ Related: [Hand-back guard](completion-handoff.md#hand-back-guard)
       // …continued: step 4.9, after (a1)
       // (a2) Classify, then auto-answer. The raise-only guard runs FIRST, on every item
       //      (skills/worktask/references/plan-transition.md § Escalation guard — raise-only self-labels); only then,
-      //      and only when decision_gate == "auto", does the Fable delegate answer the
-      //      effective-decision items. No item reaches the delegate un-reclassified.
+      //      and only when decision_gate == "auto", does the decision delegate (decision-delegation.md
+      //      § Delegate model and effort) answer the effective-decision items. No item reaches the delegate un-reclassified.
 ```
 
 </example_of_classify_then_auto_answer>

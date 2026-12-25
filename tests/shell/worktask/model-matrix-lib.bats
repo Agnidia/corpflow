@@ -189,6 +189,71 @@ EOF
   assert_success
 }
 
+@test "decision-delegate: the default equals the stage-codes.md § Decision Delegate row" {
+  local documented
+  documented=$(awk '/^## Decision Delegate$/{f=1;next} /^#/{f=0} f' \
+    "$PLUGIN_ROOT/skills/worktask/references/stage-codes.md" \
+    | awk -F' *[|] *' '$2=="decision-delegate"{print $3"\t"$4}')
+  [ -n "$documented" ] || fail "non-vacuity: no documented delegate row"
+  run mml "model_resolve decision-delegate"
+  assert_success
+  assert_output "$documented"$'\tmatrix'
+}
+
+@test "decision-delegate: a project row overrides it, and a - cell keeps the default" {
+  _models_md "$PROJ/CORPFLOW.md" '`decision-delegate`' sonnet -
+  run mml "model_resolve decision-delegate '' '$PROJ/CORPFLOW.md'"
+  assert_success
+  assert_output $'sonnet\txhigh\tproject-override'
+}
+
+@test "decision-delegate: an invalid row falls back to the default" {
+  _models_md "$PROJ/CORPFLOW.md" decision-delegate gpt high
+  run mml "model_override_rows '$PROJ/CORPFLOW.md'"
+  assert_output $'decision-delegate\tgpt\thigh\tinvalid'
+  run mml "model_resolve decision-delegate '' '$PROJ/CORPFLOW.md'"
+  assert_output $'opus\txhigh\tmatrix'
+}
+
+@test "decision-delegate: state.models wins, and a ledger without the row falls through" {
+  local state="${BATS_TEST_TMPDIR}/state.json"
+  _models_md "$PROJ/CORPFLOW.md" decision-delegate sonnet high
+  printf '{"models":{"decision-delegate":{"model":"haiku","effort":"max"}}}' > "$state"
+  run mml "model_resolve decision-delegate '$state' '$PROJ/CORPFLOW.md'"
+  assert_output $'haiku\tmax\tstate'
+  printf '{"models":{"developer":{"model":"haiku","effort":"low"}}}' > "$state"
+  run mml "model_resolve decision-delegate '$state' '$PROJ/CORPFLOW.md'"
+  assert_output $'sonnet\thigh\tproject-override'
+}
+
+@test "fable is valid in an override row and refused in the built-in matrix" {
+  _models_md "$PROJ/CORPFLOW.md" developer fable high
+  run mml "model_resolve developer '' '$PROJ/CORPFLOW.md'"
+  assert_output $'fable\thigh\tproject-override'
+  local doc="${BATS_TEST_TMPDIR}/codes.md"
+  printf '## Agent Model Matrix\n\n| Agent | Model | Effort |\n|---|---|---|\n| developer | fable | high |\n' > "$doc"
+  run mml "model_matrix_rows '$doc'"
+  assert_failure 3
+  assert_output --partial "invalid model fable"
+}
+
+@test "state-patch --resolve-models stamps and audits the decision-delegate override" {
+  command -v jq > /dev/null 2>&1 || skip "jq not available"
+  mkdir -p "$PROJ/.context/logs"
+  cp "$FIXTURES/worktask/state.sample.json" "$PROJ/.context/state.json"
+  _models_md "$PROJ/CORPFLOW.md" decision-delegate fable high
+  run env WORKSPACE_ROOT="$PROJ" CONTEXT_DIR="$PROJ/.context" \
+    bash "$PLUGIN_ROOT/skills/worktask/scripts/state-patch.sh" --resolve-models
+  assert_success
+  run jq -e '.models["decision-delegate"] == {model: "fable", effort: "high", source: "project-override"}' \
+    "$PROJ/.context/state.json"
+  assert_success
+  run jq -se 'map(select(.action == "model_override")) | length == 1
+    and .[0].subject == "decision-delegate" and .[0].metadata.default_model == "opus"' \
+    "$PROJ/.context/logs/audit.jsonl"
+  assert_success
+}
+
 @test "model_matrix_rows exits 3 rather than executing when run directly" {
   run bash "$PLUGIN_ROOT/$LIB"
   assert_failure 2

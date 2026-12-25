@@ -163,9 +163,9 @@ can still get an earlier Fable. The source links point at the Fable 5.1 guide, t
 plugin has checked. The block is safe on both: each line is a counter-instruction whose worst
 case on a model without the behaviour is a no-op. The long-output line carries the prompt half
 of the 5.1 page's `#leave-room-for-long-outputs-at-xhigh-and-max-effort`; the `max_tokens` half
-belongs to Claude Code (`model-selection.md § Output headroom at xhigh and max`). The live
-consumer is the `--auto=[decision]` pass (`skills/worktask/references/orchestration.md § Auto-Decision Delegation
-(decision_gate)`).
+belongs to Claude Code (`model-selection.md § Output headroom at xhigh and max`). No default
+uses `fable`, so the block applies only when `CORPFLOW.md § Models` sets it, for example on the
+`decision-delegate` row (`skills/worktask/references/decision-delegation.md`).
 
 The `opus` and `sonnet` blocks carry the 5.5 guides' anchors while the aliases resolve to the 5.6
 models. Both 5.6 guides are deltas: they tell an integrator to run the 5.5 prompts first and add a

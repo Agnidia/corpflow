@@ -32,6 +32,18 @@ to its agent; the pair lives only here. Extracted by `model-matrix-lib.sh` and r
 | technical-writer | haiku | low |
 | workflow-engineer | sonnet | medium |
 
+## Decision Delegate
+
+The pair every auto-decided question runs on under `decision_gate: "auto"`. It is not an agent:
+the product-manager or the emitting stage's own agent answers, on this pair
+(`skills/worktask/references/decision-delegation.md § Delegate model and effort`). A
+`decision-delegate` row in `CORPFLOW.md § Models` overrides it. `model-matrix-lib.sh` holds the
+executable copy, and a bats test keeps the two equal.
+
+| Name | Model | Effort |
+|------|-------|--------|
+| decision-delegate | opus | xhigh |
+
 ## Primary Stages (11-Stage)
 
 | Code | Stage | Agent |
@@ -79,9 +91,8 @@ onto `tasks.<ID>.metadata`. Two-hop join: § Primary/Support Stages resolve a co
 `--task-create` reads neither table. The same call resolves PL0's own pair (`/worktask` Step 4)
 and any stage row AR adds. § Secure overrides can then replace the pair.
 
-`effort` is stamped because the Step C.0a resolver dispatches one rung above the item that
-raised it (`skills/worktask/references/contracts/sweep-boundaries.md § Blocking items are resolved, not asked`), and only the ledger
-holds the tier that actually ran.
+`effort` is stamped because only the ledger holds a stage's requested tier: the dispatch passes it
+from there, and an override never shows in the agent's frontmatter.
 
 ### Secure overrides
 
@@ -130,7 +141,7 @@ Every agent file carries an `effort:` key next to `maxTurns:`, equal to this row
 the matrix stays the only place a tier is *decided*, the file is where Claude Code reads the
 static one from, and a parity test holds the two together
 (`tests/shell/worktask/agent-effort-frontmatter.bats`). A per-dispatch deviation from that static
-tier (a default-writer stamp, a resolver bump, a `CORPFLOW.md § Models`/`state.models` override)
+tier (a default-writer stamp, the decision-delegate pair, a `CORPFLOW.md § Models`/`state.models` override)
 rides the `Agent` tool's `effort` parameter in-process, or routes headless when the
 operator opts in — `skills/agent-coordination/references/headless-dispatch.md § Effort route and
 transport`.

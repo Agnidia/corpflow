@@ -12,12 +12,11 @@ Related: [Escalation guard — escalate stops at every boundary](plan-transition
 
 3. **C.3 — Auto-answer.** Only when `decision_gate == "auto"`: resolve the
    `effective_class == "decision"` items on the § Step C.0a rule — each item's own emitting
-   stage's agent and model, at `effort_for_resolver` of that stage's ledger effort — grouping the
+   stage's agent, on the pair `model-matrix.sh --resolve decision-delegate` prints — grouping the
    batch by originating stage and issuing one dispatch per group; C.3 and C.0a share one resolver
    contract. Audit `auto_decision_dispatched` →
-   `auto_decision_resolved`, `subject:"FN<N>"`, carrying the same effort fields C.0a records. A
-   stage row with no `metadata.effort` is skipped exactly as at C.0a (`resolver_skipped`,
-   `reason: "effort_unstamped"`) and its items render at C.4.
+   `auto_decision_resolved`, `subject:"FN<N>"`, carrying the same fields C.0a records: one
+   dispatched row per group before its call, one resolved row after the last group returns.
 
 ##### Step C.4 — where the question text comes from
 

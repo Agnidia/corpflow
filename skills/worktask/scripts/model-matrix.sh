@@ -100,7 +100,7 @@ case "$1" in
       _mm_json=$(printf '%s' "$_mm_json" | jq -c --arg a "$_mm_agent" --arg m "$_mm_rmodel" \
         --arg e "$_mm_reffort" --arg s "$_mm_rsource" \
         '. + {($a): {model: $m, effort: $e, source: $s}}')
-    done <<< "$_mm_rows"
+    done <<< "${_mm_rows}"$'\n'"${DECISION_DELEGATE_ROW}"
     printf '%s\n' "$_mm_json"
     ;;
   -h | --help) usage ;;

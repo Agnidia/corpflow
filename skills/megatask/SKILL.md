@@ -189,7 +189,7 @@ relevant directories — less per-worktree disk, faster init:
 
 A batch cannot stop for one issue's approvals, so every per-issue `PL0` is stamped
 `plan_gate: "bypass"`, `fn_gate: "bypass"` (both default `"checkpoint"`) and `decision_gate: "auto"`
-(default `"user"`) — that issue's `open_questions[]` route through the Fable decision pass
+(default `"user"`) — that issue's `open_questions[]` route through the auto-decision pass
 (`skills/worktask/references/workflow.md § Step A.4`). The single human checkpoint is megatask's own **R1 batch
 confirmation**, before any worktree exists; per-issue changes are reviewable as per-issue PRs.
 
@@ -349,7 +349,7 @@ its own `--task-meta PL0` call (`skills/worktask/references/launch-planning.md �
 
 ```bash
 # megatask bypasses both default-checkpoint gates; decision_gate=auto means open
-# questions go to a Fable decision pass and an escalation parks the issue.
+# questions go to the auto-decision pass and an escalation parks the issue.
 bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/state-patch.sh --task-meta "PL0" --set "$(jq -n \
   --argjson issue "$ISSUE_NUMBER" --argjson track "$TRACK" \
   --arg group "$GROUP" --arg ms "$MILESTONE_OR_EMPTY" --arg wt "$WT" \

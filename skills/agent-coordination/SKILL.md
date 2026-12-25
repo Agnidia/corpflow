@@ -479,7 +479,7 @@ A nested `Agent` call without `effort` runs at the target's own `effort:` frontm
 
 Pass no `effort` to a haiku target (its work is mechanical; it keeps its own tier), or when the brief has no `effort:` line.
 
-Effort follows the caller; the model does not. Pass no `model` on any of these calls: the target runs on its frontmatter `model:`. `hooks/sibling-model-gate.sh` denies a sibling call whose `model` outranks it.
+Effort follows the caller; the model does not. Pass no `model` on any of these calls: the target runs on its frontmatter `model:`. `hooks/sibling-model-gate.sh` denies a sibling call whose `model` outranks it, except an open decision-delegate dispatch (`skills/worktask/references/decision-resolution.md § Step C.0a — the resolver dispatch`).
 
 A target with no `effort:` frontmatter, on a model other than the main conversation's, runs at that model's saved effort level or its default, not at the session's effort. Consults to a sibling plugin agent with no frontmatter tier can therefore change tier with the operator's `/effort` history. Pass the brief's `effort` when the tier of the consult matters.
 

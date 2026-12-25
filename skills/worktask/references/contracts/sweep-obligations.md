@@ -55,7 +55,7 @@ unmodified, and a new stage code joins them by saying nothing here.
 
 Auto-answerable: `class: decision` items whose recommendation is reversible, in-scope, posture-neutral and spend-free. Never auto-answerable: the escalation class, enumerated once at `skills/worktask/references/plan-transition.md § Escalation guard (BINDING)` and not re-listed here.
 
-There is exactly one auto-answer authority — the existing Fable decision delegate, widened to sweep items (`skills/worktask/references/orchestration.md § Auto-Decision Delegation`), running only under `decision_gate: "auto"`.
+There is exactly one auto-answer authority — the decision delegate, widened to sweep items (`skills/worktask/references/orchestration.md § Auto-Decision Delegation`), running only under `decision_gate: "auto"`.
 
 #### Self-labels raise, never lower
 

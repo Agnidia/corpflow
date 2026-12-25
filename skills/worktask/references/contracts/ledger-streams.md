@@ -112,12 +112,12 @@ stamped, not dispatch-optional) names the worktree a headless dispatcher `cd`s i
 
 #### effort is mandatory, and the Agent call carries it
 
-The ledger requires `effort`; the C.0a resolver reads it and bumps one rung.
-See `skills/worktask/references/contracts/sweep-boundaries.md § Blocking items are resolved, not asked`.
+The ledger requires `effort`: every stage dispatch reads its tier from the row.
+Decision-delegate dispatches read theirs from `decision-delegation.md § Delegate model and effort`.
 Static agent `effort:` mirrors the matrix; `agent-effort-frontmatter.bats` enforces parity.
 Claude applies it only when the call omits effort.
 `Agent()` passes the stamped tier (`effort_transport: "agent-param"`), above frontmatter.
-Raises, resolver bumps, and `CORPFLOW.md § Models` overrides therefore apply in-process.
+Raises and `CORPFLOW.md § Models` overrides therefore apply in-process.
 Only `CORPFLOW_HEADLESS_ROUTE=on` chooses headless transport.
 `state-patch.sh` validates `EFFORT_ENUM` on `--task-create` and `--task-meta`.
 `CLAUDE_CODE_SUBAGENT_EFFORT` supplies defaults only; explicit effort wins, requiring no new field.

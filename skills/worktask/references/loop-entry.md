@@ -24,7 +24,7 @@ Before entering this loop, verify:
 ##### Signal 2b (decision gate)
 
 `PL0.metadata.decision_gate` (default `"user"`) selects WHO answers PL0's `open_questions[]` at the
-plan gate; `"auto"` (stamped by `--auto=[decision]`) routes them through the Fable-model
+plan gate; `"auto"` (stamped by `--auto=[decision]`) routes them through the
 auto-decision pre-pass (`workflow.md § Step A.4` is canon). Verify before loop entry: when
 `decision_gate == "auto"` and `facts.open_questions[]` holds any `sw-PL<N>-*` item with
 `status != "resolved"`, an `auto_decision_resolved` audit row with `subject:"PL<run_index>"` must

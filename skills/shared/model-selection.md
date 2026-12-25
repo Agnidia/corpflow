@@ -17,7 +17,7 @@ Standard API rates, USD per million tokens, for the model each alias resolves to
 | **haiku** | Haiku 5.5 | 0.10 | 0.50 | 0.01 | 1x (baseline) | Formatting, routing, checklists, status checks |
 | **sonnet** | Sonnet 5.6 | 2.00 | 10.00 | 0.10 | 20x haiku | Implementation, analysis, test design, coordination |
 | **opus** | Opus 5.6 | 4.00 | 20.00 | 0.20 | 40x haiku | Architecture decisions, review gates, complex reasoning, meta-optimization |
-| **fable** | Fable 5.2 | 8.00 | 40.00 | 0.20 | 80x haiku | Operator override only, never a stage default |
+| **fable** | Fable 5.2 | 8.00 | 40.00 | 0.20 | 80x haiku | Operator override only (`CORPFLOW.md § Models`), never a built-in default |
 
 Relative cost holds at any input:output mix, since every tier prices output at 5x input. Dollars:
 `skills/cost-optimization/SKILL.md § Cost Estimation Formula`.
@@ -91,8 +91,7 @@ is under the pipeline's control, so every stage passes `effort` explicitly.
 `xhigh` runs on **Opus 5.6/5.5, Sonnet 5.6/5.5, Haiku 5.5 and Fable 5.x** (all four alias
 targets), so those aliases all carry it, and `max` too. A pinned id outside those runs `xhigh` at
 the highest level it supports, with no error: Claude Code falls back to the highest level the
-model supports at or below the one set. `effort-ladder.sh` caps a resolver bump on a pinned id
-at `high`. A provider that resolves `haiku` to Haiku 4.5 runs it with no effort level, and the
+model supports at or below the one set. A provider that resolves `haiku` to Haiku 4.5 runs it with no effort level, and the
 hook row then reads `"unknown"`. `fable` carries the credit gate above.
 
 ### Thinking off above high

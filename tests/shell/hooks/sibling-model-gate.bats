@@ -41,6 +41,35 @@ gate() {
   assert_success
 }
 
+# _audit <action> <subject> <agent> <model> — append one auto-decision row to $WD's audit log.
+_audit() {
+  jq -nc --arg a "$1" --arg s "$2" --arg g "$3" --arg m "$4" \
+    '{action: $a, subject: $s, metadata: {agent: $g, model_requested: $m}}' >> "$WD/.context/logs/audit.jsonl"
+}
+
+@test "an open decision-delegate dispatch passes, and closes with its resolved row" {
+  local call='{"subagent_type":"apple-developer:macos-developer","model":"opus","prompt":"x"}'
+  printf 'not json\n' > "$WD/.context/logs/audit.jsonl"
+  _audit auto_decision_dispatched DV0 apple-developer:macos-developer opus
+  _audit auto_decision_resolved AR0 "" ""
+  gate "$call"
+  assert_success
+  assert_output ""
+  _audit auto_decision_resolved DV0 "" ""
+  gate "$call"
+  assert_output --partial '"permissionDecision":"deny"'
+}
+
+@test "an open delegate dispatch exempts only its own agent and model" {
+  _audit auto_decision_dispatched DV0 apple-developer:macos-developer opus
+  gate '{"subagent_type":"apple-developer:macos-developer","model":"fable","prompt":"x"}'
+  assert_output --partial '"permissionDecision":"deny"'
+  : > "$WD/.context/logs/audit.jsonl"
+  _audit auto_decision_dispatched DV0 apple-developer:ios-developer opus
+  gate '{"subagent_type":"apple-developer:macos-developer","model":"opus","prompt":"x"}'
+  assert_output --partial '"permissionDecision":"deny"'
+}
+
 @test "no model, the same model, and a corpflow agent pass" {
   gate '{"subagent_type":"apple-developer:macos-developer","prompt":"x"}'
   assert_output ""

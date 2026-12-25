@@ -11,7 +11,8 @@
 # whose plugin is not corpflow; only an explicit `model`. Equal or lower tiers pass. The
 # target's frontmatter is read from the root resolve-sibling-root.sh prints. An unresolvable
 # root, a missing agent file, a frontmatter with no `model:`, an unknown model name or a
-# missing jq passes (fail open). A deny writes a `sibling_model_denied` row to audit.jsonl,
+# missing jq passes (fail open). A decision-delegate call passes too: its model is the operator's
+# `CORPFLOW.md § Models` choice, proven by an open audit row (delegate_open). A deny writes a `sibling_model_denied` row to audit.jsonl,
 # with the caller's `session_model` when the payload carries `model` (CC 2.1.345+).
 #
 # Exit: always 0; a deny is the PreToolUse JSON decision on stdout.
@@ -43,6 +44,19 @@ resolve_root() {
   bash "$PLUGIN_ROOT/skills/cross-plugin-handoff/scripts/resolve-sibling-root.sh" "$1" 2> /dev/null
 }
 
+# delegate_open <ctx> <subagent_type> <model> — rc 0 when an `auto_decision_dispatched` row names
+# this exact agent and model and no later `auto_decision_resolved` row closes its subject.
+delegate_open() {
+  local log="$1/logs/audit.jsonl"
+  [ -f "$log" ] && [ ! -L "$log" ] || return 1
+  jq -nRe --arg a "$2" --arg m "$3" '
+    reduce (inputs | fromjson? | objects) as $r ([];
+      if $r.action == "auto_decision_dispatched" then . + [$r]
+      elif $r.action == "auto_decision_resolved" then map(select(.subject != $r.subject))
+      else . end)
+    | any(.[]; .metadata.agent? == $a and .metadata.model_requested? == $m)' "$log" > /dev/null 2>&1
+}
+
 # decide <payload> <ctx> — the hook body, split out so --self-test drives it directly.
 decide() {
   local payload="$1" ctx="$2" fields tool st want session plugin agent root file have rw rh now
@@ -63,6 +77,7 @@ decide() {
   rw=$(rank "$want") rh=$(rank "$have")
   [ -n "$rw" ] && [ -n "$rh" ] || return 0
   [ "$rw" -gt "$rh" ] || return 0
+  ! delegate_open "$ctx" "$st" "$want" || return 0
 
   jq -nc --arg reason "sibling-model-gate: $st runs on its frontmatter model '$have'; omit \`model\` (you passed '$want'). Effort follows the caller, the model does not (skills/agent-coordination/SKILL.md § Effort on nested delegation)." \
     '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $reason}}'

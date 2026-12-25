@@ -6,11 +6,11 @@
 
 A staged worktask system for Claude Code and Codex — **9 stages standard, 11 with `--secure`** — with a durable state ledger, worktree-isolated execution behind two human approval gates (plan + finalization), stage transitions, and structured task management.
 
-**Plugin 4.2.2 · Requires Claude Code 2.1.357+ · Verified with Codex CLI 0.156.1**
+**Plugin 4.3.0 · Requires Claude Code 2.1.357+ · Verified with Codex CLI 0.156.1**
 
 ## Features
 
-- **Worktree-isolated + two approval gates (plan + finalization)**: every worktask runs in a dedicated git worktree and STOPs twice — once after planning to approve the plan (`plan_gate: "checkpoint"`; skipped by `--auto=[plan]` / `--emergency`) and once before finalization to approve commit/push/PR (`fn_gate: "checkpoint"`; skipped by `--auto=[finalization]` / `--emergency`). By default FN STOPs before any commit/push/PR; `--auto=[finalization]` finalizes unattended. The values are orthogonal — `plan` skips only the plan gate, never the FN gate; the third value, `--auto=[decision]`, skips no gate but delegates PL open questions to a Fable-model decision pass instead of the user. Changes are reviewable as PRs. (Batch runs via **`/megatask`** stamp both gates `"bypass"` directly per issue — see the Megatask feature below.)
+- **Worktree-isolated + two approval gates (plan + finalization)**: every worktask runs in a dedicated git worktree and STOPs twice — once after planning to approve the plan (`plan_gate: "checkpoint"`; skipped by `--auto=[plan]` / `--emergency`) and once before finalization to approve commit/push/PR (`fn_gate: "checkpoint"`; skipped by `--auto=[finalization]` / `--emergency`). By default FN STOPs before any commit/push/PR; `--auto=[finalization]` finalizes unattended. The values are orthogonal — `plan` skips only the plan gate, never the FN gate; the third value, `--auto=[decision]`, skips no gate but delegates open `decision` questions to a decision delegate instead of the user. Changes are reviewable as PRs. (Batch runs via **`/megatask`** stamp both gates `"bypass"` directly per issue — see the Megatask feature below.)
 - **`/megatask` — dependency-DAG batch orchestration**: run many worktasks across a GitHub milestone (`/megatask N`) or an explicit issue array (`/megatask --issues 12,15,18`). Parses `Depends on:` / `Blocks:` + P0–P3 labels into a DAG, executes in topological + priority order (never starting an issue whose blockers are unmerged), isolates each issue in its own worktree, and drives completion via the `megatask-monitor` hook (unblock-dependents + progress). One human checkpoint: the R1 batch confirmation.
 - **9-Stage Worktask**: Planning → Architecture → Team Lead → Development → Developer Review → QA → Documentation → Finalization → Stakeholder
 - **State Ledger**: `.context/state.json` `tasks{}` — one durable ledger, written only through `state-patch.sh`
@@ -201,6 +201,24 @@ wins per heading (`## Routing`, `## Models`), so a project overrides only what i
 Overrides resolve once at worktask init (persisted as `state.routing`); uninstalled
 targets fall back to the default with a `plugin_unavailable` audit row.
 
+### Model overrides
+
+The same file sets the model and effort per agent under `## Models`. The `decision-delegate` row
+is not an agent: it sets the pair that answers open questions under `--auto=[decision]` and in
+`/megatask` (default `opus` / `xhigh`). `fable` is accepted in any row, but no default uses it,
+because it needs usage credits:
+
+```markdown
+## Models
+
+| Agent | Model | Effort |
+|-------|-------|--------|
+| `decision-delegate` | `sonnet` | `high` |
+| `developer` | `sonnet` | `-` |
+```
+
+A `-` cell keeps the built-in value. An invalid row is ignored and audited.
+
 ### From source
 
 For contributing, or to run the plugin from a working tree:
@@ -225,7 +243,7 @@ Run the worktask command:
 /worktask "[task description]"   # The worktask pipeline — PL0 dynamic sizing picks stages
 ```
 
-`/worktask` is the single-issue entry point. PL0 sizes the pipeline by complexity (dropping AR/TL/DC for small tasks). Use `--auto=[plan]` to skip the plan-approval stop; `--auto=[finalization]` to skip the finalization-approval stop (auto commit/push/PR); `--auto=[decision]` to let a Fable-model delegate answer PL0's open questions; combine as `--auto=[plan, decision, finalization]` for a fully unattended run (escalation-class questions still stop). Use `--emergency` for the incident pipeline (skips both gates). You can also launch via `Skill({skill:"corpflow:worktask"})`. For **multi-issue batches**, use **`/megatask N`** (a milestone) or **`/megatask --issues 12,15,18`** (an array) — it orders by a dependency/blocker DAG and runs each issue unattended.
+`/worktask` is the single-issue entry point. PL0 sizes the pipeline by complexity (dropping AR/TL/DC for small tasks). Use `--auto=[plan]` to skip the plan-approval stop; `--auto=[finalization]` to skip the finalization-approval stop (auto commit/push/PR); `--auto=[decision]` to let a decision delegate answer PL0's open questions; combine as `--auto=[plan, decision, finalization]` for a fully unattended run (escalation-class questions still stop). Use `--emergency` for the incident pipeline (skips both gates). You can also launch via `Skill({skill:"corpflow:worktask"})`. For **multi-issue batches**, use **`/megatask N`** (a milestone) or **`/megatask --issues 12,15,18`** (an array) — it orders by a dependency/blocker DAG and runs each issue unattended.
 
 `/worktask` sets up the worktask context, the state ledger, and stage management.
 
@@ -262,7 +280,7 @@ Gate automation — `--auto=[<values>]` takes an array of any subset of `plan`, 
 | Value | Effect |
 |-------|--------|
 | `plan` | Stamp `plan_gate: "bypass"` — skip the post-PL plan-approval STOP and proceed straight into the stage loop. FN gate still checkpoints. |
-| `decision` | Stamp `decision_gate: "auto"` — PL0's open questions are answered by a Fable-model decision delegate instead of blocking on the user; the amendments land in the plan's existing anchors and the decisions themselves in `state.json facts.decisions[]` marked `(auto-decided)`. Escalation-class questions (irreversible, scope-expanding, security-posture, spend) still stop for a human. Bypasses no gate. |
+| `decision` | Stamp `decision_gate: "auto"` — open `decision` questions are answered by a decision delegate instead of blocking on the user; plan amendments land in the plan's existing anchors and each answer in its `state.json facts.open_questions[]` item, marked `(auto-decided)`. Escalation-class questions (irreversible, scope-expanding, security-posture, spend) still stop for a human. Bypasses no gate. Model and effort: § Model overrides. |
 | `finalization` | Stamp `fn_gate: "bypass"` — skip the pre-FN STOP; auto commit/push/PR. Plan gate still checkpoints. |
 
 Scope and pipeline flags:

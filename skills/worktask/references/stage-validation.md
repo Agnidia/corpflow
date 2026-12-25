@@ -21,7 +21,7 @@ Before executing any worktask stage, the orchestrator validates:
 ### Validation checks 6–7
 
 6. **Model alias check**: `metadata.model ∈ {fable, opus, sonnet, haiku}` — reject unknown aliases before `Agent()` delegation. Caveat: under a managed `availableModels` allowlist (it constrains subagent model overrides too) or `enforceAvailableModels`, a *valid* alias may silently resolve to a different model at dispatch — emit a `model_resolution_constrained` audit row when a managed allowlist is in effect; don't block
-6a. **Effort tier check**: `metadata.effort ∈ EFFORT_ENUM` (`scripts/effort-ladder.sh`), which `state-patch.sh` enforces at the write. Absent is not fatal — Step C.0a skips the stage (`resolver_skipped`/`effort_unstamped`), costing a round-trip rather than the run
+6a. **Effort tier check**: `metadata.effort ∈ EFFORT_ENUM` (`scripts/effort-ladder.sh`), which `state-patch.sh` enforces at the write. Absent is not fatal — the call passes no effort and the agent's frontmatter tier applies (`effort_transport: "frontmatter"`)
 7. **Workspace existence** (megatask per-issue/worktree mode only): `metadata.workspace_path` directory exists and `workspace.json` is readable
 
 ### Validation check 8
@@ -77,7 +77,7 @@ Emit one `routing_override` audit row per overridden alias, `metadata: {alias, d
 13. **Model resolution** (first stage only, right after check 12): run `state-patch.sh
     --resolve-models` before PL0 is dispatched. Merges `CORPFLOW.md § Models`, fail-open per row,
     over the built-in matrix, via `model-matrix-lib.sh`; the file is picked per heading like check
-    12's (project root, then user scope). Stamps `state.models` for all sixteen agents (unlike
+    12's (project root, then user scope). Stamps `state.models` for all sixteen agents and `decision-delegate` (unlike
     check 12's differences-only map) plus `state.models_source` (`matrix` | `project-override` |
     `user-override`). PL0 reads this
     map itself: `model-matrix.sh --resolve <agent>` (`product-manager.md`'s dedicated Bash grant)

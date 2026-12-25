@@ -290,7 +290,7 @@ reference file is not.
 #### Step 3 — decision_gate and issue parking
 
 `decision_gate:"auto"` is stamped because a batch is unattended: PL0 open questions route through
-the Fable decision pass (`skills/worktask/references/workflow.md § Step A.4`) instead of parking on a human.
+the auto-decision pass (`skills/worktask/references/workflow.md § Step A.4`) instead of parking on a human.
 Escalate-class questions are never auto-decided — they park that one issue while the batch proceeds
 with the other unblocked issues.
 

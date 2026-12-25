@@ -2316,8 +2316,8 @@ if [[ -n "$LEDGER_META_OP" ]]; then
 fi
 
 # ---------- --resolve-models (Validation check 13, sibling of check 12's routing merge) ----
-# Stamps state.models for every agents/*.md row so `model-matrix.sh --resolve` has a fast,
-# re-readable rank-1 lookup instead of re-parsing stage-codes.md and CORPFLOW.md on every call
+# Stamps state.models for every agents/*.md row plus the decision delegate, so
+# `model-matrix.sh --resolve` has a fast, re-readable rank-1 lookup instead of re-parsing stage-codes.md and CORPFLOW.md on every call
 # — PL0 runs that wrapper itself now (sw-AR0-1 reversed --task-create's own auto-fill, which
 # used to read this map directly; the map itself is unaffected). Idempotent overwrite (not a
 # union): re-running mid-worktask reflects an edited CORPFLOW.md rather than freezing the first
@@ -2434,7 +2434,7 @@ if [[ -n "$RESOLVE_MODELS_OP" ]]; then
     fi
     _RM_JSON=$(printf '%s' "$_RM_JSON" | jq -c --arg a "$_rm_agent" --arg m "$_rm_model" \
       --arg e "$_rm_effort" --arg s "$_rm_src" '. + {($a): {model: $m, effort: $e, source: $s}}')
-  done <<< "$_RM_ROWS"
+  done <<< "${_RM_ROWS}"$'\n'"${DECISION_DELEGATE_ROW}"
 
   # CORPFLOW.md rows that never reach model_resolve at all (unknown agent, off-enum cell, or
   # the whole section unparseable) still need their own audit trail — model_override_rows' fail-open statuses.
@@ -2561,10 +2561,8 @@ if [[ -n "$TASK_OP" ]]; then
   # `model-matrix-lib.sh` are unchanged and still exist — this stage's `--resolve-models` op
   # (state.models, Validation check 13) is untouched by this reversal.
 
-  # `metadata.effort` is a dispatch parameter the ledger carries, not free text: the Step
-  # C.0a resolver bumps it one rung (`skills/worktask/references/stage-contracts.md § Blocking items are
-  # resolved, not asked`), and an off-ladder value would surface there as a failed dispatch
-  # a stage or more later rather than at the write that introduced it. Checked on the two
+  # `metadata.effort` is a dispatch parameter the ledger carries, not free text: an
+  # off-ladder value would surface as a refused `effort-route.sh` call, a stage or more later rather than at the write that introduced it. Checked on the two
   # ops that persist metadata. Absent is fine — the field is optional and older ledgers
   # predate it; present-but-unknown is not.
   # _ledger_effort_gate <metadata-json> — exits on an off-ladder effort; a batched
@@ -2656,10 +2654,10 @@ if [[ -n "$TASK_OP" ]]; then
       fi
       if [[ -n "$_TM_HAS_MODEL" && -n "$_TM_CUR_MODEL" ]]; then
         _TM_NEW_MODEL=$(printf '%s' "$TASK_OP_VALUE" | jq -r '.model')
-        # opus > sonnet > haiku (model-selection.md § Cost Tiers) — the only three ranked
-        # aliases; anything else compares as unranked and is never dropped by this guard.
-        case "$_TM_NEW_MODEL" in haiku) _TM_NEW_MR=0 ;; sonnet) _TM_NEW_MR=1 ;; opus) _TM_NEW_MR=2 ;; *) _TM_NEW_MR="" ;; esac
-        case "$_TM_CUR_MODEL" in haiku) _TM_CUR_MR=0 ;; sonnet) _TM_CUR_MR=1 ;; opus) _TM_CUR_MR=2 ;; *) _TM_CUR_MR="" ;; esac
+        # fable > opus > sonnet > haiku (model-selection.md § Cost Tiers); anything else
+        # compares as unranked and is never dropped by this guard.
+        case "$_TM_NEW_MODEL" in haiku) _TM_NEW_MR=0 ;; sonnet) _TM_NEW_MR=1 ;; opus) _TM_NEW_MR=2 ;; fable) _TM_NEW_MR=3 ;; *) _TM_NEW_MR="" ;; esac
+        case "$_TM_CUR_MODEL" in haiku) _TM_CUR_MR=0 ;; sonnet) _TM_CUR_MR=1 ;; opus) _TM_CUR_MR=2 ;; fable) _TM_CUR_MR=3 ;; *) _TM_CUR_MR="" ;; esac
         if [[ -n "$_TM_NEW_MR" && -n "$_TM_CUR_MR" && "$_TM_NEW_MR" -lt "$_TM_CUR_MR" ]]; then
           TASK_OP_VALUE=$(printf '%s' "$TASK_OP_VALUE" | jq -c 'del(.model)' 2> /dev/null) \
             || true

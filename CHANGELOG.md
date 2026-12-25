@@ -2,22 +2,35 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [4.2.2] — 2026-12-23
+## [4.3.0] — 2026-12-25
 
-Haiku stages run at the effort they are stamped with. Haiku 5.5 takes every level from `low` to `max`, but the router treated it as a model that ignores effort. Checked on Claude Code 2.1.357: the `SubagentStop` payload of a haiku subagent shows the tier from its frontmatter and from the `Agent` call, `xhigh` included. The version is a PATCH.
+The model and effort that answer auto-decided questions are now a setting: the `decision-delegate` row in `CORPFLOW.md § Models`. The plan-gate delegate was fixed to Fable, which plans without usage credits cannot dispatch. The version is a MINOR: a new setting and a changed default. It includes the unreleased 4.2.2: haiku stages run at the effort they are stamped with. Haiku 5.5 takes every level from `low` to `max`, but the router treated it as a model that ignores effort. Checked on Claude Code 2.1.357: the `SubagentStop` payload of a haiku subagent shows the tier from its frontmatter and from the `Agent` call, `xhigh` included.
+
+### Added
+
+- `CORPFLOW.md § Models` accepts a `decision-delegate` row, project-root or user-scope. `state-patch.sh --resolve-models` stamps it into `state.models`, and `model-matrix.sh --resolve decision-delegate` prints it.
+- `fable` is valid in any `## Models` override row. The built-in matrix still refuses it, and `--task-meta --raise-only` ranks it above `opus`.
+
+### Changed
+
+- The decision delegate defaults to `opus` / `xhigh`, not Fable. To keep Fable, add `| decision-delegate | fable | high |`.
+- One pair answers every auto-decided question: at the plan gate (Step A.4), a stage boundary (C.0a) and the FN gate (C.3). The last two ran on the stage's own model, one effort tier up. The stage's own agent still answers. Questions from haiku and sonnet stages therefore cost more by default.
+- Step A.4 passes `effort`. It passed none before, so the delegate ran at the product-manager's frontmatter tier.
+- The `none` transport, its `model_ignores_effort` reason and the `"requested, not applied"` literal are gone, because only haiku produced them. Rows in older ledgers keep them.
+- Nested calls still pass no `effort` to a haiku target. The reason is corrected: its work is mechanical, so it keeps its own tier.
+- On a provider that resolves `haiku` to Haiku 4.5, the hook row reads `"unknown"`.
+
+- `hooks/sibling-model-gate.sh` lets a sibling stage agent answer on the delegate's model while an `auto_decision_dispatched` row naming that agent and model is open.
+
+### Removed
+
+- `effort-ladder-cli.sh`, `effort_plus_one`, `effort_for_resolver` and the resolver's model clamp, which have no caller left. The audit actions `effort_clamped` and `resolver_skipped` are no longer written.
 
 ### Fixed
 
 - `effort-route.sh`: haiku routes like every other model. In-process it takes the `Agent` call's `effort` (`agent-param`). With `CORPFLOW_HEADLESS_ROUTE=on` it goes headless (`dispatch-flag`), so a haiku stage such as DC now runs headless under that opt-in.
-- `effort-ladder.sh`: a resolver bump on `haiku` is no longer capped at `high`. The cap stays for pinned model ids.
 - The effort ceiling cache (Step 6.5b-cap) also reads haiku stages.
 - `skills/cross-plugin-handoff/templates/CORPFLOW.md`: question options use `{ label: …, detail: … }`. `handoff-harness.sh` counts `label:` entries, so a `decision` question in the old bullet form failed the stage.
-
-### Changed
-
-- The `none` transport, its `model_ignores_effort` reason and the `"requested, not applied"` literal are gone, because only haiku produced them. Rows in older ledgers keep them.
-- Nested calls still pass no `effort` to a haiku target. The reason is corrected: its work is mechanical, so it keeps its own tier.
-- Model, resolver, sweep and headless docs follow. On a provider that resolves `haiku` to Haiku 4.5, the hook row reads `"unknown"`.
 
 ## [4.2.1] — 2026-12-23
 

@@ -61,7 +61,7 @@ When PL seeds downstream stage tasks via `state-patch.sh --task-create`, stamp e
 | Field | Source / default | Override / failure |
 |---|---|---|
 | `metadata.model` | `model-matrix.sh --resolve <agent>` | Apply matching Secure overrides; `--task-create` supplies no missing model. |
-| `metadata.effort` | Same resolved pair | Apply Default writer rules below; C.0a skips absent effort with `resolver_skipped`, `reason: "effort_unstamped"`. |
+| `metadata.effort` | Same resolved pair | Apply Default writer rules below. |
 
 PL0 pastes both values into `--metadata`. Dispatch passes both explicitly; the effort parameter outranks static agent frontmatter.
 

@@ -26,8 +26,9 @@
 #   ranks (state.models -> CORPFLOW.md -> built-in matrix); ranks 4-5 (the stamped task, an
 #   explicit dispatch flag) are not read ranks and live in the caller.
 #
-#   Symbols: MODEL_ENUM, model_matrix_rows, model_override_rows, model_resolve,
-#   corpflow_md_user_path, corpflow_md_locate, corpflow_md_source.
+#   Symbols: MODEL_ENUM, MODEL_OVERRIDE_ENUM, DECISION_DELEGATE_NAME, DECISION_DELEGATE_ROW,
+#   model_matrix_rows, model_override_rows, model_resolve, corpflow_md_user_path,
+#   corpflow_md_locate, corpflow_md_source.
 #
 # @exitcode 2 executed rather than sourced
 # @exitcode 3 model_matrix_rows: extraction failure (bad heading/header/row, zero rows, dup)
@@ -48,6 +49,16 @@ _CORPFLOW_MODEL_MATRIX_LIB=1
 # (model-selection.md § Prefer the alias over a pinned id). Not `readonly`: bats suites
 # source this file more than once per process.
 MODEL_ENUM='opus sonnet haiku'
+
+# An operator may choose fable in CORPFLOW.md; a built-in default may not, because plans
+# without usage credits cannot dispatch it.
+MODEL_OVERRIDE_ENUM="${MODEL_ENUM} fable"
+
+# The pair that answers auto-decided questions, in model_matrix_rows' row format. Not an agent:
+# it has no agents/*.md, so it stays out of the matrix and its row-count bijection. Executable
+# copy of stage-codes.md § Decision Delegate; a bats test holds the two equal.
+DECISION_DELEGATE_NAME='decision-delegate'
+DECISION_DELEGATE_ROW="${DECISION_DELEGATE_NAME}"$'\topus\txhigh'
 
 # effort_rank comes from effort-ladder.sh, never re-typed here (hardening rule 3 above). Sourced
 # defensively: a caller that already has it loaded pays nothing extra (include-guarded).
@@ -288,7 +299,7 @@ corpflow_md_source() {
 # — a bad cell or an unknown agent is reported, never fatal.
 # Prints "agent<TAB>model<TAB>effort<TAB>status" per data row, status one of:
 #   ok       — agent known, model/effort each valid or "-"/empty (inherits the matrix cell)
-#   unknown  — agent not present under agents/<agent>.md
+#   unknown  — neither an agents/<agent>.md nor DECISION_DELEGATE_NAME
 #   invalid  — agent known, but a non-empty model or effort cell is off-enum
 # Return codes: 0 = scanned (rows may still be non-ok, that is the caller's to audit);
 #   1 = no file, or file present but no `## Models` heading (all-default, not an error);
@@ -340,13 +351,13 @@ model_override_rows() {
     [ -n "$model" ] || model="-"
     [ -n "$effort" ] || effort="-"
 
-    if [ ! -f "${agents_dir}/${agent}.md" ]; then
+    if [ "$agent" != "$DECISION_DELEGATE_NAME" ] && [ ! -f "${agents_dir}/${agent}.md" ]; then
       printf '%s\t-\t-\tunknown\n' "$agent"
       continue
     fi
     local bad=0
     if [ -n "$model" ] && [ "$model" != "-" ]; then
-      case " $MODEL_ENUM " in *" $model "*) ;; *) bad=1 ;; esac
+      case " $MODEL_OVERRIDE_ENUM " in *" $model "*) ;; *) bad=1 ;; esac
     fi
     if [ "$bad" -eq 0 ] && [ -n "$effort" ] && [ "$effort" != "-" ]; then
       effort_rank "$effort" > /dev/null 2>&1 || bad=1
@@ -365,7 +376,8 @@ model_override_rows() {
 
 # model_resolve <agent> [state_path] [corpflow_md_path] [doc] [agents_dir]
 # The three READ ranks: state.models[<agent>] (already-resolved ledger copy) -> the
-# CORPFLOW.md `## Models` the caller located (corpflow_md_locate) -> the built-in matrix.
+# CORPFLOW.md `## Models` the caller located (corpflow_md_locate) -> the built-in matrix
+# (DECISION_DELEGATE_ROW for the delegate, which reports `matrix` too).
 # Prints "model<TAB>effort<TAB>source" (source: state|project-override|user-override|matrix).
 # Ranks 4 (the stamped task) and 5 (an explicit dispatch flag) are materialized output and
 # caller precedence, respectively — never read here.
@@ -397,8 +409,12 @@ model_resolve() {
   fi
 
   local mrow mmodel meffort
-  mrow=$(model_matrix_rows "$doc" "$agents_dir" 2> /dev/null \
-    | awk -F'\t' -v a="$agent" '$1==a{print $2"\t"$3}')
+  if [ "$agent" = "$DECISION_DELEGATE_NAME" ]; then
+    mrow="${DECISION_DELEGATE_ROW#*$'\t'}"
+  else
+    mrow=$(model_matrix_rows "$doc" "$agents_dir" 2> /dev/null \
+      | awk -F'\t' -v a="$agent" '$1==a{print $2"\t"$3}')
+  fi
   mmodel="${mrow%%$'\t'*}"
   meffort="${mrow##*$'\t'}"
   [ "$mrow" = "$mmodel" ] && meffort="" # no tab found: mrow was empty
