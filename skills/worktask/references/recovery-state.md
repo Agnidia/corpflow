@@ -43,7 +43,7 @@ refinement of `facts.branch` never registers as an external rename.
 
 | Ledger Shape | Audit Tail | Action |
 | --- | --- | --- |
-| PL0 `completed`, stage tasks `pending`, no stage `in_progress` | No `approval_received` audit line for PL<run_index> | First run Step A.4b if no `branch_target_refined` row exists for `PL<run_index>` (row above) — the gate summary must carry the final name. Then branch on `PL<run_index>.metadata.plan_gate`. `"bypass"` (`--auto=[plan]` / `--emergency`, or stamped by `/megatask`): re-enter the stage loop and delegate the first unblocked stage; do not stop. `"checkpoint"` (default): parked at the post-plan checkpoint — stop and prompt for approval; proceed only once an `approval_received` line with `subject:"PL<run_index>"` is logged. |
+| PL0 `completed`, stage tasks `pending`, no stage `in_progress` | No `approval_received` audit line for PL<run_index>, or `tasks.PL0.metadata.approved` unset | First run Step A.4b if no `branch_target_refined` row exists for `PL<run_index>` (row above) — the gate summary must carry the final name. Then branch on `PL<run_index>.metadata.plan_gate`. `"bypass"` (`--auto=[plan]` / `--emergency`, or stamped by `/megatask`): re-enter the stage loop and delegate the first unblocked stage; do not stop. `"checkpoint"` (default): parked at the post-plan checkpoint — stop and prompt for approval; proceed only once an `approval_received` line with `subject:"PL<run_index>"` is logged and the carrier is set. |
 
 
 ### Plan-revision row

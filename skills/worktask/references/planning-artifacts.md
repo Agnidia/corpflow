@@ -61,7 +61,7 @@ Required anchors (kebab-case, no underscores, no spaces):
 | `## out-of-scope` | What's explicitly excluded | DV, DR |
 | `## risks` | Known unknowns, mitigations | AR, TL |
 | `## complexity` | Score 0–50 + factor breakdown | TL (sizing), FN (recap) |
-| `## stages` | Per-stage task list | TL, FN |
+| `## stages` | Per-stage task list, plus the model table `--select-models` writes | user (plan gate), TL, FN |
 | `## summary` | Complexity/tier line, vetoable assumptions, gate-question preview | user (plan gate), FN (recap) |
 | `## elicitation-sweep` | The plan-gate sweep items, or the explicit empty statement | orchestrator (§ Step C.4) |
 

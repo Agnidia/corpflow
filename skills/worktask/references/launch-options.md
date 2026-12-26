@@ -46,7 +46,7 @@ every carrier keeps its default from the table above.
 | Value | Stamps | Effect beyond the carrier table above |
 |-------|--------|---------------------------------------|
 | `plan` | `plan_gate: "bypass"` | Auto-proceeds into the stage loop. FN gate still checkpoints unless `finalization` is also set. |
-| `decision` | `decision_gate: "auto"` | Bypasses no gate by itself: under a `checkpoint` plan gate the auto-decisions are presented (marked) for approval. Also what enables the § Step C.0a resolver, so a blocking `decision` item from AR/TL/DV/DR/SR/QA/DC/RE/ET is answered a tier up instead of stopping the run. Escalation-class questions — irreversible, scope-expanding, security-posture, spend — always fall back to the user. |
+| `decision` | `decision_gate: "auto"` | Bypasses no gate by itself: under a `checkpoint` plan gate the auto-decisions are presented (marked) for approval. Also what enables the § Step C.0a resolver, so a blocking `decision` item from AR/TL/DV/DR/SR/QA/DC/RE/ET is answered by the decision delegate instead of stopping the run. `CORPFLOW.md § Models` row `decision-delegate` sets its model and effort (default `opus`/`xhigh`). Escalation-class questions — irreversible, scope-expanding, security-posture, spend — always fall back to the user. |
 | `finalization` | `fn_gate: "bypass"` | Auto commit/push/PR. Plan gate still applies unless `plan` is also set. |
 
 #### Gate automation flag — `--accept-absent`

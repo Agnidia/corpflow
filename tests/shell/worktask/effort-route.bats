@@ -44,12 +44,14 @@ field() { jq -r --arg k "$1" '.[$k]' <<< "$output"; }
   assert_failure
 }
 
-@test "the resolver one-rung bump (effort_for_resolver output) rides agent-param" {
-  # effort_for_resolver('high','opus') == 'xhigh' — feed it straight through as --requested.
-  bumped=$(bash -c ". '$PLUGIN_ROOT/skills/worktask/scripts/effort-ladder.sh'; effort_for_resolver high opus")
-  route developer opus "$bumped"
+@test "the default decision-delegate pair rides agent-param" {
+  local model effort
+  IFS=$'\t' read -r model effort _ < <(CONTEXT_DIR="$BATS_TEST_TMPDIR" \
+    bash "$PLUGIN_ROOT/skills/worktask/scripts/model-matrix.sh" --resolve decision-delegate)
+  route product-manager "$model" "$effort"
   assert_success
   [ "$(field effort_transport)" = "agent-param" ]
+  [ "$(field model)" = "opus" ]
   [ "$(field requested)" = "xhigh" ]
 }
 

@@ -54,6 +54,9 @@ Score <0–50>: patterns <n>, integration <n>, concerns <n>, risk <n>, docs <n>.
 - TL0: <included | excluded> — <one decision-shaped reason>
 - Skipped: <stage> — <one decision-shaped reason>
 
+<!-- models:begin -->
+<!-- models:end -->
+
 ## test-strategy
 
 - Framework: <the repo's own, else the platform default>

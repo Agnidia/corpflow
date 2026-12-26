@@ -71,19 +71,13 @@ section() {
   [ -n "$first" ] && [ -n "$relay" ] && [ "$first" -le "$relay" ]
 }
 
-# --- REQ-3: the resolver tier through an allow-listed CLI --------------------
+# --- REQ-3: the delegate pair through an allow-listed CLI --------------------
 
-@test "REQ-3: the command grants the CLI, not the library, and step 1 runs it" {
-  run grep -c -F 'scripts/effort-ladder-cli.sh *)' "$PLUGIN_ROOT/skills/worktask/SKILL.md"
+@test "REQ-3: the command grants the resolver CLI and step 1 runs it" {
+  run grep -c -F 'scripts/model-matrix.sh --resolve *)' "$PLUGIN_ROOT/skills/worktask/SKILL.md"
   assert_output "1"
-  run grep -c -F 'scripts/effort-ladder.sh *)' "$PLUGIN_ROOT/skills/worktask/SKILL.md"
-  assert_output "0"
   run section "$CMD" "##### Step C.0a — the resolver dispatch"
-  assert_output --partial 'effort-ladder-cli.sh for-resolver "<effort>" "<model>"'
-  refute_output --partial "Source \`skills/worktask/scripts/effort-ladder.sh\`"
-  # The clamp is step 1's for-resolver output against plus-one, not plus-one alone.
-  assert_output --partial "\`effort_clamped\`: step 1's"
-  assert_output --partial 'output differs from `plus-one "<effort>"`'
+  assert_output --partial 'scripts/model-matrix.sh --resolve decision-delegate`'
 }
 
 # --- REQ-4: no hand-back while a child runs ----------------------------------

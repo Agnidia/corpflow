@@ -72,7 +72,8 @@ SCRIPT="skills/worktask/scripts/model-matrix.sh"
   local out="${BATS_TEST_TMPDIR}/resolved.json"
   CONTEXT_DIR="$BATS_TEST_TMPDIR" run bash -c "bash '$PLUGIN_ROOT/$SCRIPT' --resolved-json > '$out'"
   assert_success
-  run jq -e '.developer.model == "opus" and .developer.source == "matrix"' "$out"
+  run jq -e '.developer.model == "opus" and .developer.source == "matrix"
+    and .["decision-delegate"] == {model: "opus", effort: "xhigh", source: "matrix"}' "$out"
   assert_success
 }
 

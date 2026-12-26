@@ -13,11 +13,25 @@ Related: [PRECONDITION CHECK](loop-entry.md#precondition-check)
 Carried by `PL0.metadata.decision_gate` — `"user"` (default) or `"auto"` (`--auto=[decision]`, or
 per-issue by `/megatask`). Bypasses no gate. Drives three delegations:
 
-| Items | Delegate | Procedure |
+| Items | Agent that answers | Procedure |
 |---|---|---|
-| PL0's, at the plan gate | PM on `model: "fable"` (loop step 5f's `"opus"` capability fallback applies) | `workflow.md § Step A.4` |
-| any other stage's blocking `decision` items, at that stage's own boundary | that stage's own agent and model, at `effort_for_resolver(metadata.effort, metadata.model)` | `§ Step C.0a`, loop step 6.6a |
+| PL0's, at the plan gate | product-manager | `workflow.md § Step A.4` |
+| any other stage's blocking `decision` items, at that stage's own boundary | that stage's own agent | `§ Step C.0a`, loop step 6.6a |
 | the non-blocking batch, at the FN gate | same rule as C.0a, grouped by originating stage | `§ Step C.3` |
+
+### Delegate model and effort
+
+All three run on one pair, never on the emitting stage's own. The operator sets it with a
+`decision-delegate` row in `CORPFLOW.md § Models`; the default is
+`skills/worktask/references/stage-codes.md § Decision Delegate`. Read it before each dispatch:
+
+`bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/model-matrix.sh --resolve decision-delegate`
+
+It prints model, effort and source, tab-separated. Apply loop step 5f to the model
+(`dispatch-agent.md § Step 5f — model resolution`), then pass both to `effort-route.sh` as every
+stage dispatch does. Never type a model alias or a tier in place of this call.
+
+### Why PL has its own row
 
 PL keeps its own delegate because it is an exception stage (`stage-contracts.md § Exceptions — PL,
 FN, ST, IR`) whose boundary *is* the plan gate. Precondition: § PRECONDITION CHECK Signal 2b.

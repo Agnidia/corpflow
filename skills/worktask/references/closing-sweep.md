@@ -27,7 +27,7 @@ as at Step A.4.
    exit relay nothing (§ Error Handling). Append `auto_decision_resolved` (`subject:"<CODE><N>"`,
    `metadata: { decided, declined, model_resolved, effort_requested, effort_resolved,
    effort_transport, decisions: [{question, answer, rationale}] }`). `effort_requested` is the
-   computed tier on every surface. `effort_resolved` is the tier the session ran at under
+   resolved pair's tier on every surface. `effort_resolved` is the tier the session ran at under
    `agent-param`, `dispatch-flag` and `frontmatter` (from hook rows).
 5. Fall through to § Step C.0 with whatever remains: every `escalate` item, everything the
    delegate declined, and everything C.0a's four conditions excluded.

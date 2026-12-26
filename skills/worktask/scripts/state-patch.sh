@@ -127,6 +127,15 @@
 #                                             run-wide keys readers resolve from there had
 #                                             no scripted writer, so they were hand-edited
 #                                             into state.json around this script.
+# @arg --select-models [--request <json|null>]  Stamp the model, effort, model_source and
+#                                             specialists of every task that has not started,
+#                                             from metadata.model_requests over state.models,
+#                                             rewrite the plan's model table and print it.
+#                                             --request first merges the user's own request:
+#                                             keys `*`, a stage code, a task id or plugin:agent,
+#                                             values {model?, effort?}, null to withdraw one;
+#                                             a bare null clears all. Exit 2 once the plan is
+#                                             approved (tasks.PL0.metadata.approved).
 # @arg --resolve-models [--corpflow <path>]   Stamp state.models{<agent>: {model,effort,source}}
 #                                             for every agents/*.md row, merging a CORPFLOW.md
 #                                             `## Models` override row by row, fail-open, over
@@ -1780,6 +1789,8 @@ TASK_ID_ARG=""
 TASK_OP=""
 LEDGER_META_OP=""
 RESOLVE_MODELS_OP=""
+SELECT_MODELS_OP=""
+MODEL_REQUEST_ARG=""
 RESOLVE_MODELS_CORPFLOW_ARG=""
 TASK_OP_ID=""
 TASK_OP_VALUE=""
@@ -1863,6 +1874,8 @@ while [[ $# -gt 0 ]]; do
     --task-meta) shift; TASK_OP="meta"; OTHER_TASK_OP_SEEN="1"; TASK_OP_ID="${1:-}"; shift ;;
     --ledger-meta) shift; LEDGER_META_OP="1" ;;
     --resolve-models) shift; RESOLVE_MODELS_OP="1" ;;
+    --select-models) shift; SELECT_MODELS_OP="1" ;;
+    --request) shift; MODEL_REQUEST_ARG="${1:-}"; shift ;;
     --raise-only) RAISE_ONLY_FLAG="1"; shift ;;
     --unset) shift; UNSET_KEYS="${1:-}"; UNSET_GIVEN="1"; shift ;;
     --corpflow) shift; RESOLVE_MODELS_CORPFLOW_ARG="${1:-}"; shift ;;
@@ -1984,8 +1997,8 @@ fi
 
 if [[ "${#AUDIT_ROWS[@]}" -gt 0 ]]; then
   if [[ -n "$VERIFY_DECISION_ID" || -n "$RESOLVE_CODE_ARG" || -n "$READ_DECISIONS" \
-    || -n "$LEDGER_META_OP" || -n "$RESOLVE_MODELS_OP" || "$TASK_OP" == "ack" ]]; then
-    printf >&2 -- '--audit-row does not compose with this op (read-only, --ack, --ledger-meta or --resolve-models)\n'
+    || -n "$LEDGER_META_OP" || -n "$RESOLVE_MODELS_OP" || -n "$SELECT_MODELS_OP" || "$TASK_OP" == "ack" ]]; then
+    printf >&2 -- '--audit-row does not compose with this op (read-only, --ack, --ledger-meta, --resolve-models or --select-models)\n'
     exit 2
   fi
   command -v jq > /dev/null 2>&1 || {
@@ -2267,6 +2280,13 @@ if [[ -n "$RESOLVE_CODE_ARG" ]]; then
   exit 0
 fi
 
+# _models_locked — rc 0 once the plan gate approved this run's pairs. A relaunch reopens PL0,
+# so an approval left by an earlier run does not lock the new one.
+_models_locked() {
+  jq -e '.tasks.PL0.status == "completed" and ((.tasks.PL0.metadata.approved // "") != "")' \
+    "$STATE_PATH" > /dev/null 2>&1
+}
+
 # ---------- Top-level metadata ----------
 # The ledger's metadata{} is run-wide, not per-task: base_ref, milestone, the gate flags.
 # resolve_base_ref (branch-lib.sh) reads a named task row's base_ref first (rank 2a, ahead of
@@ -2316,8 +2336,8 @@ if [[ -n "$LEDGER_META_OP" ]]; then
 fi
 
 # ---------- --resolve-models (Validation check 13, sibling of check 12's routing merge) ----
-# Stamps state.models for every agents/*.md row so `model-matrix.sh --resolve` has a fast,
-# re-readable rank-1 lookup instead of re-parsing stage-codes.md and CORPFLOW.md on every call
+# Stamps state.models for every agents/*.md row plus the decision delegate, so
+# `model-matrix.sh --resolve` has a fast, re-readable rank-1 lookup instead of re-parsing stage-codes.md and CORPFLOW.md on every call
 # — PL0 runs that wrapper itself now (sw-AR0-1 reversed --task-create's own auto-fill, which
 # used to read this map directly; the map itself is unaffected). Idempotent overwrite (not a
 # union): re-running mid-worktask reflects an edited CORPFLOW.md rather than freezing the first
@@ -2434,7 +2454,26 @@ if [[ -n "$RESOLVE_MODELS_OP" ]]; then
     fi
     _RM_JSON=$(printf '%s' "$_RM_JSON" | jq -c --arg a "$_rm_agent" --arg m "$_rm_model" \
       --arg e "$_rm_effort" --arg s "$_rm_src" '. + {($a): {model: $m, effort: $e, source: $s}}')
-  done <<< "$_RM_ROWS"
+  done <<< "${_RM_ROWS}"$'\n'"${DECISION_DELEGATE_ROW}"
+
+  # Sibling rows have no matrix default to merge over, so a "-" cell is stamped as null and
+  # filled from the agent's frontmatter or the calling task when the pair is selected.
+  if [[ -f "$_RM_CORPFLOW" ]]; then
+    while IFS=$'\t' read -r _rm_agent _rm_model _rm_effort _rm_status; do
+      [[ "$_rm_status" == "ok" ]] && is_sibling_agent "$_rm_agent" || continue
+      _RM_SOURCE_OVERALL="$_RM_OV_SOURCE"
+      _rm_row=$(jq -cn --arg m "$_rm_model" --arg e "$_rm_effort" --arg s "$_RM_OV_SOURCE" \
+        'def c: if . == "-" then null else . end; {model: ($m | c), effort: ($e | c), source: $s}')
+      _RM_JSON=$(jq -c --arg a "$_rm_agent" --argjson r "$_rm_row" \
+        'if has($a) then . else . + {($a): $r} end' <<< "$_RM_JSON")
+      if command -v corpflow_audit_row > /dev/null 2>&1; then
+        corpflow_audit_row --file "${_RM_AUDIT_DIR}/audit.jsonl" --actor "${VIA_ARG:-agent}:state-patch" \
+          --action model_override --subject "$_rm_agent" --result ok --task-id "$(_audit_task_ref)" \
+          --meta "$(jq -c --arg a "$_rm_agent" --arg p "$_RM_CORPFLOW" \
+            '{agent: $a, override_model: .model, override_effort: .effort, source, path: $p}' <<< "$_rm_row")"
+      fi
+    done <<< "$(model_override_rows "$_RM_CORPFLOW" || true)"
+  fi
 
   # CORPFLOW.md rows that never reach model_resolve at all (unknown agent, off-enum cell, or
   # the whole section unparseable) still need their own audit trail — model_override_rows' fail-open statuses.
@@ -2478,6 +2517,107 @@ if [[ -n "$RESOLVE_MODELS_OP" ]]; then
   printf >&2 -- 'resolve-models failed; state.json unchanged (see %s)\n' "$LOG_FILE"
   log_msg ERROR "jq apply failed for --resolve-models; state.json unchanged"
   exit 1
+fi
+
+# ---------- --select-models (the pairs the plan gate shows and the run then keeps) ----------
+if [[ -n "$SELECT_MODELS_OP" ]]; then
+  # Misses are routine `return 1`s here, as in --resolve-models above.
+  trap - ERR
+  if ! command -v jq > /dev/null 2>&1 || [[ ! -f "$STATE_PATH" ]]; then
+    printf >&2 -- '--select-models needs jq and an existing ledger (%s); nothing written\n' "$STATE_PATH"
+    exit 1
+  fi
+  # shellcheck source=model-matrix-lib.sh
+  . "$(dirname "${BASH_SOURCE[0]}")/model-matrix-lib.sh"
+  if _models_locked; then
+    printf >&2 -- 'refused --select-models: the plan is approved; return to the plan gate first (plan-approval.md § A model or effort change); state.json unchanged\n'
+    exit 2
+  fi
+  _SM_REQS=$(jq -c '(.metadata.model_requests | objects) // {}' "$STATE_PATH") || exit 1
+  if [[ "$MODEL_REQUEST_ARG" == "null" ]]; then
+    _SM_REQS='{}'
+  elif [[ -n "$MODEL_REQUEST_ARG" ]]; then
+    if ! model_requests_valid "$MODEL_REQUEST_ARG"; then
+      printf >&2 -- 'invalid --request: expected {"<*|STAGE|TASK|plugin:agent>": {"model": <%s>, "effort": <%s>}}; state.json unchanged\n' \
+        "${MODEL_OVERRIDE_ENUM// /|}" "${EFFORT_ENUM// /|}"
+      exit 2
+    fi
+    _SM_REQS=$(jq -c --argjson n "$MODEL_REQUEST_ARG" \
+      'reduce ($n | to_entries[]) as $e (.; if $e.value == null then del(.[$e.key]) else .[$e.key] = ((.[$e.key] // {}) * $e.value) end)' \
+      <<< "$_SM_REQS")
+  fi
+  _SM_HIT=$(corpflow_md_locate "$(dirname "$STATE_PATH")" '## Models') || _SM_HIT=""
+  _SM_DEFAULTS='{}'
+  while IFS= read -r _sm_agent; do
+    [[ -n "$_sm_agent" ]] || continue
+    _sm_d=$(model_default_json "$_sm_agent" "$STATE_PATH" "${_SM_HIT%%$'\t'*}") || continue
+    _SM_DEFAULTS=$(jq -c --arg a "$_sm_agent" --argjson d "$_sm_d" '.[$a] = $d' <<< "$_SM_DEFAULTS")
+  done <<< "$(jq -r '[(.tasks // {})[] | .metadata | objects
+      | .agent, ((.specialists | arrays | .[]), (.specialists | objects | keys[]))]
+      | map(strings) | unique[]' "$STATE_PATH")"
+  # `sized` keeps what the row had before any request: the sizing rule's pair, or the seeded one
+  # when no default is known. Withdrawing a request must bring that back. A field that equals the
+  # request already on record came from the user, not from the sizing rule.
+  _SM_FILTER="${MODEL_PICK_JQ}"'
+    (.metadata.model_requests // {}) as $old
+    | .metadata = ((.metadata // {}) + {model_requests: $reqs})
+    | .tasks = ((.tasks // {}) | with_entries(
+        .key as $id | .value as $row | ($row.metadata // {}) as $m
+        | ($id | startswith("PL")) as $pl
+        | if ($m.agent | type) != "string" or ($row.status | IN("completed", "skipped"))
+             or ($row.status == "in_progress" and ($pl | not)) or $defaults[$m.agent] == null
+          then . else
+            {id: $id, agent: $m.agent, stage: $id[0:2]} as $t
+            | $defaults[$m.agent] as $def
+            | {model: $def.model, effort: ($def.effort // $def.fm_effort)} as $dp
+            | def own($f): if $m[$f] != null and $m[$f] == asked($old; task_keys($t); $f)
+                then ($m.sized[$f]? // $dp[$f] // $m[$f]) else $m[$f] end;
+              (if $m.model_source == "sizing" then {model: own("model"), effort: own("effort"), source: "sizing"}
+               elif $m.sized != null then $m.sized
+               elif $dp.model == null or $dp.effort == null
+                 then {model: ($dp.model // $m.model), effort: ($dp.effort // $m.effort), source: $def.source}
+               else null end) as $sized
+            | ($def + ($sized // {})) as $d
+            | task_pair($reqs; $t; $d) as $p
+            | ($t + {effort: $p.effort}) as $ts
+            | (($m.specialists | arrays) // (($m.specialists | objects) // {} | keys)) as $names
+            | .value.metadata = ($m + {model: $p.model, effort: $p.effort, model_source: $p.source}
+                + (if $sized != null then {sized: $sized} else {} end)
+                + (if ($names | length) > 0 then {specialists: (reduce $names[] as $n ({};
+                    .[$n] = specialist_pair($reqs; $ts; $n; ($defaults[$n] // {source: "agent-default"}))))} else {} end))
+          end))'
+  if ! atomic_apply "$STATE_PATH" "$_SM_FILTER" --argjson reqs "$_SM_REQS" --argjson defaults "$_SM_DEFAULTS"; then
+    printf >&2 -- 'select-models failed; state.json unchanged (see %s)\n' "$LOG_FILE"
+    exit 1
+  fi
+  # A stream such as DV1 can be asked for before TL creates it; --task-create applies it then.
+  _SM_LATER=$(jq -r '(.tasks // {}) as $t | select(any($t | keys[]; startswith("PL") | not))
+    | [(.metadata.model_requests // {}) | keys[] | select(test("^[A-Z]{2}[0-9]*$"))
+        | select(. as $k | any($t | keys[]; . == $k or .[0:2] == $k) | not)] | join(",")' "$STATE_PATH") || _SM_LATER=""
+  [[ -z "$_SM_LATER" ]] \
+    || printf >&2 -- 'select-models: no task matches %s yet; the request applies if such a task is created\n' "$_SM_LATER"
+  _SM_TABLE=$(model_plan_table "$STATE_PATH") || exit 1
+  _SM_PLAN=$(jq -r '([(.tasks // {})[] | .metadata.plan_file? | strings] | last) // .plan_file // ""' "$STATE_PATH")
+  _SM_PLAN="$(dirname "$STATE_PATH")/${_SM_PLAN##*/}"
+  if [[ "$_SM_PLAN" =~ /planning-[0-9]+\.md$ && -f "$_SM_PLAN" && ! -L "$_SM_PLAN" ]]; then
+    _SM_TMP="${_SM_PLAN}.tmp.$$"
+    # A plan without the markers gets them under its `## stages` heading.
+    if TABLE="$_SM_TABLE" awk '
+        function put() { print "<!-- models:begin -->"; print ENVIRON["TABLE"]; print "<!-- models:end -->" }
+        NR == FNR { if ($0 == "<!-- models:begin -->") b = 1; if (b && $0 == "<!-- models:end -->") marked = 1; next }
+        marked && $0 == "<!-- models:begin -->" { put(); skip = 1; next }
+        marked && $0 == "<!-- models:end -->" { skip = 0; next }
+        skip { next }
+        { print }
+        !marked && $0 == "## stages" { print ""; put() }' "$_SM_PLAN" "$_SM_PLAN" > "$_SM_TMP" \
+      && mv -f "$_SM_TMP" "$_SM_PLAN"; then :; else
+      rm -f "$_SM_TMP"
+      printf >&2 -- 'select-models: ledger updated, but the table in %s was not\n' "$_SM_PLAN"
+    fi
+  fi
+  log_msg INFO "select-models: stamped with requests=${_SM_REQS}"
+  printf '%s\n' "$_SM_TABLE"
+  exit 0
 fi
 
 # ---------- Standalone --audit-row ----------
@@ -2561,10 +2701,8 @@ if [[ -n "$TASK_OP" ]]; then
   # `model-matrix-lib.sh` are unchanged and still exist — this stage's `--resolve-models` op
   # (state.models, Validation check 13) is untouched by this reversal.
 
-  # `metadata.effort` is a dispatch parameter the ledger carries, not free text: the Step
-  # C.0a resolver bumps it one rung (`skills/worktask/references/stage-contracts.md § Blocking items are
-  # resolved, not asked`), and an off-ladder value would surface there as a failed dispatch
-  # a stage or more later rather than at the write that introduced it. Checked on the two
+  # `metadata.effort` is a dispatch parameter the ledger carries, not free text: an
+  # off-ladder value would surface as a refused `effort-route.sh` call, a stage or more later rather than at the write that introduced it. Checked on the two
   # ops that persist metadata. Absent is fine — the field is optional and older ledgers
   # predate it; present-but-unknown is not.
   # _ledger_effort_gate <metadata-json> — exits on an off-ladder effort; a batched
@@ -2656,10 +2794,10 @@ if [[ -n "$TASK_OP" ]]; then
       fi
       if [[ -n "$_TM_HAS_MODEL" && -n "$_TM_CUR_MODEL" ]]; then
         _TM_NEW_MODEL=$(printf '%s' "$TASK_OP_VALUE" | jq -r '.model')
-        # opus > sonnet > haiku (model-selection.md § Cost Tiers) — the only three ranked
-        # aliases; anything else compares as unranked and is never dropped by this guard.
-        case "$_TM_NEW_MODEL" in haiku) _TM_NEW_MR=0 ;; sonnet) _TM_NEW_MR=1 ;; opus) _TM_NEW_MR=2 ;; *) _TM_NEW_MR="" ;; esac
-        case "$_TM_CUR_MODEL" in haiku) _TM_CUR_MR=0 ;; sonnet) _TM_CUR_MR=1 ;; opus) _TM_CUR_MR=2 ;; *) _TM_CUR_MR="" ;; esac
+        # fable > opus > sonnet > haiku (model-selection.md § Cost Tiers); anything else
+        # compares as unranked and is never dropped by this guard.
+        case "$_TM_NEW_MODEL" in haiku) _TM_NEW_MR=0 ;; sonnet) _TM_NEW_MR=1 ;; opus) _TM_NEW_MR=2 ;; fable) _TM_NEW_MR=3 ;; *) _TM_NEW_MR="" ;; esac
+        case "$_TM_CUR_MODEL" in haiku) _TM_CUR_MR=0 ;; sonnet) _TM_CUR_MR=1 ;; opus) _TM_CUR_MR=2 ;; fable) _TM_CUR_MR=3 ;; *) _TM_CUR_MR="" ;; esac
         if [[ -n "$_TM_NEW_MR" && -n "$_TM_CUR_MR" && "$_TM_NEW_MR" -lt "$_TM_CUR_MR" ]]; then
           TASK_OP_VALUE=$(printf '%s' "$TASK_OP_VALUE" | jq -c 'del(.model)' 2> /dev/null) \
             || true
@@ -2743,6 +2881,49 @@ if [[ -n "$TASK_OP" ]]; then
           fi
         fi
       }
+      # A pair that differs from state.models needs a recorded reason, or a brief (or a saved
+      # memory quoted in one) could re-tier a stage without the user seeing it. Accepted: the
+      # sizing rules, a pair the user requested, and a copy of an existing same-stage row (TL
+      # fan-out). Needs a resolved ledger, so a ledger without state.models is not judged.
+      # _tc_model_gate <id> <metadata-json-or-empty>
+      _tc_model_gate() {
+        [[ -n "$2" && -f "$STATE_PATH" ]] || return 0
+        local _tc_bad
+        _tc_bad=$(jq -r --arg id "$1" --argjson m "$2" '
+          ($m | objects) as $m | $id[0:2] as $s
+          | (.models[($m.agent // "") | tostring | ltrimstr("corpflow:")] | objects) as $r
+          | (["model", "effort"] | map(select(. as $k | $m[$k] != null and $r[$k] != null and $m[$k] != $r[$k]))) as $diff
+          | select(($diff | length) > 0)
+          # stage-codes.md § DV infrastructure routing: opus, unless CORPFLOW.md sets the row.
+          | ($s == "DV" and $m.agent == "corpflow:workflow-engineer" and $m.model == "opus" and $r.source == "matrix") as $infra
+          | select(($m.model_source == "sizing" and ($s == "DC"
+              or (($s == "DV" or $s == "DR") and ($diff == ["effort"] or $infra)))) | not)
+          | (.metadata.model_requests // {}) as $q
+          | select(all($diff[]; . as $k | any($id, $m.agent, $s, "*"; $q[.][$k]? == $m[$k])) | not)
+          | select(any((.tasks // {}) | to_entries[]; .key[0:2] == $s
+              and .value.metadata.model == $m.model and .value.metadata.effort == $m.effort) | not)
+          | "\($m.model)/\($m.effort) (resolved: \($r.model)/\($r.effort))"' "$STATE_PATH" 2> /dev/null) || _tc_bad=""
+        [[ -n "$_tc_bad" ]] || return 0
+        printf >&2 'invalid --task-create %s: pair %s has no recorded reason; use the resolved pair, set model_source "sizing" for a sizing rule, or record the user request with --select-models --request; state.json unchanged\n' \
+          "$1" "$_tc_bad"
+        log_msg ERROR "invalid --task-create ${1}: unexplained pair ${_tc_bad}; state.json unchanged"
+        exit 2
+      }
+      # A row created after approval (TL fan-out) never meets --select-models, so a request the user
+      # made for that task id is applied here, to the row and to the specialists it lists.
+      # _tc_requested_meta <id> <metadata-json-or-empty>
+      _tc_requested_meta() {
+        local _tc_out=""
+        if [[ -n "$2" && -f "$STATE_PATH" ]] && _models_locked; then
+          _tc_out=$(jq -c --arg id "$1" --argjson m "$2" '(.metadata.model_requests // {}) as $q
+            | ($q[$id] | objects) as $r | ($m | objects)
+            | . + $r + {model_source: "user-request"}
+            | if (.specialists | type) == "object" then .specialists |= with_entries(
+                .key as $n | (($r + ($q[$n] // {})) as $sr | .value += $sr + {source: "user-request"}))
+              else . end' "$STATE_PATH" 2> /dev/null) || _tc_out=""
+        fi
+        printf '%s' "${_tc_out:-$2}"
+      }
       # A stream row cloned from DV0 inherits DV0's subject, so two agents get one title for
       # disjoint scopes. Refused here, before the lock, so the fault surfaces at fan-out time
       # and state.json stays byte-identical. Exact bytes: the defect is a clone, and a
@@ -2807,6 +2988,8 @@ if [[ -n "$TASK_OP" ]]; then
             continue
           fi
           _tc_required_gate "$_TC_ID" "${TC_METAS[$_TC_I]}"
+          _tc_model_gate "$_TC_ID" "${TC_METAS[$_TC_I]}"
+          TC_METAS[_TC_I]=$(_tc_requested_meta "$_TC_ID" "${TC_METAS[$_TC_I]}")
           # Same failure class as an unparseable single --metadata, which surfaces as a jq
           # apply failure (exit 1) once the required-key gate has let it through.
           if ! _TC_ROWS_JSON=$(jq -c --arg id "$_TC_ID" --argjson meta "${TC_METAS[$_TC_I]:-null}" \
@@ -2846,6 +3029,8 @@ if [[ -n "$TASK_OP" ]]; then
           exit 0
         fi
         _tc_required_gate "$TASK_OP_ID" "$TASK_OP_VALUE"
+        _tc_model_gate "$TASK_OP_ID" "$TASK_OP_VALUE"
+        TASK_OP_VALUE=$(_tc_requested_meta "$TASK_OP_ID" "$TASK_OP_VALUE")
         # Invalid JSON skips the gate: the apply below already refuses it with exit 1.
         if [[ "$TASK_OP_ID" =~ ^DV[0-9]+$ ]] \
           && _TC_ROWS_JSON=$(jq -cn --arg id "$TASK_OP_ID" --argjson meta "${TASK_OP_VALUE:-null}" \
@@ -2913,6 +3098,18 @@ if [[ -n "$TASK_OP" ]]; then
           log_msg INFO "idempotent: tasks.${TASK_OP_ID}.metadata has none of ${UNSET_KEYS}"
           _post_success "$TASK_OP_ID" "$TASK_OP_ID" "" 0
           exit 0
+        fi
+      fi
+      if _models_locked; then
+        _TM_HELD=$(jq -r --arg id "$TASK_OP_ID" --argjson p "${TASK_OP_VALUE:-null}" --argjson u "$_UNSET_JSON" '
+          (.tasks[$id].metadata // {}) as $m | ($p // {}) as $p | ["model", "effort", "model_source", "specialists"]
+          | map(select(. as $k | (($p | has($k)) and $p[$k] != $m[$k]) or (($m | has($k)) and ($u | index($k)) != null)))
+          | join(",")' "$STATE_PATH" 2> /dev/null) || _TM_HELD=""
+        if [[ -n "$_TM_HELD" ]]; then
+          printf >&2 'refused --task-meta %s: %s is fixed by the approved plan; return to the plan gate (plan-approval.md § A model or effort change); state.json unchanged\n' \
+            "$TASK_OP_ID" "$_TM_HELD"
+          log_msg ERROR "refused --task-meta ${TASK_OP_ID}: ${_TM_HELD} fixed by the approved plan"
+          exit 2
         fi
       fi
       . "$(dirname "${BASH_SOURCE[0]}")/dispatch-controls.sh"

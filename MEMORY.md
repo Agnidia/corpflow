@@ -4,7 +4,7 @@ Repository-tracked memory (lean rolling format). Narratives live in git history,
 
 ## Version Tracking
 
-- Plugin version: **4.2.2** (2026-12-23; haiku stages run at their stamped effort.)
+- Plugin version: **4.3.0** (2026-12-25; `decision-delegate` row in `CORPFLOW.md § Models`.)
 - Claude Code min required: **2.1.357** (5.6 defaults, `earlier_results`, `-p` prompt-build exit 1; `engines` enforces it)
 - Claude Code latest integrated band: **2.1.345→2.1.357**
 
@@ -38,7 +38,7 @@ Canonical band files live in the authoritative memory directory (`~/.claude/proj
 
 ## Release History (last 12, newest first)
 
-- 2026-12-23: v4.2.2 — haiku takes effort: route, resolver ladder and docs; the `none` transport is removed.
+- 2026-12-25: v4.3.0 — `CORPFLOW.md § Models` row `decision-delegate` (default opus/xhigh) replaces the Fable delegate and the one-rung resolver bump; folds untagged 4.2.2 (haiku takes effort, `none` transport removed). MINOR: new setting, changed default.
 - 2026-12-23: v4.2.1 — Claude Code 2.1.357 update (40 files, Opus/Sonnet 5.6 repin incl. benchmark, concurrency 64, promote-hook empty-success fix; min CC 2.1.357).
 - 2026-12-10: v4.2.0 — samples, handoff blocks and 5 section types wrapped in XML tags (`skills/shared/example-tags.md`, `example-tags-lint.sh`); `<untrusted_input>` at 3 prompt sites; folds held 4.1.5. MINOR: repo-wide convention, 3 tools, fatal lint.
 - 2026-12-10: v4.1.5 — Claude Code 2.1.341 update (22 files, lost/expired/paged reattach rows, engines + optionalDependencies; min CC 2.1.341; version held).

@@ -27,9 +27,8 @@ _ER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=effort-ladder.sh
 . "${_ER_DIR}/effort-ladder.sh"
 
-# Model aliases the route function accepts. `fable` is here — the matrix's MODEL_ENUM omits it, but effort-ladder.sh's
-# EFFORT_FULL_LADDER_RE already treats it as a full-ladder model, so this file's own enum
-# must agree rather than re-derive a second list that could drift from it.
+# Every alias a dispatch can carry: `fable` is never a built-in default, but a CORPFLOW.md
+# override may set it (model-matrix-lib.sh MODEL_OVERRIDE_ENUM).
 _ER_MODEL_ENUM_RE='^(opus|sonnet|haiku|fable)$'
 _ER_AGENT_ID_RE='^[a-z0-9-]+:[a-z0-9-]+$'
 

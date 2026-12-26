@@ -194,7 +194,7 @@ A row you create carries the fields PL0 stamps (`skills/worktask/references/plan
 Downstream propagation`), `metadata.model` and `metadata.effort` included; `--task-create` refuses
 a row without `effort`. Resolve the pair as PL0 does, never from memory:
 `bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/model-matrix.sh --resolve <agent>` prints model,
-effort and source, tab-separated; paste the first two. The stage's reasoning tier rides on that
+effort and source, tab-separated; paste the first two. A `metadata.model_requests` entry for that stage or `*` replaces them. The stage's reasoning tier rides on that
 field alone — no prompt keyword raises it past the resolved default.
 
 #### Consult Gate (AR)

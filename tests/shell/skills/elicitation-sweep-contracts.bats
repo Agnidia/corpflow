@@ -1747,8 +1747,8 @@ step_a4_body() {  # <worktask-cmd>
 
 # --- Step C.0a resolver contract ---------------------------------------------
 #
-# The resolver answers a blocking `decision` item with a sub-agent one effort tier up instead
-# of stopping the run. Its three load-bearing properties are all cross-file, so each assertion
+# The resolver answers a blocking `decision` item with a sub-agent on the decision-delegate
+# pair instead of stopping the run. Its three load-bearing properties are all cross-file, so each assertion
 # extracts both sides rather than restating either.
 
 HEADLESS="skills/agent-coordination/references/headless-dispatch.md"
@@ -1840,10 +1840,10 @@ resolver_body() {
   assert_output --partial "dispatch-flag"
 }
 
-@test "an unstamped effort skips the resolver instead of defaulting a tier" {
+@test "the resolver never reads the emitting stage's own pair" {
   run bash -c "sed -n '/^#### Step C.0a/,/^#### Step C.0 —/p' '$(contract_source "$PLUGIN_ROOT/$WORKTASK_CMD")'"
-  assert_output --partial "effort_unstamped"
-  refute_output --partial "default to"
+  assert_output --partial "--resolve decision-delegate"
+  refute_output --partial "for-resolver"
 }
 
 @test "metadata.effort is mandatory in the PL0 stamp table, not optional" {
@@ -1854,6 +1854,20 @@ resolver_body() {
 
 @test "the deep_reads resolver exemption is stated where deep_reads is defined" {
   grep -q 'deep_reads — the resolver exemption' "$(contract_source "$PLUGIN_ROOT/$HANDOFF")"
+}
+
+@test "every auto-decision pass resolves the delegate pair and none hardcodes a model" {
+  local f doc
+  for f in decision-delegation auto-decision decision-resolution completion-boundary \
+    closing-sweep-step-c3c4--auto-answer-then-render; do
+    doc="$PLUGIN_ROOT/skills/worktask/references/$f.md"
+    grep -qF -- 'model-matrix.sh --resolve decision-delegate' "$doc" \
+      || fail "$f.md does not resolve the delegate pair"
+  done
+  run grep -rnE 'model: ?"fable"|Fable(-model)? (decision|delegate|auto-decision)' \
+    "$PLUGIN_ROOT/skills/worktask" "$PLUGIN_ROOT/skills/megatask" \
+    "$PLUGIN_ROOT/commands/megatask.md" "$PLUGIN_ROOT/README.md"
+  assert_failure 1
 }
 
 AUDIT_FIXTURE="tests/fixtures/worktask/audit.resolver-effort.jsonl"

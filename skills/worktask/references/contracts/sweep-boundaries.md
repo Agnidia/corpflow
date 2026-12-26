@@ -40,7 +40,7 @@ No new gate is created, and the FN and plan gates keep their existing firing con
 
 #### Blocking items are resolved, not asked
 
-A `blocks_next_stage: true` item from a stage other than PL, FN, ST or IR does not stop the run for a human. It goes to a sub-agent dispatched one effort tier above the stage that raised it, which answers it from the stage's own artifacts; the orchestrator waits for that answer and dispatches the next stage. Mechanism: `skills/worktask/references/workflow.md § Step C.0a`. Tier choice, transport and clamp: § Resolver Effort Tier.
+A `blocks_next_stage: true` item from a stage other than PL, FN, ST or IR does not stop the run for a human. It goes to a sub-agent, the raising stage's own agent on the decision-delegate model and effort, which answers it from the stage's own artifacts; the orchestrator waits for that answer and dispatches the next stage. Mechanism: `skills/worktask/references/workflow.md § Step C.0a`. Model, effort and transport: § Resolver Effort Tier.
 
 The four exception stages keep their existing surfacing (§ Exceptions — PL, FN, ST, IR): PL's items are the plan gate's business, and FN/ST/IR `decision` items are already recorded rather than prompted, so there is nothing for a resolver to unblock.
 

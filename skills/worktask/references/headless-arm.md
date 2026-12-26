@@ -10,7 +10,7 @@ section of `skills/worktask/references/orchestration.md`.
 
 The helper owns the worktree cwd, ledger-root env, validation and side-effect checks. It reads
 ledger-owned permission mode, workspace and artifact itself; do not interpolate those values
-into the Bash command. `--effort` is the route's tier, so a resolver bump reaches the child. `shellQuoteAll` quotes the orchestrator-owned arguments.
+into the Bash command. `--effort` is the route's tier, so an overridden tier reaches the child. `shellQuoteAll` quotes the orchestrator-owned arguments.
 
 ### Headless launch — open the arm
 

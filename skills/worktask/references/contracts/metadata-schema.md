@@ -5,7 +5,7 @@ Read when executing or checking metadata schema. Read linked modules only when t
 <!-- canonical-body:start -->
 ### JSON Schema
 
-The orchestrator validates metadata before spawning the stage agent. Non-PL tasks require `stage`, `agent`, `model`, `effort`, `error_file`. The ten `json` blocks in this section are one schema, split for length; the last closes `properties`.
+The orchestrator validates metadata before spawning the stage agent. Non-PL tasks require `stage`, `agent`, `model`, `effort`, `error_file`. The eleven `json` blocks in this section are one schema, split for length; the last closes `properties`.
 
 <example_of_json_schema>
 
@@ -37,6 +37,26 @@ The orchestrator validates metadata before spawning the stage agent. Non-PL task
 ```
 
 </example_of_json_schema>
+
+#### Schema — model selection
+
+<example_of_schema_model_selection>
+
+```json
+    "model_source": {
+      "enum": ["user-request", "project-override", "user-override", "matrix", "sizing", "agent-default"]
+    },
+    "specialists": {
+      "description": "An array of plugin:agent ids until --select-models maps each to {model, effort, source}.",
+      "type": ["array", "object"]
+    },
+    "sized": {
+      "description": "The pair the row had before any user request, kept so that withdrawing one restores it.",
+      "type": "object"
+    },
+```
+
+</example_of_schema_model_selection>
 
 #### Schema — compaction controls
 
