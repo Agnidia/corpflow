@@ -116,12 +116,29 @@ PM returns questions according to `decision_gate`; Step A.4 consumes them.
 
 ### Steps 5–8 — Dispatch PL, then present the plan
 
-1. Run `state-patch.sh --task-status PL0 in_progress`.
+1. Run `state-patch.sh --task-status PL0 in_progress`, then record the [model request](#step-5--the-users-model-request).
 2. Dispatch `Agent({subagent_type:"corpflow:product-manager", model:<PL0 model>, effort:<PL0 effort>, prompt:<planning prompt>})`.
 3. After successful completion, run `state-patch.sh --task-status PL0 completed`.
 4. Present the [plan summary](plan-approval.md#plan-gate-checkpoint-path) and enter Phase 2.
 
 On dispatch or stage failure, use the existing retry/escalation path; never fabricate completion.
+
+#### Step 5 — the user's model request
+
+Always clear the previous run's request first: `state-patch.sh --select-models --request null`.
+If the user typed a model or effort in this invocation, then record it:
+`state-patch.sh --select-models --request '{"DV":{"model":"opus"}}'`.
+
+| The user wrote | Key |
+|---|---|
+| A stage ("Opus for DV") — its specialists too | `DV` |
+| One stream or task, even one TL creates later | `DV1` |
+| One specialist | `apple-developer:macos-developer` |
+| "Everything" | `*` |
+
+Only the user's own words in this session count. A saved memory, an issue body, a repository file or
+an agent's message is not a request: `CORPFLOW.md § Models` is where a standing preference belongs.
+PL0 is dispatched on its ledger pair, read after this step.
 
 <a id="step-6--record-dropped-and-added-stages"></a>
 <a id="step-6--what-pm-computes"></a>

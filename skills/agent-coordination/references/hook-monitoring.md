@@ -155,7 +155,7 @@ When a subagent compacts, `PreCompact`, `PostCompact` and the post-compaction `S
 - `"onFailure": "block"` also applies to `mcp_tool` hooks. In Code Mode, a PreToolUse hook that errors no longer refuses the call unless it sets `onFailure: block`, which corpflow's gate hooks do.
 - A host can set `CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME` to stop `-p --resume` from running a tool call that a hook deferred.
 - Long hooks in `-p` and SDK sessions send a progress heartbeat every 30 s, so the host does not end the turn as hung.
-- Tool, permission and Stop hooks receive `model` (the session model) and `context_window.context_window_size` (2.1.345). `sibling-model-gate.sh` records it as `session_model` on its deny row. Read both defensively (`// empty`): an older build sends neither. Whether `SubagentStop`'s `model` names the subagent's model or the caller's is unconfirmed, so nothing writes `dispatched_agents[].model_resolved` from it yet. A stage budget can read `context_window_size` instead of assuming a window (`skills/context-compression/SKILL.md § Extended Context Budget`).
+- Tool, permission and Stop hooks receive `model` (the session model) and `context_window.context_window_size` (2.1.345). `sibling-model-gate.sh` records it as `session_model` on its `model_selection_applied` row. Read both defensively (`// empty`): an older build sends neither. Whether `SubagentStop`'s `model` names the subagent's model or the caller's is unconfirmed, so nothing writes `dispatched_agents[].model_resolved` from it yet. A stage budget can read `context_window_size` instead of assuming a window (`skills/context-compression/SKILL.md § Extended Context Budget`).
 - `UserPromptSubmit` input carries `attachments`: the images and documents sent with the prompt, with a file path for each image (2.1.348). corpflow registers no `UserPromptSubmit` hook.
 - An `async` hook that exits 2 now reaches Claude with its message, and a failing background hook shows instead of failing silently (2.1.345). `audit-tooluse.sh` stays synchronous anyway: `headless-dispatch.sh` reads its rows from `audit.jsonl` as soon as the child exits, and an async append can land after that read or be cut off when the session ends.
 - `claude -p` prints a stderr warning when it continues although a managed hook could not run, timed out or returned invalid JSON (2.1.348).
@@ -264,7 +264,7 @@ Hyphenated matchers exact-match rather than substring-match, so a matcher meant 
 
 ### Hook Effort Visibility
 
-Hook payloads include `effort.level` (`low|medium|high|xhigh|max`), so audit/cost hooks can attribute spend to the effort tier without parsing model metadata. corpflow hooks read the payload only and write `"unknown"` when it has no `effort`. `$CLAUDE_EFFORT` is not a substitute: a haiku subagent's payload omits `effort` while the env var still holds the tier the `Agent` call requested. Tier model: `skills/shared/model-selection.md`.
+Hook payloads include `effort.level` (`low|medium|high|xhigh|max`), so audit/cost hooks can attribute spend to the effort tier without parsing model metadata. corpflow hooks read the payload only and write `"unknown"` when it has no `effort`. `$CLAUDE_EFFORT` is not a substitute: on a model without effort levels (Haiku 4.5) the payload omits `effort` while the env var can still hold the tier the `Agent` call requested. Tier model: `skills/shared/model-selection.md`.
 
 ### Error, config & compatibility semantics
 

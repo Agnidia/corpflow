@@ -8,7 +8,7 @@ Each group's `actions:` line is the registry: `tests/shell/skills/agent-coordina
 
 Writers: `skills/worktask/references/orchestration.md` Steps 4–7 and § Hand-back guard, `skills/worktask/references/workflow.md`, `skills/megatask/SKILL.md` (track hold), `brief-compose.sh` (`gate_remediation_injected`).
 
-actions: `worktask_init`, `stage_transition`, `approval_received`, `resume`, `stage_replay`, `permission_mode_pinned`, `dispatch_depth_projected`, `stage_returned_incomplete`, `reattach_send_result`, `gate_remediation_injected`, `dv_checkpoint_resume`, `dv_worktree_enforced`, `dv_test_scope_enforced`, `stage_test_ban_enforced`, `brief_compose_failed`, `model_resolution_constrained`, `artifact_path_resolved`, `routing_override`, `routing_override_partial`, `effort_clamped`, `resolver_skipped`, `workspace_path_unstamped`, `worktree_isolation_waived`, `handback_guard`, `consult_divergence`
+actions: `worktask_init`, `stage_transition`, `approval_received`, `resume`, `stage_replay`, `permission_mode_pinned`, `dispatch_depth_projected`, `stage_returned_incomplete`, `reattach_send_result`, `gate_remediation_injected`, `dv_checkpoint_resume`, `dv_worktree_enforced`, `dv_test_scope_enforced`, `stage_test_ban_enforced`, `brief_compose_failed`, `model_resolution_constrained`, `artifact_path_resolved`, `routing_override`, `routing_override_partial`, `workspace_path_unstamped`, `worktree_isolation_waived`, `handback_guard`, `consult_divergence`
 
 ## Orchestrator — parks, mailbox and contracts
 
@@ -60,9 +60,9 @@ actions: `subagent_stopped`, `tool_invoked`, `precompact_checkpoint`, `stage_com
 
 ## Plugin hooks — model switch, decisions, DV gates
 
-Writers: `hooks/`: model-switch-gate, model-switch-audit, user-decision-record, dv-screenshot-gate.
+Writers: `hooks/`: model-switch-gate, model-switch-audit, sibling-model-gate, user-decision-record, dv-screenshot-gate.
 
-actions: `model_switch_blocked`, `model_switch_confirm_requested`, `model_switch_annotated`, `model_switch_gate_disabled`, `model_switched`, `user_decision_recorded`, `user_decision_refused`, `user_decision_ledger_write_denied`, `screenshot_gate_pass`, `screenshot_gate_block`
+actions: `model_switch_blocked`, `model_switch_confirm_requested`, `model_switch_annotated`, `model_switch_gate_disabled`, `model_switched`, `model_selection_applied`, `user_decision_recorded`, `user_decision_refused`, `user_decision_ledger_write_denied`, `screenshot_gate_pass`, `screenshot_gate_block`
 
 ## Screenshot capture
 

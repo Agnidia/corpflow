@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# effort-ladder.sh — the effort tier ladder and the Step C.0a resolver's tier/model clamp.
+# effort-ladder.sh — the effort tier ladder and its parity with the docs.
 #
 # The load-bearing block is the parity check against model-selection.md: the library is the
 # executable copy of a ladder whose canonical statement is prose, and only a comparison of
@@ -18,22 +18,16 @@ ladder() { # <shell body>
 
 # --- library authoring rules -------------------------------------------------
 
-@test "the library defines its three constants" {
-  run ladder "printf '%s|%s|%s' \"\$EFFORT_ENUM\" \"\$EFFORT_CAPPED_CEILING\" \"\$EFFORT_FULL_LADDER_RE\""
+@test "the library defines the tier vocabulary" {
+  run ladder "printf '%s' \"\$EFFORT_ENUM\""
   assert_success
-  assert_output 'low medium high xhigh max|high|^(opus|sonnet|fable)$'
+  assert_output 'low medium high xhigh max'
 }
 
 @test "executing the library directly is refused" {
   run bash "$PLUGIN_ROOT/$LIB"
   assert_failure 2
   assert_output --partial "source it, do not execute it directly"
-}
-
-@test "the refusal names the CLI entry point" {
-  run bash "$PLUGIN_ROOT/$LIB"
-  assert_failure 2
-  assert_output --partial "effort-ladder-cli.sh"
 }
 
 @test "a double source is a no-op, not a re-assignment failure" {
@@ -44,26 +38,14 @@ ladder() { # <shell body>
 
 # --- the ladder --------------------------------------------------------------
 
-@test "effort_plus_one walks every rung" {
-  run ladder 'for e in low medium high xhigh; do printf "%s " "$(effort_plus_one $e)"; done'
-  assert_success
-  assert_output "medium high xhigh max "
-}
-
-@test "effort_plus_one saturates at max rather than erroring" {
-  run ladder 'effort_plus_one max'
-  assert_success
-  assert_output "max"
-}
-
-@test "effort_plus_one refuses a tier that is not on the ladder" {
-  run ladder 'effort_plus_one ultra'
+@test "effort_rank refuses a tier that is not on the ladder" {
+  run ladder 'effort_rank ultra'
   assert_failure 2
   assert_output ""
 }
 
 @test "an empty effort is refused, never silently treated as low" {
-  run ladder 'effort_plus_one ""'
+  run ladder 'effort_rank ""'
   assert_failure 2
   assert_output ""
 }
@@ -75,68 +57,15 @@ ladder() { # <shell body>
   run bash -c "set -euo pipefail
     IFS=\$'\\n\\t'
     . '$PLUGIN_ROOT/$LIB'
-    printf '%s %s %s' \"\$(effort_plus_one high)\" \"\$(effort_rank max)\" \
-      \"\$(effort_for_resolver high haiku)\""
+    printf '%s %s' \"\$(effort_rank high)\" \"\$(effort_rank max)\""
   assert_success
-  assert_output "xhigh 4 high"
+  assert_output "2 4"
 }
 
 @test "effort_rank orders the ladder ascending" {
   run ladder 'for e in low medium high xhigh max; do printf "%s" "$(effort_rank $e)"; done'
   assert_success
   assert_output "01234"
-}
-
-# --- the tier/model clamp ----------------------------------------------------
-#
-# xhigh runs on Opus 5.6/5.5, Sonnet 5.6/5.5 and Fable 5.x; a pinned id outside those runs it at the
-# highest level it supports, with no error. The clamp is what keeps a resolver from running two
-# rungs below what its audit row claims.
-
-@test "opus carries every bumped rung uncapped" {
-  run ladder 'printf "%s %s %s" "$(effort_for_resolver high opus)" \
-    "$(effort_for_resolver xhigh opus)" "$(effort_for_resolver max opus)"'
-  assert_success
-  assert_output "xhigh max max"
-}
-
-@test "fable carries every bumped rung uncapped" {
-  run ladder 'effort_for_resolver xhigh fable'
-  assert_success
-  assert_output "max"
-}
-
-@test "sonnet (Sonnet 5.6) carries xhigh and max uncapped" {
-  run ladder 'printf "%s %s %s" "$(effort_for_resolver high sonnet)" \
-    "$(effort_for_resolver xhigh sonnet)" "$(effort_for_resolver max sonnet)"'
-  assert_success
-  assert_output "xhigh max max"
-}
-
-@test "haiku at high clamps to high instead of dispatching an evaporating xhigh" {
-  run ladder 'effort_for_resolver high haiku'
-  assert_success
-  assert_output "high"
-}
-
-@test "the clamp lowers only — a haiku stage below the ceiling still gets its bump" {
-  run ladder 'printf "%s %s" "$(effort_for_resolver low haiku)" \
-    "$(effort_for_resolver medium haiku)"'
-  assert_success
-  assert_output "medium high"
-}
-
-@test "an unrecognized model alias clamps rather than assuming opus" {
-  # The safe direction: a full model id or a typo must not buy an uncarryable tier.
-  run ladder 'printf "%s %s" "$(effort_for_resolver high claude-opus-5-5)" \
-    "$(effort_for_resolver high claude-sonnet-5-5)"'
-  assert_success
-  assert_output "high high"
-}
-
-@test "effort_for_resolver propagates an off-ladder tier as a failure" {
-  run ladder 'effort_for_resolver ultra opus'
-  assert_failure 2
 }
 
 # --- parity with the prose and frontmatter that own these values -------------
@@ -359,8 +288,8 @@ EOF
   assert_success
 }
 
-@test "the uncapped aliases are the ones model-selection.md says carry xhigh" {
-  run grep -qF '`xhigh` runs on **Opus 5.6/5.5, Sonnet 5.6/5.5 and Fable 5.x** (the `opus`, `sonnet` and `fable`' "$PLUGIN_ROOT/$MODEL_SELECTION"
+@test "every dispatchable alias is one model-selection.md says carry xhigh" {
+  run grep -qF '`xhigh` runs on **Opus 5.6/5.5, Sonnet 5.6/5.5, Haiku 5.5 and Fable 5.x** (all four alias' "$PLUGIN_ROOT/$MODEL_SELECTION"
   assert_success
   run grep -qF 'targets), so those aliases all carry it' "$PLUGIN_ROOT/$MODEL_SELECTION"
   assert_success

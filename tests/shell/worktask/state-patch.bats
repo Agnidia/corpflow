@@ -2119,10 +2119,20 @@ exit 0'
 
 # --- metadata.effort enum gate -----------------------------------------------
 #
-# metadata.effort became a mandatory ledger field when the Step C.0a resolver started
-# reading it (skills/worktask/references/workflow.md § Step C.0a). It is validated at the write because an
-# off-ladder value is otherwise invisible until a resolver dispatch fails a stage later.
+# metadata.effort is validated at the write because an off-ladder value is otherwise invisible
+# until the stage's own dispatch is refused.
 # The enum lives in effort-ladder.sh; this suite asserts the gate, not a second copy of it.
+
+@test "--raise-only never lowers a fable row to opus" {
+  cd "$WD"
+  run bash "$PLUGIN_ROOT/$SCRIPT" --task-create DV9 \
+    --metadata "$(_r9_meta '{"stage":"DV","model":"fable","effort":"high"}')"
+  assert_success
+  run bash "$PLUGIN_ROOT/$SCRIPT" --task-meta DV9 --set '{"model":"opus","effort":"xhigh"}' --raise-only
+  assert_success
+  run jq -c '.tasks.DV9.metadata | [.model, .effort]' .context/state.json
+  assert_output '["fable","xhigh"]'
+}
 
 @test "task-create accepts every tier on the ladder" {
   cd "$WD"
@@ -2192,18 +2202,6 @@ exit 0'
   assert_success
   run jq -r '.tasks.DC9.status' .context/state.json
   assert_output "completed"
-}
-
-@test "the resolver's own bump of a stamped effort is a value the gate accepts" {
-  # Closes the loop: whatever effort_for_resolver returns must survive being written back.
-  cd "$WD"
-  . "$PLUGIN_ROOT/skills/worktask/scripts/effort-ladder.sh"
-  bumped=$(effort_for_resolver high opus)
-  run bash "$PLUGIN_ROOT/$SCRIPT" --task-create DV9 \
-    --metadata "$(_r9_meta "$(jq -cn --arg e "$bumped" '{stage:"DV",model:"opus",effort:$e}')")"
-  assert_success
-  run jq -r '.tasks.DV9.metadata.effort' .context/state.json
-  assert_output "xhigh"
 }
 
 # ---------------------------------------------------------------------------

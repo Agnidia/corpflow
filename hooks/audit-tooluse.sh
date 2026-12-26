@@ -143,7 +143,7 @@ build_row() {
       metadata: ({
         kind: $kind,
         duration_ms: ((.duration_ms // 0) | tonumber? // 0),
-        # Payload only: $CLAUDE_EFFORT keeps the requested tier even on haiku, which runs none.
+        # Payload only: $CLAUDE_EFFORT can hold a tier that a model without effort levels never ran.
         effort: (.effort.level // "unknown"),
         dedupe_key: ((.session_id // "nosession") + ":" + (.tool_use_id // "notoolid"))
       }

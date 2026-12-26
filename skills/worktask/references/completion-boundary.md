@@ -53,10 +53,9 @@ Its structural guard rejects unbroken prose over 1,024 Unicode characters; valid
 ```typescript
     // 6.6a RESOLVE (workflow.md § Step C.0a). Skipped for PL/FN/ST/IR, and when
     //      decision_gate != "auto". Otherwise run C.2's raise-only join FIRST, then hand the
-    //      surviving effective_class == "decision" items to the emitting stage's OWN agent on
-    //      its OWN model, at `effort-ladder-cli.sh for-resolver <effort> <model>` (the
-    //      allow-listed CLI over scripts/effort-ladder.sh). One dispatch for the whole set. No metadata.effort on the
-    //      row => audit resolver_skipped/effort_unstamped and fall through; never guess a tier.
+    //      surviving effective_class == "decision" items to the emitting stage's OWN agent, on
+    //      the model and effort `model-matrix.sh --resolve decision-delegate` prints, never on
+    //      the stage row's pair. One dispatch for the whole set.
 ```
 
 </example_of_resolve_sweep_items>
@@ -66,13 +65,12 @@ Its structural guard rejects unbroken prose over 1,024 Unicode characters; valid
 <example_of_route_the_resolver_tier>
 
 ```typescript
-    //      Call scripts/effort-route.sh with the bumped tier, exactly as Step 6 does. The
-    //      default is in-process with Agent({ effort: <bumped tier> }) — "agent-param"; only
+    //      Call scripts/effort-route.sh with the resolved pair, exactly as Step 6 does. The
+    //      default is in-process with Agent({ model, effort }) — "agent-param"; only
     //      CORPFLOW_HEADLESS_ROUTE=on sends it headless via
-    //      scripts/headless-dispatch.sh. Audit effort_transport (agent-param|dispatch-flag|
-    //      none) from the route's own output. "agent-param" takes effort_resolved
-    //      from the subagent's hook row (metadata.effort), else null + "no_hook_rows". Only
-    //      "none" (haiku) records "requested, not applied". Never swap in a different agent.
+    //      scripts/headless-dispatch.sh. Audit effort_transport (agent-param|dispatch-flag)
+    //      from the route's own output. Both take effort_resolved from the hook row
+    //      (metadata.effort), else null + "no_hook_rows". Never swap in a different agent.
 ```
 
 </example_of_route_the_resolver_tier>

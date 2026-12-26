@@ -284,7 +284,8 @@ the full **10-stage prompt sequence** (PL→AR→TL→DV→DR→SR→QA→DC→F
 - **Model split, saved outputs, denials**: `## per-stage` shows the stage cost per model family
   (`model_cost_usd`, from `result.modelUsage`), Reads of a CLI-saved tool output
   (`persisted_output_reads`), and the read-dedupe plus sibling-model-gate denials
-  (`whole_read_denied_count`, `sibling_model_denied_count`). A DV stage whose sibling should run
+  (`whole_read_denied_count`, `sibling_model_denied_count`). From 4.3.0 the gate corrects a call
+  instead of denying it, so the second count stays 0. A DV stage whose sibling should run
   on Sonnet but shows only Opus was pinned to the caller's model
 - **`without_arm="skip"` (mechanism default)**: reproduces the deterministic WITHOUT placeholder
   byte-for-byte — WITHOUT tokens/cost `null`, `wall_clock_s: 0.0`, `stage_count: 1`,

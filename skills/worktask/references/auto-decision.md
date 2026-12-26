@@ -8,11 +8,13 @@ run skips this file. Escalation-class questions never reach the delegate:
 ## Step A.4 — the delegate dispatch
 
 1. Append an `auto_decision_dispatched` audit row (`subject:"PL<N>"`, `metadata.questions: <count>`).
-2. Re-dispatch PM as a decision delegate on the Fable model:
-   `Agent({ subagent_type: "corpflow:product-manager", model: "fable", prompt: <decision prompt> })`,
+2. Resolve the pair with `model-matrix.sh --resolve decision-delegate`
+   (`decision-delegation.md § Delegate model and effort`).
+3. Re-dispatch PM as the decision delegate on that pair:
+   `Agent({ subagent_type: "corpflow:product-manager", model: <model>, effort: <effort>, prompt: <decision prompt> })`,
    the prompt carrying the open-question list verbatim (each with its recommended default) and the
    plan file path. **Model fallback**: loop step 5f exactly (`skills/worktask/references/orchestration.md § Step 5f —
-   model resolution`) — if
+   model resolution`) — when the pair names `fable` and
    `facts.capabilities.fable_dispatch == "credit_blocked"`, dispatch on `"opus"` and audit
    `model_resolution_constrained`.
 
@@ -33,19 +35,19 @@ items. It adds no new anchor (`handoff-protocol.md § #anchor-allow-list`) and d
 
 ## Auto-decision ledger merge (orchestrator)
 
-3. On return, the orchestrator applies [Step C.5](closing-sweep-step-c3c4--auto-answer-then-render.md#step-c5--record-and-the-unattended-lanes)
+4. On return, the orchestrator applies [Step C.5](closing-sweep-step-c3c4--auto-answer-then-render.md#step-c5--record-and-the-unattended-lanes)
    to every whole stub, marking the answer `(auto-decided)`. Resolve in place; never delete items or append to `facts.decisions[]`.
    Downstream stages read `facts.open_questions[].resolution` on entry. A failed merge relays no answer and follows Error Handling.
 
 ### Auto-decision ledger merge — the audit row
 
-4. Append one `auto_decision_resolved` audit row (`subject:"PL<N>"`, `metadata: { decided: <count>,
+5. Append one `auto_decision_resolved` audit row (`subject:"PL<N>"`, `metadata: { decided: <count>,
    escalated: <count>, model_resolved: <alias>, decisions: [{question, answer, rationale}] }`) — the
    per-question rationale is carried there, one line each.
 
 ## Presentation in the gate summary
 
 On a `checkpoint` plan gate the Step A.5 summary lists every auto-decided question with its
-answer marked `(auto-decided by Fable — see facts.open_questions[].resolution / audit)`, so the user
+answer marked `(auto-decided by <model_resolved> — see facts.open_questions[].resolution / audit)`, so the user
 approves the decisions together with the plan. On `bypass`, the `auto_decision_resolved` audit rows
 plus each item's own `resolution` are the durable record.

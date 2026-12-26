@@ -6,7 +6,7 @@
 #   Step C.0a resolver and Step C.3 batch resolver all call this before choosing a surface.
 #
 #   Explicit dispatch controls require the headless opt-in; they cannot survive an
-#   in-process fallback. Without controls, haiku skips effort and other models follow the opt-in.
+#   in-process fallback. Without controls, every model follows the opt-in.
 #   The agent's own `effort:` frontmatter plays no part: the Agent call's `effort` outranks it,
 #   so there is no baseline to compare against.
 #
@@ -27,10 +27,8 @@ _ER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=effort-ladder.sh
 . "${_ER_DIR}/effort-ladder.sh"
 
-# Model aliases the route function accepts. `haiku` is here (it is a valid alias, just one
-# effort ignores), `fable` too — the matrix's MODEL_ENUM omits it, but effort-ladder.sh's
-# EFFORT_FULL_LADDER_RE already treats it as a full-ladder model, so this file's own enum
-# must agree rather than re-derive a second list that could drift from it.
+# Every alias a dispatch can carry: `fable` is never a built-in default, but a CORPFLOW.md
+# override may set it (model-matrix-lib.sh MODEL_OVERRIDE_ENUM).
 _ER_MODEL_ENUM_RE='^(opus|sonnet|haiku|fable)$'
 _ER_AGENT_ID_RE='^[a-z0-9-]+:[a-z0-9-]+$'
 
@@ -41,7 +39,7 @@ usage:
 
 Prints one JSON route-decision line and exits 0, or exits 2 with an
 error on stderr before printing anything. CORPFLOW_HEADLESS_ROUTE=on
-routes every non-haiku dispatch headless; the default keeps it
+routes every dispatch headless; the default keeps it
 in-process on the Agent tool's effort parameter.
 EOF2
   exit 2
@@ -101,10 +99,6 @@ if dispatch_controls_present "$CONTROLS"; then
   ROUTE="headless"
   TRANSPORT="dispatch-flag"
   REASON="dispatch_controls"
-elif [ "$MODEL" = "haiku" ]; then
-  ROUTE="inproc"
-  TRANSPORT="none"
-  REASON="model_ignores_effort"
 elif [ "${CORPFLOW_HEADLESS_ROUTE:-}" = "on" ]; then
   ROUTE="headless"
   TRANSPORT="dispatch-flag"

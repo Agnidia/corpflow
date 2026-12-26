@@ -35,7 +35,7 @@ Given no path, a sibling searched the disk for its contract and loaded another c
 
 ### Model discipline block
 
-The same prompt carries section `[4b]`, the model discipline block for the target's frontmatter `model:` (the model it runs on), not the delegating stage's `task.metadata.model`. It is copied verbatim from `skills/shared/model-prompting.md` (`skills/worktask/references/contracts/prompt-layout.md#cache-prefix`). The sibling cannot tell which model it was dispatched on, so the delegating stage supplies the block. The call passes no `model` (`skills/agent-coordination/SKILL.md § Effort on nested delegation`).
+The same prompt carries section `[4b]`, the model discipline block for the model the target runs on: its entry on the brief's `specialists:` line, else its frontmatter `model:`, never the delegating stage's own `task.metadata.model`. It is copied verbatim from `skills/shared/model-prompting.md` (`skills/worktask/references/contracts/prompt-layout.md#cache-prefix`). The sibling cannot tell which model it was dispatched on, so the delegating stage supplies the block. Which `model` the call passes: (`skills/agent-coordination/SKILL.md § Effort on nested delegation`).
 
 ## Frontmatter Schema
 

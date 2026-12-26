@@ -26,8 +26,9 @@
 #   ranks (state.models -> CORPFLOW.md -> built-in matrix); ranks 4-5 (the stamped task, an
 #   explicit dispatch flag) are not read ranks and live in the caller.
 #
-#   Symbols: MODEL_ENUM, model_matrix_rows, model_override_rows, model_resolve,
-#   corpflow_md_user_path, corpflow_md_locate, corpflow_md_source.
+#   Symbols: MODEL_ENUM, MODEL_OVERRIDE_ENUM, DECISION_DELEGATE_NAME, DECISION_DELEGATE_ROW,
+#   model_matrix_rows, model_override_rows, model_resolve, corpflow_md_user_path,
+#   corpflow_md_locate, corpflow_md_source.
 #
 # @exitcode 2 executed rather than sourced
 # @exitcode 3 model_matrix_rows: extraction failure (bad heading/header/row, zero rows, dup)
@@ -48,6 +49,16 @@ _CORPFLOW_MODEL_MATRIX_LIB=1
 # (model-selection.md § Prefer the alias over a pinned id). Not `readonly`: bats suites
 # source this file more than once per process.
 MODEL_ENUM='opus sonnet haiku'
+
+# An operator may choose fable in CORPFLOW.md; a built-in default may not, because plans
+# without usage credits cannot dispatch it.
+MODEL_OVERRIDE_ENUM="${MODEL_ENUM} fable"
+
+# The pair that answers auto-decided questions, in model_matrix_rows' row format. Not an agent:
+# it has no agents/*.md, so it stays out of the matrix and its row-count bijection. Executable
+# copy of stage-codes.md § Decision Delegate; a bats test holds the two equal.
+DECISION_DELEGATE_NAME='decision-delegate'
+DECISION_DELEGATE_ROW="${DECISION_DELEGATE_NAME}"$'\topus\txhigh'
 
 # effort_rank comes from effort-ladder.sh, never re-typed here (hardening rule 3 above). Sourced
 # defensively: a caller that already has it loaded pays nothing extra (include-guarded).
@@ -288,7 +299,8 @@ corpflow_md_source() {
 # — a bad cell or an unknown agent is reported, never fatal.
 # Prints "agent<TAB>model<TAB>effort<TAB>status" per data row, status one of:
 #   ok       — agent known, model/effort each valid or "-"/empty (inherits the matrix cell)
-#   unknown  — agent not present under agents/<agent>.md
+#   unknown  — neither an agents/<agent>.md, DECISION_DELEGATE_NAME nor a sibling plugin:agent id
+#              (a sibling's install is not checked: the plugin may be absent on this machine)
 #   invalid  — agent known, but a non-empty model or effort cell is off-enum
 # Return codes: 0 = scanned (rows may still be non-ok, that is the caller's to audit);
 #   1 = no file, or file present but no `## Models` heading (all-default, not an error);
@@ -340,13 +352,14 @@ model_override_rows() {
     [ -n "$model" ] || model="-"
     [ -n "$effort" ] || effort="-"
 
-    if [ ! -f "${agents_dir}/${agent}.md" ]; then
+    if [ "$agent" != "$DECISION_DELEGATE_NAME" ] && ! is_sibling_agent "$agent" \
+      && [ ! -f "${agents_dir}/${agent}.md" ]; then
       printf '%s\t-\t-\tunknown\n' "$agent"
       continue
     fi
     local bad=0
     if [ -n "$model" ] && [ "$model" != "-" ]; then
-      case " $MODEL_ENUM " in *" $model "*) ;; *) bad=1 ;; esac
+      case " $MODEL_OVERRIDE_ENUM " in *" $model "*) ;; *) bad=1 ;; esac
     fi
     if [ "$bad" -eq 0 ] && [ -n "$effort" ] && [ "$effort" != "-" ]; then
       effort_rank "$effort" > /dev/null 2>&1 || bad=1
@@ -365,7 +378,8 @@ model_override_rows() {
 
 # model_resolve <agent> [state_path] [corpflow_md_path] [doc] [agents_dir]
 # The three READ ranks: state.models[<agent>] (already-resolved ledger copy) -> the
-# CORPFLOW.md `## Models` the caller located (corpflow_md_locate) -> the built-in matrix.
+# CORPFLOW.md `## Models` the caller located (corpflow_md_locate) -> the built-in matrix
+# (DECISION_DELEGATE_ROW for the delegate, which reports `matrix` too).
 # Prints "model<TAB>effort<TAB>source" (source: state|project-override|user-override|matrix).
 # Ranks 4 (the stamped task) and 5 (an explicit dispatch flag) are materialized output and
 # caller precedence, respectively — never read here.
@@ -379,11 +393,12 @@ model_resolve() {
   [ -n "$agent" ] || return 2
   # Normalize at the resolver boundary: metadata.agent is canonically "corpflow:<name>"
   # (pl0-procedure.md § Agent mapping), but every rank below keys on the bare basename.
+  # Only that prefix goes: another plugin's `x:developer` is not corpflow's developer.
   # A missing strip here is a silent-in-DV10's-case, loud-in-this-one failure mode —
   # fixing it at the one boundary every caller passes through means callers pass the
   # real prefixed string and get correct resolution, rather than each re-deriving the
   # strip (and risking skipping it) themselves.
-  agent="${agent##*:}"
+  agent="${agent#corpflow:}"
 
   if [ -n "$state_path" ] && [ -f "$state_path" ] && command -v jq > /dev/null 2>&1; then
     local srow
@@ -397,8 +412,12 @@ model_resolve() {
   fi
 
   local mrow mmodel meffort
-  mrow=$(model_matrix_rows "$doc" "$agents_dir" 2> /dev/null \
-    | awk -F'\t' -v a="$agent" '$1==a{print $2"\t"$3}')
+  if [ "$agent" = "$DECISION_DELEGATE_NAME" ]; then
+    mrow="${DECISION_DELEGATE_ROW#*$'\t'}"
+  else
+    mrow=$(model_matrix_rows "$doc" "$agents_dir" 2> /dev/null \
+      | awk -F'\t' -v a="$agent" '$1==a{print $2"\t"$3}')
+  fi
   mmodel="${mrow%%$'\t'*}"
   meffort="${mrow##*$'\t'}"
   [ "$mrow" = "$mmodel" ] && meffort="" # no tab found: mrow was empty
@@ -432,4 +451,122 @@ model_resolve() {
     return 0
   fi
   return 2
+}
+
+# is_sibling_agent <id> — rc 0 for a `plugin:agent` id of a plugin other than corpflow.
+is_sibling_agent() {
+  case "$1" in
+    corpflow:* | *:*:* | :* | *: | *[!A-Za-z0-9_:-]*) return 1 ;;
+    *:*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# sibling_root <plugin> — the plugin's install root on stdout, else rc != 0.
+sibling_root() {
+  bash "${_MML_PLUGIN_ROOT}/skills/cross-plugin-handoff/scripts/resolve-sibling-root.sh" "$1" 2> /dev/null
+}
+
+# sibling_frontmatter <plugin:agent> — "model<TAB>effort" from the agent file; rc 1 when the plugin
+# or the file cannot be found. A full model id becomes its alias. "-" stands for an absent key and
+# for a value the Agent tool would refuse, such as `inherit`.
+sibling_frontmatter() {
+  is_sibling_agent "$1" || return 1
+  local root file
+  root=$(sibling_root "${1%%:*}") || return 1
+  file="${root}/agents/${1#*:}.md"
+  [ -n "$root" ] && [ -f "$file" ] && [ ! -L "$file" ] || return 1
+  awk 'NR == 1 && $0 != "---" { exit }
+       NR > 1 && $0 == "---" { exit }
+       NR > 1 && /^(model|effort):[ \t]*/ {
+         k = $0; sub(/:.*/, "", k); v = $0; sub(/^[a-z]+:[ \t]*/, "", v)
+         gsub(/["\047 \t\r]/, "", v); if (!(k in f)) f[k] = v }
+       END {
+         m = tolower(f["model"]); e = f["effort"]
+         m = (match(m, /haiku|sonnet|opus|fable/) ? substr(m, RSTART, RLENGTH) : "-")
+         printf "%s\t%s\n", m, (e ~ /^(low|medium|high|xhigh|max)$/ ? e : "-") }' "$file"
+}
+
+# model_default_json <agent id> [state_path] [corpflow_md_path]
+# The pair an agent gets when the user asked for nothing: {model, effort, source, fm_effort}.
+# A sibling's null model or effort means "no row and no frontmatter value"; its effort then
+# follows the calling task (MODEL_PICK_JQ specialist_pair).
+model_default_json() {
+  local agent="$1" state="${2:-}" md="${3:-}" row="" fm fmm="" fme=""
+  if ! is_sibling_agent "$agent"; then
+    row=$(model_resolve "$agent" "$state" "$md") || return 1
+    jq -cn --arg r "$row" --arg a "${agent#corpflow:}" --argjson st "$(_mml_state_models "$state")" \
+      '($r | split("\t")) as $c | {model: $c[0], effort: $c[1], fm_effort: null,
+        source: (if $c[2] == "state" then ($st[$a].source // "matrix") else $c[2] end)}'
+    return 0
+  fi
+  if fm=$(sibling_frontmatter "$agent"); then
+    fmm="${fm%%$'\t'*}" fme="${fm##*$'\t'}"
+    [ "$fmm" != "-" ] || fmm=""
+    [ "$fme" != "-" ] || fme=""
+  fi
+  jq -cn --arg a "$agent" --arg fmm "$fmm" --arg fme "$fme" --argjson st "$(_mml_state_models "$state")" '
+    def nz: if . == "" then null else . end;
+    ($st[$a] // {}) as $o
+    | {model: ($o.model // ($fmm | nz)), effort: $o.effort, fm_effort: ($fme | nz),
+       source: ($o.source // "agent-default")}'
+}
+
+# _mml_state_models [state_path] — the ledger's models{} map, `{}` when unreadable.
+_mml_state_models() {
+  local m=""
+  [ -n "${1:-}" ] && [ -f "$1" ] && m=$(jq -c '(.models | objects) // {}' "$1" 2> /dev/null)
+  [ -n "$m" ] || m='{}'
+  printf '%s' "$m"
+}
+
+# The one place a request meets a default. state-patch.sh --select-models and
+# hooks/sibling-model-gate.sh both prepend it, so the approved plan and the dispatch agree.
+# $reqs = metadata.model_requests, $t = {id, agent, stage, effort}, $d = model_default_json.
+# shellcheck disable=SC2016,SC2034 # a jq program (`$` names are jq variables), used by the sourcing scripts
+MODEL_PICK_JQ='
+  def asked($reqs; $keys; $f): first($keys[] as $k | $reqs[$k] | objects | .[$f] | select(. != null)) // null;
+  def task_keys($t): [$t.id, $t.agent, $t.stage, "*"];
+  def task_pair($reqs; $t; $d):
+    asked($reqs; task_keys($t); "model") as $m | asked($reqs; task_keys($t); "effort") as $e
+    | {model: ($m // $d.model), effort: ($e // $d.effort // $d.fm_effort),
+       source: (if $m != null or $e != null then "user-request" else $d.source end)};
+  def specialist_pair($reqs; $t; $name; $d):
+    ([$name] + task_keys($t)) as $k
+    | asked($reqs; $k; "model") as $m | asked($reqs; $k; "effort") as $e | ($m // $d.model) as $pm
+    | {model: $pm,
+       effort: ($e // $d.effort // (if $pm == "haiku" then $d.fm_effort else ($t.effort // $d.fm_effort) end)),
+       source: (if $m != null or $e != null then "user-request" else $d.source end)};
+'
+
+# model_requests_valid <json> — rc 0 when every key is `*`, a stage code, a task id or a
+# plugin:agent id, and every value is null (withdraw) or holds only a valid model and/or effort.
+model_requests_valid() {
+  printf '%s' "$1" | jq -e --arg m "$MODEL_OVERRIDE_ENUM" --arg e "$EFFORT_ENUM" '
+    ($m | split(" ")) as $models | ($e | split(" ")) as $efforts
+    | type == "object" and all(to_entries[];
+        (.key | test("^([*]|[A-Z]{2}[0-9]*|[a-z0-9-]+:[a-z0-9-]+)$"))
+        and (.value == null or ((.value | type) == "object" and (.value | length) > 0
+          and all(.value | to_entries[];
+            (.key == "model" and (.value as $v | any($models[]; . == $v)))
+            or (.key == "effort" and (.value as $v | any($efforts[]; . == $v)))))))' > /dev/null 2>&1
+}
+
+# model_plan_table <state_path> — the plan's model table, read from the ledger rows only.
+model_plan_table() {
+  jq -r '
+    def shown: {"user-request": "your request", "project-override": "CORPFLOW.md (project)",
+      "user-override": "CORPFLOW.md (user)", "matrix": "built-in", "sizing": "sizing rule",
+      "agent-default": "agent default"}[. // ""] // "unrecorded";
+    def cell: . // "agent default";
+    ["PL","AR","TL","DV","DR","SR","QA","DC","RE","FN","ST","IR","ET"] as $order
+    | "| Stage | Agent | Model | Effort | Source |", "|---|---|---|---|---|",
+      ((.tasks // {}) | to_entries
+        | map(select(.key | test("^PL") | not))
+        | sort_by((.key[0:2] as $c | $order | index($c)), (.key[2:] | tonumber))[]
+        | .key as $id | .value.metadata as $m
+        | "| \($id) | `\($m.agent // "?")` | \($m.model | cell) | \($m.effort | cell) | \($m.model_source | shown) |",
+          (($m.specialists | objects) // {} | to_entries[]
+            | "| ↳ specialist | `\(.key)` | \(.value.model | cell) | \(.value.effort | cell) | \(.value.source | shown) |"))
+  ' "$1"
 }

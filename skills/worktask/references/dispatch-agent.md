@@ -9,6 +9,7 @@ Procedure routing: [orchestration](orchestration.md).
 
 Before each stage dispatch, the orchestrator passes the ledger's resolved `metadata.model` as an explicit short alias.
 No agent carries `model:` frontmatter. An omitted argument silently inherits the parent model and can lose the sized effort tier.
+`hooks/sibling-model-gate.sh` corrects a call whose pair differs from the approved one, specialists included.
 The matrix is [stage-codes](stage-codes.md#agent-model-matrix); effort ceilings remain in `skills/shared/model-selection.md`.
 
 ##### Step 5f — model resolution
@@ -127,7 +128,7 @@ const route = routed ? JSON.parse(routed.stdout)
 
 ###### Step 6 — the effort argument and the route row
 
-A refused route escalates before launch. `agent-param` passes the stamped effort; `none` (Haiku) passes no effort.
+A refused route escalates before launch. `agent-param` passes the stamped effort; `frontmatter` passes none.
 Audit every surface; the headless spawn fills `session_id`.
 
 <example_of_audit_every_surface>

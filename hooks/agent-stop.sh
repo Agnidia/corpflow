@@ -45,7 +45,7 @@ ROW=$(printf '%s' "$PAYLOAD" | jq -c \
     result: "ok",
     metadata: {
       stage: $stage,
-      # Payload only: $CLAUDE_EFFORT keeps the requested tier even on haiku, which runs none.
+      # Payload only: $CLAUDE_EFFORT can hold a tier that a model without effort levels never ran.
       effort: (.effort.level // "unknown"),
       parent_agent_id: (.parent_agent_id // "none"),
       background_tasks_count: ((.background_tasks // []) | length),

@@ -99,22 +99,20 @@ Empty set ⇒ no-op, fall through to § Step C.0 unchanged.
 
 ##### Step C.0a — the resolver dispatch
 
-1. Compute the tier. Read `tasks.<CODE><N>.metadata.effort` and `.model` — the ledger, never the
-   agent's frontmatter, because a stage dispatched at an override runs at a tier its frontmatter
-   never mentions. Run
-   `bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/effort-ladder-cli.sh for-resolver "<effort>" "<model>"`;
-   it bumps one rung and clamps to the model.
-   A stage row with no `metadata.effort` is a contract violation: fall through to § Step C.0 and
-   audit `resolver_skipped` with `reason: "effort_unstamped"`; never guess a tier.
+1. Resolve the pair. Run
+   `bash ${CLAUDE_PLUGIN_ROOT}/skills/worktask/scripts/model-matrix.sh --resolve decision-delegate`
+   (`decision-delegation.md § Delegate model and effort`). The stage's own `metadata.model` and
+   `metadata.effort` play no part.
 2. Append `auto_decision_dispatched` (`subject:"<CODE><N>"`, `metadata: { questions: <count>,
-   effort_requested: <tier>, effort_clamped: <bool> }`). `effort_clamped`: step 1's
-   output differs from `plus-one "<effort>"`.
-3. Dispatch the emitting stage's own agent on its own model at the computed tier: one dispatch per
+   agent: <subagent_type>, model_requested: <model>, effort_requested: <effort> }`), with the
+   values the call passes. `hooks/sibling-model-gate.sh` leaves a sibling agent on the
+   delegate's model only while this row is open, so write it before the call.
+3. Dispatch the emitting stage's own agent on that model and effort: one dispatch per
    boundary over the whole set (≤4 by the per-stage cap), never one per item.
 
 ##### Step C.0a — how the tier reaches the stage agent
 
-The `Agent` tool takes an `effort` parameter, so the computed tier reaches an
+The `Agent` tool takes an `effort` parameter, so the resolved tier reaches an
 in-process stage agent directly. `skills/worktask/scripts/effort-route.sh` still decides the
 surface: in-process with `Agent({ effort })` by default; headless through
 `skills/worktask/scripts/headless-dispatch.sh` only when the operator sets
@@ -128,7 +126,6 @@ The audit row's `effort_transport` names the surface:
 | in-process (the default, and the fallback after a headless `warn`) | the `Agent` tool's `effort` parameter | `agent-param` |
 | headless `claude -p --agent` (opt-in) | the `--effort <tier>` flag | `dispatch-flag` |
 | in-process with no stamped tier | the agent's own frontmatter; the call passes no `effort` | `frontmatter` |
-| in-process on haiku, which ignores effort | nothing — the call passes no `effort` | `none` |
 
 ###### Audit every dispatch surface
 
@@ -143,8 +140,7 @@ this section is not a special case, it is the one place the shared contract is s
 
 ###### Observe the applied tier
 
-Only `none` records the unapplied literal: the row's `effort_resolved` is
-`"requested, not applied"`, never a tier the session did not run at. Under `agent-param`, the
+Under `agent-param` and `frontmatter`, the
 tier comes from the stage subagent's own `hook:audit-subagent` or `agent-stop` row
 (`metadata.effort`, hook-reported). A managed `maxEffortLevel` can still cap the parameter, so
 the hook row decides, not the request.

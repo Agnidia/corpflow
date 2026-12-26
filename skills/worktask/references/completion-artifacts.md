@@ -157,7 +157,7 @@ This also covers session-wide operator effort pins. Later routes pass the cached
 
 ```typescript
 const observedEffort = effortResolvedFromHookRows(task.id);  // null when no hook row
-if (observedEffort && route.effort_transport !== "none"
+if (observedEffort
     && effortRank(observedEffort) < effortRank(route.requested)) {
   atomicMergeStateJson({ facts: { capabilities: { effort_cap: {
     [effectiveModel]: observedEffort, checked_at: new Date().toISOString() } } } });
