@@ -97,14 +97,16 @@ fi
 # Source 2 — .context/*.md metadata trailers.
 if [ -d "$CONTEXT_DIR" ]; then
   # Parse YAML-ish metadata blocks (`agent: <value>` lines)
+  # Top-level glob, never `grep -r`: .context can hold gigabytes of build output
+  # (DerivedData, .xcresult), and a recursive scan runs for minutes.
   # POSIX classes, not `\s`: BSD/macOS sed and grep read `\s` as a literal `s`,
   # which leaves the extracted value with its leading space. `awk -F:` then sees
   # " corpflow" and the ref is discarded as cross-plugin.
-  grep -rhE '^[[:space:]]*agent:[[:space:]]*' "$CONTEXT_DIR" 2>/dev/null \
+  grep -hE '^[[:space:]]*agent:[[:space:]]*' "$CONTEXT_DIR"/*.md 2>/dev/null \
     | sed -E 's/^[[:space:]]*agent:[[:space:]]*//; s/[[:space:]]+$//; s/^["'\'']//; s/["'\'']$//' \
     >> "$raw" || true
 
-  grep -rhE '^[[:space:]]*embedded_commands:[[:space:]]*' "$CONTEXT_DIR" 2>/dev/null \
+  grep -hE '^[[:space:]]*embedded_commands:[[:space:]]*' "$CONTEXT_DIR"/*.md 2>/dev/null \
     | sed -E 's/^[[:space:]]*embedded_commands:[[:space:]]*//; s/[[:space:]]+$//' \
     | tr ',' '\n' \
     | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' \
