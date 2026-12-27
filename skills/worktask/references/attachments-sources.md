@@ -60,7 +60,7 @@ On `OK`, run `gh pr create` from `PR instructions.md`. Otherwise abort FN with `
 |-------|--------|
 | Current branch | `git rev-parse --abbrev-ref HEAD` |
 | Branch (PR head) | `state.json § facts.branch`, the planned name from PL start. Validate first (`^[A-Za-z0-9._/-]+$`, `project-manager.md § Validating \`facts.branch\` before the push`). Push: `git push -u origin HEAD:refs/heads/<facts.branch>` (topology-independent) |
-| Target / base branch | One resolution order, highest first, ending unresolved with no literal fallback; canonical in `handoff-protocol.md § metadata.base_ref`, implemented by `fn-preflight.sh` `resolve_base_ref` |
+| Target / base branch | One resolution order, highest first, ending unresolved with no literal fallback; canonical in `handoff-protocol.md § metadata.base_ref`, implemented by `fn-preflight.sh` `resolve_base_ref`. Strip a leading `origin/`: the templates add their own |
 | Uncommitted change count | `git status --porcelain \| wc -l` |
 | Upstream tracked? | `git rev-parse --abbrev-ref --symbolic-full-name @{u}` (non-zero exit = no upstream) |
 
@@ -68,7 +68,7 @@ On `OK`, run `gh pr create` from `PR instructions.md`. Otherwise abort FN with `
 
 | Field | Source |
 |-------|--------|
-| Conventional-commit type | `state.json § facts.goal` via `branch-lib.sh:derive_type` (`git-conventions.md § Branch Naming`); defaults to `feature`. Not the plan — no template emits `## Goal` |
+| Conventional-commit type | `state.json § facts.goal` via `branch-lib.sh:derive_type` (`git-conventions.md § Branch Naming`), then § Commit type map. Not the plan — no template emits `## Goal` |
 | Plan document (other fields) | `FN0.metadata.plan_file` (basename; `handoff-protocol.md § plan_file shape boundary`), else newest `.context/planning-*.md` |
 | Issue ref | `workspace.json § issue_number` (milestone mode) or `metadata.issue_ref` from PL0; else omit |
 | DR verdict | First "Approval Status" line in `.context/developer-review-N.md` (N from `run_index`) |
@@ -77,6 +77,10 @@ On `OK`, run `gh pr create` from `PR instructions.md`. Otherwise abort FN with `
 | QA blocking defects | Lines under `## Results` flagged blocking in `.context/testing-N.md` |
 | Worktask ID | `PL0.metadata.worktask_id` |
 | Timestamp | ISO 8601, UTC, second precision |
+
+### Commit type map
+
+`derive_type` returns branch types. Map `feature` to `feat`, and `bugfix` and `hotfix` to `fix`; keep the others. With no goal, use `feat`.
 
 ### Probe & placeholder fields
 

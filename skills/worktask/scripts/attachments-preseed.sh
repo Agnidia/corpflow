@@ -151,6 +151,8 @@ if [[ -z "$BASE_BRANCH" ]]; then
     BASE_BRANCH="${BASE_BRANCH#refs/remotes/origin/}"
   fi
 fi
+# The templates add their own `origin/`, and `gh pr create --base` needs the bare name.
+BASE_BRANCH="${BASE_BRANCH#origin/}"
 if [[ -z "$BASE_BRANCH" ]] && [[ "$MODE" != "self-test" ]]; then
   printf >&2 'attachments-preseed.sh: base branch unresolved — pass --base-branch\n'
   audit_failed "base_branch_unresolved"
@@ -166,8 +168,14 @@ if [[ -z "$COMMIT_TYPE" ]]; then
     . "$SELF_DIR/branch-lib.sh"
     COMMIT_TYPE="$(derive_type "$GOAL")"
   fi
-  COMMIT_TYPE="${COMMIT_TYPE:-feature}"
+  COMMIT_TYPE="${COMMIT_TYPE:-feat}"
 fi
+# derive_type returns branch types; these three are not commit types
+# (skills/shared/git-conventions.md § Types).
+case "$COMMIT_TYPE" in
+  feature)         COMMIT_TYPE="feat" ;;
+  bugfix | hotfix) COMMIT_TYPE="fix" ;;
+esac
 
 if [[ -z "$ISSUE_REF" ]]; then
   ISSUE_REF="$(json_str "$WORKDIR/workspace.json" '.issue_number')"
