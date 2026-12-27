@@ -203,7 +203,91 @@ EOF
   # Same run proves two more ledger-sourced fields: worktask_id, and the commit
   # type derived from facts.goal via branch-lib (NOT from any plan file).
   assert_output --partial "worktask_id: from-ledger"
-  assert_output --partial "- Suggested commit type: **bugfix**"
+  assert_output --partial "- Suggested commit type: **fix**"
+}
+
+# Renders with the base and commit type left to resolution. $1 = script path,
+# $2 = state.json body, $3 = FN_BASE_REF ("" = unset); the rest goes to the script.
+_render_resolved() {
+  local script="$1" env_base="$3"
+  printf '%s\n' "$2" > "$WD/.context/state.json"
+  shift 3
+  rm -rf "$WD/.context/attachments"
+  run env -u FN_BASE_REF ${env_base:+"FN_BASE_REF=$env_base"} \
+    bash "$script" --workdir "$WD" --branch feature/x --no-upstream --uncommitted 0 \
+    --ts 2026-01-01T00:00:00Z "$@"
+}
+
+# The matrix arms below render this short document: a real template takes seconds
+# to substitute. P10b and P10 cover the real templates.
+_resolution_fixture() {
+  _fixture_with_doc '## Template — `PR instructions.md`
+
+~~~markdown
+base=<BASE_BRANCH> type=<TYPE>
+~~~
+
+## Template — `Review request.md`
+
+~~~markdown
+base=<BASE_BRANCH>
+~~~
+'
+}
+
+@test "P10b: an origin/ base and a feature goal render a usable PR script" {
+  _render_resolved "$PLUGIN_ROOT/$SCRIPT" \
+    '{"metadata":{"base_ref":"origin/master"},"facts":{"goal":"Add sound to streams"}}' ""
+  assert_success
+  run cat "$WD/$PR_FILE"
+  assert_output --partial "Target: origin/master"
+  assert_output --partial 'git fetch origin master`'
+  assert_output --partial 'gh pr create --base master`'
+  assert_output --partial "- Suggested commit type: **feat**"
+  assert_output --partial 'format `feat[scope]: <Summary>`'
+  run grep -c "origin/origin/" "$WD/$PR_FILE" "$WD/$RV_FILE"
+  assert_failure 1
+}
+
+@test "P10c: a leading origin/ is stripped from the base, whatever its source" {
+  local script
+  script="$(_resolution_fixture)"
+  _render_resolved "$script" '{"metadata":{"base_ref":"origin/master"}}' ""
+  assert_success
+  assert_equal "$(cat "$WD/$RV_FILE")" "base=master"
+  _render_resolved "$script" '{}' origin/master
+  assert_success
+  assert_equal "$(cat "$WD/$RV_FILE")" "base=master"
+  _render_resolved "$script" '{}' "" --base-branch origin/master
+  assert_success
+  assert_equal "$(cat "$WD/$RV_FILE")" "base=master"
+  # Only the remote prefix goes; a slash inside the branch name survives.
+  _render_resolved "$script" '{"metadata":{"base_ref":"origin/release/9"}}' ""
+  assert_success
+  assert_equal "$(cat "$WD/$RV_FILE")" "base=release/9"
+  # The prefix alone names no branch.
+  _render_resolved "$script" '{"metadata":{"base_ref":"origin/"}}' ""
+  assert_failure 3
+  [ ! -e "$WD/$PR_FILE" ]
+}
+
+@test "P10d: branch types render as commit types" {
+  local script goal want
+  script="$(_resolution_fixture)"
+  while IFS='|' read -r goal want; do
+    _render_resolved "$script" "{\"facts\":{\"goal\":\"$goal\"}}" "" --base-branch main
+    assert_success
+    assert_equal "$goal: $(cat "$WD/$PR_FILE")" "$goal: base=main type=$want"
+  done <<'CASES'
+Add sound to streams|feat
+fix a crash in the parser|fix
+hotfix for the login outage|fix
+refactor the parser|refactor
+|feat
+CASES
+  _render_resolved "$script" '{}' "" --base-branch main --commit-type feature
+  assert_success
+  assert_equal "$(cat "$WD/$PR_FILE")" "base=main type=feat"
 }
 
 @test "P11: idempotent — a second run reproduces both files byte-for-byte" {

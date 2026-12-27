@@ -68,7 +68,7 @@ Applied by the script; listed here because the trip-wires and the pre-FN summary
 
 #### The plan file is not an input
 
-No template field derives from it. The conventional-commit type comes from `facts.goal` via `branch-lib.sh:derive_type` (`skills/worktask/references/attachments-sources.md § Plan, issue & verdict fields`).
+No template field derives from it. The conventional-commit type comes from `facts.goal` via `branch-lib.sh:derive_type`, mapped to a commit type (`skills/worktask/references/attachments-sources.md § Plan, issue & verdict fields`).
 
 ## Audit
 

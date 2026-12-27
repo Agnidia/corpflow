@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [4.3.1] — 2026-12-27
+
+### Fixed
+
+- `build-context-set.sh` reads only the top-level `.context/*.md` files, as documented. It read every file under `.context`, so with Xcode build output there it ran for minutes, and the ST retrospective ended with an empty context set (#567).
+- `attachments-preseed.sh` writes a usable base branch and commit type into `PR instructions.md`. A base of `origin/master` rendered as `origin/origin/master` and `gh pr create --base origin/master`, and the branch types `feature`, `bugfix` and `hotfix` were suggested as commit types (#568).
+
 ## [4.3.0] — 2026-12-25
 
 The model and effort that answer auto-decided questions are now a setting: the `decision-delegate` row in `CORPFLOW.md § Models`. The plan-gate delegate was fixed to Fable, which plans without usage credits cannot dispatch. The version is a MINOR: a new setting and a changed default. It includes the unreleased 4.2.2: haiku stages run at the effort they are stamped with. Haiku 5.5 takes every level from `low` to `max`, but the router treated it as a model that ignores effort. Checked on Claude Code 2.1.357: the `SubagentStop` payload of a haiku subagent shows the tier from its frontmatter and from the `Agent` call, `xhigh` included.
