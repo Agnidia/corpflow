@@ -137,6 +137,30 @@ MD
   assert_output "agents/qa-engineer.md"
 }
 
+# `.context` can hold build output. Canary refs, not a timing or an unreadable
+# file: the script discards read errors, so only a leaked ref proves a read.
+@test "source 2: only top-level .md files are read, never build output" {
+  mkdir -p "$WD/ctx/DerivedData/x"
+  printf 'agent: corpflow:product-manager\n' > "$WD/ctx/planning-0.md"
+  local f
+  for f in build.log DerivedData/x/blob.bin DerivedData/x/README.md; do
+    printf 'agent: corpflow:developer\nembedded_commands: corpflow:qa-engineer\n' > "$WD/ctx/$f"
+  done
+  run_script_env --cwd "$WD" \
+    --env "LEDGER_JSON=" --env "CONTEXT_DIR=$WD/ctx" -- "$SCRIPT"
+  assert_success
+  assert_output "agents/product-manager.md"
+}
+
+@test "source 2: a context dir with no top-level .md file yields nothing (exit 0)" {
+  mkdir -p "$WD/ctx/DerivedData/x"
+  printf 'agent: corpflow:developer\n' > "$WD/ctx/DerivedData/x/README.md"
+  run_script_env --cwd "$WD" \
+    --env "LEDGER_JSON=" --env "CONTEXT_DIR=$WD/ctx" -- "$SCRIPT"
+  assert_success
+  assert_output ""
+}
+
 # --- source 3: git log Agent: trailers ---------------------------------------
 
 @test "source 3: BASELINE_SHA..HEAD trailers are read and the range is honoured" {
