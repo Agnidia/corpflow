@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format is based on 
 ### Fixed
 
 - `build-context-set.sh` reads only the top-level `.context/*.md` files, as documented. It read every file under `.context`, so with Xcode build output there it ran for minutes, and the ST retrospective ended with an empty context set (#567).
+- `attachments-preseed.sh` writes a usable base branch and commit type into `PR instructions.md`. A base of `origin/master` rendered as `origin/origin/master` and `gh pr create --base origin/master`, and the branch types `feature`, `bugfix` and `hotfix` were suggested as commit types (#568).
 
 ## [4.3.0] — 2026-12-25
 

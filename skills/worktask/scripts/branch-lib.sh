@@ -115,7 +115,7 @@ resolve_goal() {
 }
 
 # ---------- Pure derivation (no state, no git) ----------
-# Conventional-commit type from a free-text goal. Unmatched goals fall back to
+# Branch type (not a commit type) from a free-text goal. Unmatched goals fall back to
 # `feature` — the long form is the canonical generated default. A title whose
 # first word is "build" emits the short form `feat` instead.
 derive_type() {
